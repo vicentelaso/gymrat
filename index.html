@@ -587,6 +587,25 @@ h2.pt{font-family:var(--cond);font-weight:800;font-size:44px;line-height:.95;mar
 .pkbox .ibdg{border-color:#000}
 /* hoja de detalle */
 .xshh{display:flex;gap:14px;align-items:center;margin:2px 0 12px}
+.demo{position:relative;display:grid;place-items:center;background:#000;border-radius:22px;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;flex:none}
+.demo svg{display:block}
+.demo.big{margin:0 0 14px;padding:4px 0 44px;box-shadow:inset 0 0 0 1px #1f1d1b}
+.demo.mini{width:84px;height:84px;border-radius:20px}
+.demo.expvd{width:100px;height:100px}
+.demo.exdemo{width:112px;height:112px;border-radius:24px;box-shadow:inset 0 0 0 1px #1f1d1b}
+.dmph{position:absolute;left:8px;right:8px;bottom:10px;display:flex;justify-content:center;gap:6px;flex-wrap:wrap;pointer-events:none}
+.dp{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;background:#171514;color:#7f7972;font-size:13px;font-weight:700;transition:background .25s,color .25s}
+.dp.on{background:#2a2725;color:#efe9e1}
+.dp.up.on{background:#3d1411;color:#FF7468}
+.dplay{position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:50%;background:rgba(20,19,18,.82);display:none;place-items:center;color:#fff;box-shadow:0 0 0 1px #34302c}
+.demo.paused .dplay{display:grid}
+.demo.mini .dplay{right:5px;top:5px;width:24px;height:24px}
+.exdemo .dplay{display:grid;opacity:0;transition:opacity .25s}
+.exdemo.paused .dplay{opacity:1}
+.ytl{display:flex;align-items:center;gap:8px;margin:-2px 0 14px;padding:10px 12px;border-radius:14px;background:var(--s1);color:#d8d3cd;font-size:14px;font-weight:600;text-decoration:none}
+.ytl span{flex:1}
+.ytl svg:first-child{color:#FF4E45}
+.ytl svg:last-child{color:var(--mu)}
 .xshh .sh-t{margin:0 0 4px;font-size:28px;line-height:1.05}
 .xcr{margin:0;color:var(--mu);font-size:14px}
 .xsec{margin:2px 0 0;color:#7d7873;font-size:13px}
@@ -615,7 +634,7 @@ h2.pt{font-family:var(--cond);font-weight:800;font-size:44px;line-height:.95;mar
 .cmpc small{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mu);margin-bottom:6px}
 .cmpc.b small{color:var(--ac)}
 .cmpc .exic{width:84px;height:84px;border-radius:20px}
-.cmpc.b .exic{box-shadow:inset 0 0 0 2px #4a2610}
+.cmpc.b .demo{box-shadow:inset 0 0 0 2px #4a2610}
 .cmpc b{font-size:15px;line-height:1.25;margin-top:8px}
 .cmpvs{align-self:center;margin-top:-10px;font-family:var(--cond);font-weight:800;font-size:18px;color:#5a5550}
 .cmpt{margin-top:12px;background:var(--s1);border-radius:16px;padding:2px 0}
@@ -1102,6 +1121,8 @@ const I = {
   stats: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   starf: '<path fill="currentColor" d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
   play: '<path d="M7 5l12 7-12 7z"/>',
+  video: '<rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/>',
+  ext: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/>',
   prev: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
   scale: '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 9.5a5 5 0 0 1 8 0"/><path d="M12 11l1.6-2.4"/>',
   share: '<path d="M12 15V3.5M7.5 8L12 3.5 16.5 8"/><path d="M5 12v6.5A2 2 0 0 0 7 20.5h10a2 2 0 0 0 2-2V12"/>',
@@ -1642,143 +1663,583 @@ function regsForMuscle(m, pid) {
 }
 
 
+/* ---------- figura: esqueleto articulado + dibujo + animación de la repetición ----------
+   Cada postura (PO) se convierte en un esqueleto: tronco (cadera → hombros), cabeza y extremidades de dos huesos.
+   El movimiento de cada ejercicio (MO) gira articulaciones o lleva manos y pies a un punto con cinemática inversa,
+   así los huesos nunca cambian de largo y los apoyos (pies en el piso, manos en la barra) no se deslizan. */
 let ICN = 0;
-const IC = { body: '#cfc8bf', body2: '#a39c93', eq: '#7c766f', eqd: '#1e1c1a', pad: '#4b4540', floor: '#2f2c29', cab: '#9a938a', hi: '#FF3B30', hi2: '#FF9384', mark: '#e6e0d7' };
+const IC = { body: '#ddd6cd', body2: '#bdb6ad', far: '#8e877e', far2: '#7a746c', eq: '#8b857d', eqd: '#1d1b1a', pad: '#4b4540', pad2: '#625a53', floor: '#2f2c29', cab: '#a8a197', hi: '#FF3B30', hi2: '#FF9384', hiF: '#a8352c', mark: '#e6e0d7', line: '#0e0d0c', hair: '#5f5851', shoe: '#5c5650', fist: '#c4bdb3' };
 const RAD = { U: [3.9, 3.0], F: [3.0, 2.4], Th: [5.5, 3.8], S: [3.8, 2.6] };
+// bulto del músculo: [lado anterior, lado posterior, dónde está la panza (0 = arriba, 1 = abajo)]
+const BUL = { U: [0.75, 0.55, 0.45], F: [0.5, 0.35, 0.3], Th: [0.7, 0.6, 0.42], S: [0.15, 1.0, 0.3] };
 const fx = (n) => (+n).toFixed(1);
+const qpt = (p) => fx(p[0]) + ' ' + fx(p[1]);
+const qa = (a, b) => [a[0] + b[0], a[1] + b[1]], qs = (a, b) => [a[0] - b[0], a[1] - b[1]], qm = (a, k) => [a[0] * k, a[1] * k];
+const ql = (a) => Math.hypot(a[0], a[1]), qd = (t) => [Math.cos(t), Math.sin(t)], qg = (a) => Math.atan2(a[1], a[0]);
+const qr = (a, t) => { const c = Math.cos(t), s = Math.sin(t); return [a[0] * c - a[1] * s, a[0] * s + a[1] * c]; };
+const qlp = (a, b, t) => a + (b - a) * t, qx = (a, b) => a[0] * b[1] - a[1] * b[0], qdot = (a, b) => a[0] * b[0] + a[1] * b[1];
+const qu = (a) => { const l = ql(a) || 1; return [a[0] / l, a[1] / l]; };
+const RADN = Math.PI / 180;
 function capsule(x1, y1, x2, y2, r1, r2, fill, extra = '') {
   const dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
   return `<path d="M${fx(x1 + nx * r1)} ${fx(y1 + ny * r1)} L${fx(x2 + nx * r2)} ${fx(y2 + ny * r2)} L${fx(x2 - nx * r2)} ${fx(y2 - ny * r2)} L${fx(x1 - nx * r1)} ${fx(y1 - ny * r1)} Z" fill="${fill}"${extra}/>` +
     `<circle cx="${fx(x1)}" cy="${fx(y1)}" r="${r1}" fill="${fill}"${extra}/><circle cx="${fx(x2)}" cy="${fx(y2)}" r="${r2}" fill="${fill}"${extra}/>`;
 }
-function exIcon(key, tool, regs, size, mode) {
-  const p = PO[key] || PO.gen;
-  const id = 'x' + (++ICN);
-  let back = '', body = '', red = '', front = '', heartSvg = '';
-  const L = (x1, y1, x2, y2, w, c) => `<line x1="${fx(x1)}" y1="${fx(y1)}" x2="${fx(x2)}" y2="${fx(y2)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
-  const C = (x, y, r, c) => `<circle cx="${fx(x)}" cy="${fx(y)}" r="${r}" fill="${c}"/>`;
-  const muscle = (x1, y1, x2, y2, r1, r2) => { red += capsule(x1, y1, x2, y2, r1, r2, IC.hi) + capsule(x1, y1, x2, y2, r1 * 0.38, r2 * 0.38, IC.hi2, ' opacity=".55"'); };
-  const arrow = (x1, y1, x2, y2) => {
-    const a = Math.atan2(y2 - y1, x2 - x1), k = 4.2;
-    return L(x1, y1, x2, y2, 2, IC.mark) + `<polygon points="${x2},${y2} ${fx(x2 - k * Math.cos(a - 0.5))},${fx(y2 - k * Math.sin(a - 0.5))} ${fx(x2 - k * Math.cos(a + 0.5))},${fx(y2 - k * Math.sin(a + 0.5))}" fill="${IC.mark}"/>`;
-  };
-  // implementos fijos (bancos, cojines, piso)
-  (p.eq || []).forEach((e) => {
-    const [k] = e;
-    if (k === 'l') back += (e[5] || 3) >= 4 ? L(e[1], e[2], e[3], e[4], e[5], IC.pad) + L(e[1], e[2] - (e[5] * 0.22), e[3], e[4] - (e[5] * 0.22), e[5] * 0.35, '#5d5650') : L(e[1], e[2], e[3], e[4], e[5] || 3, IC.eq);
-    else if (k === 'f') back += `<ellipse cx="50" cy="${e[1] + 0.5}" rx="34" ry="2.4" fill="#000" opacity=".5"/>` + L(10, e[1], 90, e[1], 2, IC.floor);
-    else if (k === 'c') back += C(e[1], e[2], e[3], IC.pad);
-    else if (k === 'o') back += `<circle cx="${e[1]}" cy="${e[2]}" r="${e[3]}" fill="${IC.eqd}" stroke="${IC.eq}" stroke-width="2.4"/>` + C(e[1], e[2], 1.4, IC.eq);
-    else if (k === 'r') back += `<rect x="${e[1]}" y="${e[2]}" width="${e[3]}" height="${e[4]}" rx="1.8" fill="${IC.pad}"/>`;
-    else if (k === 'a') front += arrow(e[1], e[2], e[3], e[4]);
-    else if (k === 'q') back += `<path d="M${e[1]} ${e[2]} Q${e[3]} ${e[4]} ${e[5]} ${e[6]}" fill="none" stroke="${IC.mark}" stroke-width="1.6"/>`;
-    else if (k === 'cb') front += `<path d="M${e[1]} ${e[2]} C${e[3]} ${e[4]} ${e[5]} ${e[6]} ${e[7]} ${e[8]}" fill="none" stroke="${IC.eq}" stroke-width="2.4" stroke-linecap="round"/>`;
-    else if (k === 'w') { let d = `M2 ${e[1]}`; for (let x = 2; x < 98; x += 12) d += ` q3 -4 6 0 t6 0`; front += `<path d="${d}" fill="none" stroke="#4f86b5" stroke-width="2" opacity=".85"/>`; }
-    else if (k === 'rails') back += [e[1], e[2]].map((x) => L(x, 4, x, 94, 1.6, '#57524c') + L(x - 2.5, 4, x + 2.5, 4, 2, '#57524c')).join('');
-    else if (k === 't') front += `<text x="${e[1]}" y="${e[2]}" text-anchor="middle" font-size="${String(e[3]).length > 2 ? 10 : 13}" font-weight="800" font-family="Arial,sans-serif" fill="${IC.mark}">${e[3]}</text>`;
-    else if (k === 'dia') front += `<path d="M${e[1]} ${e[2] - 5} L${e[1] + 5} ${e[2]} L${e[1]} ${e[2] + 5} L${e[1] - 5} ${e[2]} Z" fill="none" stroke="${IC.mark}" stroke-width="1.8"/>`;
-    else if (k === 'ca') {
-      const [x1, y1, cx, cy, x2, y2] = e.slice(1), a = Math.atan2(y2 - cy, x2 - cx), kk = 4.2;
-      front += `<path d="M${x1} ${y1} Q${cx} ${cy} ${x2} ${y2}" fill="none" stroke="${IC.mark}" stroke-width="1.8" stroke-dasharray="3 2.5"/><polygon points="${x2},${y2} ${fx(x2 - kk * Math.cos(a - 0.5))},${fx(y2 - kk * Math.sin(a - 0.5))} ${fx(x2 - kk * Math.cos(a + 0.5))},${fx(y2 - kk * Math.sin(a + 0.5))}" fill="${IC.mark}"/>`;
-    }
-    else if (k === 'rot') { const [x, y] = [e[1], e[2]]; front += `<path d="M${x - 10} ${y} A10 4 0 1 0 ${x + 10} ${y}" fill="none" stroke="${IC.mark}" stroke-width="2"/><polygon points="${x + 10},${y - 3.5} ${x + 13},${y + 1.5} ${x + 7},${y + 1.5}" fill="${IC.mark}"/>`; }
-  });
-  const hands = p.hands || [];
-  // cables de polea
-  if (tool === 'c') {
-    const an = p.an || [[50, 2]];
-    const from = p.cf ? [p.cf] : hands;
-    const pulley = (a) => `<circle cx="${a[0]}" cy="${a[1]}" r="3" fill="${IC.eqd}" stroke="${IC.eq}" stroke-width="1.8"/>` + C(a[0], a[1], 1, IC.eq);
-    if (an.length === 1 && from.length > 1) {
-      const mx = (from[0][0] + from[1][0]) / 2, my = (from[0][1] + from[1][1]) / 2;
-      back += L(mx, my, an[0][0], an[0][1], 1.3, IC.cab) + pulley(an[0]);
-    } else from.forEach((h, i) => { const a = an[i] || an[0]; back += L(h[0], h[1], a[0], a[1], 1.3, IC.cab) + pulley(a); });
-  }
-  // extremidades del lado lejano: más oscuras y detrás del tronco
+// curva cerrada suave que pasa por los puntos medios de un polígono
+function smoothD(ps) {
+  const n = ps.length, mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  let d = 'M' + qpt(mid(ps[n - 1], ps[0]));
+  for (let i = 0; i < n; i++) d += 'Q' + qpt(ps[i]) + ' ' + qpt(mid(ps[i], ps[(i + 1) % n]));
+  return d + 'Z';
+}
+// silueta del tronco: [posición a lo largo del tronco (0 cadera, 1 hombros), ancho]
+const TS_F = [[-0.14, 1.8], [-0.04, 4.8], [0.18, 5.5], [0.42, 5.0], [0.62, 6.0], [0.8, 7.3], [0.93, 6.3], [1.02, 3.8], [1.09, 2.4]];
+const TS_B = [[-0.2, 2.8], [-0.12, 5.9], [0.0, 7.0], [0.16, 5.9], [0.4, 4.8], [0.62, 5.7], [0.86, 6.6], [1.0, 5.0], [1.09, 2.5]];
+const TF_W = [[-0.15, 2.2], [-0.1, 6.2], [-0.02, 8.5], [0.08, 8.7], [0.24, 7.7], [0.42, 7.7], [0.62, 9.0], [0.8, 10.5], [0.9, 11.4], [0.97, 11.0], [1.0, 8.2], [1.03, 4.4], [1.1, 3.1]];
+const prof = (a, s) => { if (s <= a[0][0]) return a[0][1]; for (let i = 1; i < a.length; i++) if (s <= a[i][0]) { const [s0, w0] = a[i - 1], [s1, w1] = a[i]; return qlp(w0, w1, (s - s0) / (s1 - s0)); } return a[a.length - 1][1]; };
+
+/* ---------- esqueleto a partir de la postura ---------- */
+const RIG = {};
+function rigOf(key) {
+  if (RIG[key]) return RIG[key];
+  const p = PO[key] || PO.gen, side = !!p.t;
+  const P = side ? [p.t[0], p.t[1]] : [50, p.tf[1]], S = side ? [p.t[2], p.t[3]] : [50, p.tf[0]];
+  const tl = ql(qs(S, P)), ta = qg(qs(S, P)), u = qd(ta), v = [-u[1], u[0]];
+  const loc = (q) => { const d = qs(q, P); return [qdot(d, u), qdot(d, v)]; };
+  const fl = p.fl || 1, nF = side ? qm(v, fl) : null;
+  const limbs = [];
   (p.L || []).forEach(([k0, x1, y1, x2, y2]) => {
-    if (!k0.endsWith('2')) return;
-    const k = k0.slice(0, -1), [r1, r2] = RAD[k];
-    const on = (k === 'U' && (regs.has('bi') || regs.has('tri'))) || (k === 'F' && regs.has('fore')) || (k === 'Th' && (regs.has('quads') || regs.has('hams') || regs.has('add'))) || (k === 'S' && regs.has('calves'));
-    back += capsule(x1, y1, x2, y2, r1 * 0.95, r2 * 0.95, on ? '#9e2a22' : '#8a837a');
-    if (k === 'F') back += C(x2, y2, 2.3, '#77706a');
-    if (k === 'S') { const l = Math.hypot(x2 - x1, y2 - y1) || 1; back += capsule(x2, y2, x2 + ((y2 - y1) / l) * 5.4, y2 - ((x2 - x1) / l) * 5.4, 2.3, 1.6, '#77706a'); }
+    const far = k0.endsWith('2'), k = far ? k0.slice(0, -1) : k0;
+    if (k === 'U' || k === 'Th') limbs.push({ t: k === 'U' ? 'a' : 'l', far, k: [k], q: [[x1, y1], [x2, y2]] });
+    else { const lb = limbs[limbs.length - 1]; if (lb && lb.k.length === 1) { lb.k.push(k); lb.q.push([x2, y2]); } }
   });
-  // tronco
-  if (p.t) {
-    const [px, py, sx, sy] = p.t;
-    const tx = sx - px, ty = sy - py, len = Math.hypot(tx, ty), ux = tx / len, uy = ty / len;
-    const fl = p.fl || 1, nx = fl * -uy, ny = fl * ux;
-    body += capsule(sx, sy, sx + (p.h[0] - sx) * 0.55, sy + (p.h[1] - sy) * 0.55, 2.8, 2.6, IC.body);
-    body += capsule(px, py, sx, sy, 5.2, 6.3, IC.body);
-    const band = (a1, a2, off, r = 2.3) => muscle(px + ux * len * a1 + nx * off, py + uy * len * a1 + ny * off, px + ux * len * a2 + nx * off, py + uy * len * a2 + ny * off, r, r);
-    if (regs.has('chest')) band(0.64, 0.93, 3.3, 2.6);
-    if (regs.has('abs')) band(0.1, 0.55, 3.1);
-    if (regs.has('obl')) band(0.15, 0.6, 0, 2.6);
-    if (regs.has('lats')) band(0.45, 0.9, -3.2, 2.5);
-    if (regs.has('lower')) band(0.06, 0.38, -3.1);
-    if (regs.has('traps')) band(0.9, 1.08, -2.5, 2.1);
-    if (regs.has('glutes')) { red += C(px - nx * 2.6, py - ny * 2.6, 5.8, IC.hi) + C(px - nx * 3.3, py - ny * 3.3, 2.2, IC.hi2).replace('/>', ' opacity=".55"/>'); }
-  }
-  if (p.tf) {
-    const [y1, y2] = p.tf, hgt = y2 - y1;
-    body += capsule(50, y1 + 1, 50, y1 - 5, 3, 2.7, IC.body);
-    body += `<path d="M39 ${y1 + 1} Q50 ${y1 - 2.5} 61 ${y1 + 1} L58 ${y2} Q50 ${y2 + 2.5} 42 ${y2} Z" fill="${IC.body}" stroke="${IC.body}" stroke-width="2.5" stroke-linejoin="round"/>`;
-    const R = (x, y, w, h) => { red += `<rect x="${x}" y="${fx(y)}" width="${w}" height="${fx(h)}" rx="2" fill="${IC.hi}"/>`; };
-    if (p.back) body += L(50, y1 + 3, 50, y2 - 3, 1.2, '#9f988f') + L(44, y1 + 5, 47, y1 + 11, 1, '#aaa39a') + L(56, y1 + 5, 53, y1 + 11, 1, '#aaa39a');
-    if (regs.has('chest') && !p.back) { R(42, y1 + 2.5, 7.3, 8); R(50.7, y1 + 2.5, 7.3, 8); }
-    if (regs.has('abs')) R(45.5, y1 + 12.5, 9, hgt - 14);
-    if (regs.has('obl')) { R(42.3, y1 + 13, 2.9, hgt - 16); R(54.8, y1 + 13, 2.9, hgt - 16); }
-    if (regs.has('lats')) { R(40.5, y1 + 4, 2.9, 13); R(56.6, y1 + 4, 2.9, 13); }
-    if (regs.has('traps')) R(44, y1 - 2.8, 12, 3.8);
-    if (regs.has('lower')) R(46, y2 - 6, 8, 4);
-    if (regs.has('glutes')) red += C(45, y2, 4.4, IC.hi) + C(55, y2, 4.4, IC.hi);
-  }
-  if (regs.has('heart')) {
-    let hx, hy;
-    if (p.t) { const [px, py, sx, sy] = p.t; hx = px + (sx - px) * 0.72; hy = py + (sy - py) * 0.72; }
-    else { hx = 50; hy = p.tf[0] + 8; }
-    const hp = (s, fill, extra = '') => `<path d="M${fx(hx)} ${fx(hy + 3.2 * s)} C${fx(hx - 6 * s)} ${fx(hy - 1 * s)} ${fx(hx - 3 * s)} ${fx(hy - 5.5 * s)} ${fx(hx)} ${fx(hy - 2.4 * s)} C${fx(hx + 3 * s)} ${fx(hy - 5.5 * s)} ${fx(hx + 6 * s)} ${fx(hy - 1 * s)} ${fx(hx)} ${fx(hy + 3.2 * s)} Z" fill="${fill}"${extra}/>`;
-    heartSvg = hp(1.35, '#FF0038', ' stroke="#fff" stroke-width="1"');
-  }
-  body += C(p.h[0], p.h[1], 6.4, IC.body);
-  // extremidades con forma, manos y pies
-  (p.L || []).forEach(([k, x1, y1, x2, y2]) => {
-    if (k.endsWith('2')) return;
-    const on = (k === 'U' && (regs.has('bi') || regs.has('tri'))) || (k === 'F' && regs.has('fore')) ||
-      (k === 'Th' && (regs.has('quads') || regs.has('hams') || regs.has('add'))) || (k === 'S' && regs.has('calves'));
-    const [r1, r2] = RAD[k];
-    body += capsule(x1, y1, x2, y2, r1, r2, IC.body);
-    if (on) muscle(x1, y1, x2, y2, r1 - 0.2, r2 - 0.2);
-    if (k === 'F') body += C(x2, y2, 2.5, IC.body2);
-    if (k === 'S') {
-      let fdx, fdy;
-      if (p.tf) { fdx = x2 < 50 ? -0.8 : 0.8; fdy = 0.6; }
-      else { const l = Math.hypot(x2 - x1, y2 - y1) || 1; fdx = (y2 - y1) / l; fdy = -(x2 - x1) / l; }
-      body += capsule(x2, y2, x2 + fdx * 5.6, y2 + fdy * 5.6, 2.4, 1.7, IC.body2);
+  const cnt = { a: 0, l: 0 };
+  limbs.forEach((lb) => {
+    lb.id = lb.t + cnt[lb.t]++;
+    lb.root = loc(lb.q[0]);
+    lb.l1 = ql(qs(lb.q[1], lb.q[0])); lb.a1 = qg(qs(lb.q[1], lb.q[0]));
+    if (lb.q[2]) { lb.l2 = ql(qs(lb.q[2], lb.q[1])); lb.a2 = qg(qs(lb.q[2], lb.q[1])); }
+    lb.mir = !side && lb.q[0][0] > 50.5;
+    const c = lb.q[2] ? qx(qs(lb.q[1], lb.q[0]), qs(lb.q[2], lb.q[0])) : 0;
+    if (Math.abs(c) > 4) lb.bend = c > 0 ? 1 : -1;
+    else if (side) { // brazo recto: el codo va hacia atrás; pierna recta: la rodilla va hacia adelante
+      const fr = frontOf(nF, u, qs(lb.q[1], lb.q[0])), want = lb.t === 'a' ? qm(fr, -1) : fr;
+      lb.bend = qx(qs(lb.q[2] || lb.q[1], lb.q[0]), want) > 0 ? -1 : 1;
+    } else lb.bend = (lb.mir ? 1 : -1) * (lb.t === 'a' ? 1 : -1);
+  });
+  const end = (lb) => lb.q[lb.q.length - 1], endA = (lb) => (lb.q[2] ? lb.a2 : lb.a1);
+  const attach = (h) => {
+    let best = -1, bd = 9;
+    limbs.forEach((lb, i) => { const d = ql(qs(h, end(lb))); if (d < bd) { bd = d; best = i; } });
+    return best < 0 ? { loc: loc(h) } : { li: best, off: qr(qs(h, end(limbs[best])), -endA(limbs[best])) };
+  };
+  return (RIG[key] = { p, key, side, fl, P, S, tl, ta, nF, limbs, head: loc(p.h), hands: (p.hands || []).map(attach), cf: p.cf ? attach(p.cf) : null });
+}
+// lado anterior de un hueso: el frente del tronco girado lo mismo que el hueso respecto del tronco
+function frontOf(nF, u, dir) { const d = qm(u, -1), a = qu(dir); return qr(nF, Math.atan2(qx(d, a), qdot(d, a))); }
+
+/* ---------- postura en un instante: e = avance del movimiento (0 = postura A, 1 = postura B) ---------- */
+function ik2(r, t, l1, l2, s) {
+  const d0 = qs(t, r), base = qg(d0), d = Math.min(Math.max(ql(d0), Math.abs(l1 - l2) + 0.05), l1 + l2 - 0.05);
+  const A = Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d))));
+  const a1 = base - s * A, e = qa(r, qm(qd(a1), l1)), w = qa(r, qm(qd(base), d));
+  return [r, e, qa(e, qm(qu(qs(w, e)), l2))];
+}
+function figPose(R, M, e0, tau) {
+  M = M || {}; const e = M.rg ? M.rg[0] + (M.rg[1] - M.rg[0]) * e0 : e0;
+  const sp = (lb) => { const v = M[lb.id] ?? M[lb.t]; return v && lb.mir && M[lb.id] === undefined ? v.map((x) => -x) : v; };
+  const T = M.T ? qm(M.T, e) : [0, 0], dR = (M.R || 0) * e * RADN, pv = M.pv || R.P;
+  const P = qa(qa(qr(qs(R.P, pv), dR), pv), T), ta = R.ta + dR, u = qd(ta), v = [-u[1], u[0]];
+  const toW = (l) => qa(P, qa(qm(u, l[0]), qm(v, l[1])));
+  const S = toW([R.tl, 0]);
+  let H = toW(R.head);
+  if (M.hd) H = qa(S, qr(qs(H, S), M.hd * e * RADN));
+  const ik = M.ik || {};
+  const limbs = R.limbs.map((lb) => {
+    let root = toW(lb.root);
+    if (M.sh && lb.t === 'a') root = qa(root, qm(M.sh, e));
+    let tg = ik[lb.id] ?? ik[lb.t];
+    const lsv = M.ls ? M.ls[lb.id] ?? M.ls[lb.t] : undefined, sc = lsv === undefined ? 1 : 1 + (lsv - 1) * e, l1 = lb.l1 * sc, l2 = (lb.l2 || 0) * sc;
+    if (tg && lb.mir && ik[lb.id] === undefined) tg = tg[0] === 'o' ? ['o', 100 - tg[1], tg[2], tg[3], 180 - tg[4], tg[5]] : [-tg[0], tg[1]];
+    let fv = M.fv ? M.fv[lb.id] ?? M.fv[lb.t] : null;
+    if (fv && lb.mir && M.fv[lb.id] === undefined) fv = fv.map((q) => q && [-q[0], q[1]]);
+    let j;
+    if (tg && lb.q[2]) {
+      const a0 = lb.q[2];
+      const ph = tg[4] * RADN + tau * 2 * Math.PI;
+      const tgt = tg[0] === 'o' ? [tg[1] + tg[3] * Math.cos(ph), tg[2] + (tg[5] ?? tg[3]) * Math.sin(ph)] : qa(a0, qm(tg, e));
+      j = ik2(root, tgt, l1, l2, lb.bend);
+    } else {
+      const d = sp(lb) || [0, 0], rt = M.rot ? (M.rot[lb.id] || 0) * tau * RADN : 0, b1 = lb.a1 + dR + d[0] * e * RADN + rt;
+      let p1 = qa(root, qm(qd(b1), l1));
+      if (fv && fv[0]) p1 = qa(root, [qlp(l1 * Math.cos(lb.a1), fv[0][0], e), qlp(l1 * Math.sin(lb.a1), fv[0][1], e)]);
+      j = [root, p1];
+      if (lb.q[2]) {
+        const b2 = lb.a2 + dR + (d[0] + (d[1] || 0)) * e * RADN + rt + (fv && fv[0] && !fv[1] ? qg(qs(p1, root)) - lb.a1 : 0);
+        j.push(fv && fv[1] ? qa(p1, [qlp(l2 * Math.cos(lb.a2), fv[1][0], e), qlp(l2 * Math.sin(lb.a2), fv[1][1], e)]) : qa(p1, qm(qd(b2), l2)));
+      }
     }
+    return { lb, j };
   });
-  if (regs.has('delt')) (p.L || []).forEach(([k, x1, y1]) => { if (k === 'U' || (k === 'U2' && false)) red += C(x1, y1, 4.5, IC.hi) + C(x1 - 0.6, y1 - 0.8, 1.7, IC.hi2).replace('/>', ' opacity=".55"/>'); });
-  // implemento en las manos
-  const plate = (x, y, r) => `<circle cx="${fx(x)}" cy="${fx(y)}" r="${r}" fill="${IC.eqd}" stroke="${IC.eq}" stroke-width="2.4"/><circle cx="${fx(x)}" cy="${fx(y)}" r="${(r * 0.48).toFixed(1)}" fill="none" stroke="${IC.eq}" stroke-width="1"/>` + C(x, y, 1.4, IC.eq);
+  const wr = (M.wr || 0) * e * RADN;
+  const hpos = (h) => { if (h.loc) return toW(h.loc); const L = limbs[h.li], j = L.j, n = j.length; return qa(j[n - 1], qr(h.off, qg(qs(j[n - 1], j[n - 2])) + wr)); };
+  return { R, P, S, H, u, v, ta, nF: R.side ? qm(v, R.fl) : null, limbs, hands: R.hands.map(hpos), cf: R.cf ? hpos(R.cf) : null, ft: (M.ft || 0) * e * RADN, e, tau };
+}
+// cuánto se movió un punto de referencia respecto de la postura A (para mover cojines, plataformas y palancas)
+function refPt(F, ref) {
+  if (ref === 'P') return F.P; if (ref === 'S') return F.S; if (ref === 'H') return F.H;
+  const m = /^([al]\d)(k?)$/.exec(ref); if (!m) return F.P;
+  const L = F.limbs.find((x) => x.lb.id === m[1]); if (!L) return F.P;
+  return m[2] ? L.j[1] : L.j[L.j.length - 1];
+}
+
+/* ---------- dibujo ---------- */
+function figSVG(F, A, tool, regs, mode, o = {}) {
+  const R = F.R, p = R.p, id = o.id;
+  const anim = !!o.anim;
+  let back = '', cab = '', farB = '', glow = '', mid = '', front = '', marks = '', dlt = '';
+  const L = (a, b, w, c, x = '') => `<line x1="${fx(a[0])}" y1="${fx(a[1])}" x2="${fx(b[0])}" y2="${fx(b[1])}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"${x}/>`;
+  const C = (c, r, f, x = '') => `<circle cx="${fx(c[0])}" cy="${fx(c[1])}" r="${r}" fill="${f}"${x}/>`;
+  const path = (d, f, x = '') => `<path d="${d}" fill="${f}"${x}/>`;
+  const OUT = ` stroke="${IC.line}" stroke-width="2.2" stroke-linejoin="round"`;
+  const arrow = (a, b) => { const t = Math.atan2(b[1] - a[1], b[0] - a[0]), k = 4.2; return L(a, b, 2, IC.mark) + `<polygon points="${qpt(b)} ${fx(b[0] - k * Math.cos(t - 0.5))},${fx(b[1] - k * Math.sin(t - 0.5))} ${fx(b[0] - k * Math.cos(t + 0.5))},${fx(b[1] - k * Math.sin(t + 0.5))}" fill="${IC.mark}"/>`; };
+  // implementos fijos o que se mueven con una parte del cuerpo
+  const dsp = {};
+  (o.att || []).forEach(([sig, ref, md]) => { const i = (p.eq || []).findIndex((q) => sig.every((v, k) => q[k] === v)); if (i >= 0) dsp[i] = [Array.isArray(ref) ? qm(ref, F.e || 0) : qs(refPt(F, ref), refPt(A, ref)), md || 't']; });
+  const tau = F.tau || 0, qs2 = (p.eq || []).filter((q) => q[0] === 'q');
+  if (anim && qs2.length > 1) { const [a, b] = qs2, cy = (a[4] + b[4]) / 2 + ((a[4] - b[4]) / 2) * Math.cos(2 * Math.PI * tau); back += `<path d="M${a[1]} ${a[2]} Q${a[3]} ${fx(cy)} ${a[5]} ${a[6]}" fill="none" stroke="${IC.mark}" stroke-width="1.6"/>`; }
+  (p.eq || []).forEach((e0, i) => {
+    let e = e0;
+    if (dsp[i]) { const [d, md] = dsp[i]; e = e0.slice(); if (md === 'e') { e[3] += d[0]; e[4] += d[1]; } else if (md === 's') { e[1] += d[0]; e[2] += d[1]; } else if (e[0] === 'l' || e[0] === 'a') { e[1] += d[0]; e[2] += d[1]; e[3] += d[0]; e[4] += d[1]; } else { e[1] += d[0]; e[2] += d[1]; } }
+    const k = e[0];
+    if (k === 'l') {
+      const w = e[5] || 3, a = [e[1], e[2]], b = [e[3], e[4]];
+      if (w >= 4) { const sh = [0, -w * 0.24]; back += L(a, b, w + 1.6, IC.line) + L(a, b, w, IC.pad) + L(qa(a, sh), qa(b, sh), w * 0.34, IC.pad2); }
+      else back += L(a, b, w, '#6e6862') + L(a, b, w * 0.35, '#8f8982', ' opacity=".7"');
+    } else if (k === 'f') back += `<ellipse cx="50" cy="${e[1] + 0.6}" rx="36" ry="2.6" fill="#000" opacity=".55"/>` + L([10, e[1]], [90, e[1]], 2, IC.floor);
+    else if (k === 'c') back += C([e[1], e[2]], e[3] + 0.8, IC.line) + C([e[1], e[2]], e[3], IC.pad) + C([e[1] - e[3] * 0.3, e[2] - e[3] * 0.3], e[3] * 0.35, IC.pad2);
+    else if (k === 'o') back += C([e[1], e[2]], e[3], IC.eqd, ` stroke="${IC.eq}" stroke-width="2.4"`) + C([e[1], e[2]], (e[3] * 0.55).toFixed(1), 'none', ` stroke="#55504a" stroke-width="1"`) + C([e[1], e[2]], 1.4, '#b8b1a8');
+    else if (k === 'r') back += `<rect x="${fx(e[1])}" y="${fx(e[2])}" width="${e[3]}" height="${e[4]}" rx="1.8" fill="${IC.pad}" stroke="${IC.line}" stroke-width="1"/><rect x="${fx(e[1] + 1)}" y="${fx(e[2] + 0.8)}" width="${Math.max(0, e[3] - 2)}" height="1.2" rx=".6" fill="${IC.pad2}"/>`;
+    else if (k === 'a') { if (!anim) marks += arrow([e[1], e[2]], [e[3], e[4]]); }
+    else if (k === 'q') { if (!anim) back += `<path d="M${e[1]} ${e[2]} Q${e[3]} ${e[4]} ${e[5]} ${e[6]}" fill="none" stroke="${IC.mark}" stroke-width="1.6"/>`; }
+    else if (k === 'cb') { const w = anim ? 9 * Math.sin(2 * Math.PI * tau + i) : 0; front += `<path d="M${fx(e[1])} ${fx(e[2])} C${e[3]} ${fx(e[4] + w)} ${e[5]} ${fx(e[6] - w)} ${e[7]} ${e[8]}" fill="none" stroke="${IC.eq}" stroke-width="2.4" stroke-linecap="round"/>`; }
+    else if (k === 'w') { let d = `M2 ${e[1]}`; for (let x = 2; x < 98; x += 12) d += ' q3 -4 6 0 t6 0'; front += `<path d="${d}" fill="none" stroke="#4f86b5" stroke-width="2" opacity=".85"/>`; }
+    else if (k === 'rails') back += [e[1], e[2]].map((x) => L([x, 4], [x, 94], 1.6, '#57524c') + L([x - 2.5, 4], [x + 2.5, 4], 2, '#57524c')).join('');
+    else if (k === 't') marks += `<text x="${e[1]}" y="${e[2]}" text-anchor="middle" font-size="${String(e[3]).length > 2 ? 10 : 13}" font-weight="800" font-family="Arial,sans-serif" fill="${IC.mark}">${e[3]}</text>`;
+    else if (k === 'dia') marks += `<path d="M${e[1]} ${e[2] - 5} L${e[1] + 5} ${e[2]} L${e[1]} ${e[2] + 5} L${e[1] - 5} ${e[2]} Z" fill="none" stroke="${IC.mark}" stroke-width="1.8"/>`;
+    else if (k === 'ca') { if (!anim) { const [x1, y1, cx, cy, x2, y2] = e.slice(1), t = Math.atan2(y2 - cy, x2 - cx), kk = 4.2; marks += `<path d="M${x1} ${y1} Q${cx} ${cy} ${x2} ${y2}" fill="none" stroke="${IC.mark}" stroke-width="1.8" stroke-dasharray="3 2.5"/><polygon points="${x2},${y2} ${fx(x2 - kk * Math.cos(t - 0.5))},${fx(y2 - kk * Math.sin(t - 0.5))} ${fx(x2 - kk * Math.cos(t + 0.5))},${fx(y2 - kk * Math.sin(t + 0.5))}" fill="${IC.mark}"/>`; } }
+    else if (k === 'rot') { if (!anim) { const [x, y] = [e[1], e[2]]; marks += `<path d="M${x - 10} ${y} A10 4 0 1 0 ${x + 10} ${y}" fill="none" stroke="${IC.mark}" stroke-width="2"/><polygon points="${x + 10},${y - 3.5} ${x + 13},${y + 1.5} ${x + 7},${y + 1.5}" fill="${IC.mark}"/>`; } }
+  });
+  if (o.extra) back += o.extra;
+  const hands = F.hands;
+  // poleas y cables
+  if (tool === 'c') {
+    const an = p.an || [[50, 2]], from = F.cf ? [F.cf] : hands;
+    const pulley = (a) => C(a, 3.4, IC.eqd, ` stroke="${IC.eq}" stroke-width="1.8"`) + C(a, 1.1, IC.eq);
+    if (an.length === 1 && from.length > 1) { const m = [(from[0][0] + from[1][0]) / 2, (from[0][1] + from[1][1]) / 2]; cab += L(m, an[0], 1.2, IC.cab) + pulley(an[0]); }
+    else from.forEach((h, i) => { const a = an[i] || an[0]; cab += L(h, a, 1.2, IC.cab) + pulley(a); });
+  }
+  const has = (r) => regs.has(r);
+  // ---- extremidades ----
+  const limbOn = (k) => (k === 'U' && (has('bi') || has('tri'))) || (k === 'F' && has('fore')) || (k === 'Th' && (has('quads') || has('hams') || has('add'))) || (k === 'S' && has('calves'));
+  const limbG = (Lm) => {
+    const { lb, j } = Lm, far = lb.far, col = far ? IC.far : `url(#${id}b)`;
+    let out = '', fill = '', red = '';
+    lb.k.forEach((k, i) => {
+      const a = j[i], b = j[i + 1]; if (!b) return;
+      const [r1, r2] = RAD[k].map((r) => (far ? r * 0.94 : r)), dir = qu(qs(b, a)), n = [-dir[1], dir[0]];
+      // lado anterior del hueso (para el bulto y para pintar bíceps/tríceps, cuádriceps/isquios, gemelos)
+      let fr;
+      if (R.side) fr = frontOf(F.nF, F.u, qs(b, a));
+      else fr = lb.mir ? [1, 0] : [-1, 0]; // de frente: "afuera" es el lado lateral
+      const sg = qdot(fr, n) >= 0 ? 1 : -1, [bA, bP, cs] = BUL[k];
+      const bp = sg > 0 ? bA : bP, bm = sg > 0 ? bP : bA;
+      const d = limbD(a, b, r1, r2, R.side ? bp : (bA + bP) / 2, R.side ? bm : (bA + bP) / 2, cs);
+      out += path(d, IC.line, OUT); fill += path(d, col);
+      if (!limbOn(k)) return;
+      const hiC = far ? IC.hiF : IC.hi;
+      const band = (f0, f1, side, s0 = 0.08, s1 = 0.92) => { const ps = limbBand(a, b, r1, r2, bp, bm, cs, s0, s1, f0, f1, side); red += path(smoothD(ps), hiC); if (far) return; glow += path(smoothD(ps), IC.hi); const fm = (f0 + f1) / 2, fw = (f1 - f0) * 0.16, ds = (s1 - s0) * 0.22; red += path(smoothD(limbBand(a, b, r1, r2, bp, bm, cs, s0 + ds, s1 - ds, fm - fw + 0.1, fm + fw + 0.1, side)), IC.hi2, ' opacity=".5"'); };
+      if (k === 'U') {
+        if (R.side) { if (has('bi')) band(-0.25, 0.94, sg, 0.1, 0.88); if (has('tri')) band(-0.25, 0.94, -sg, 0.08, 0.85); }
+        else { const bk = p.back; if (has('bi')) bk ? band(0.4, 0.9, -sg, 0.15, 0.8) : band(-0.5, 0.55, 1, 0.12, 0.85); if (has('tri')) bk ? band(-0.55, 0.6, 1, 0.12, 0.85) : band(0.35, 0.92, sg, 0.12, 0.85); }
+      } else if (k === 'F') band(-0.85, 0.85, 1, 0.06, 0.8);
+      else if (k === 'Th') {
+        if (R.side) { if (has('quads')) band(-0.3, 0.95, sg, 0.08, 0.92); if (has('hams')) band(-0.3, 0.95, -sg, 0.08, 0.9); if (has('add') && !has('quads') && !has('hams')) band(-0.5, 0.5, 1, 0.12, 0.8); }
+        else { if (has('quads')) band(-0.75, 0.75, 1, 0.08, 0.92); if (has('add')) band(0.3, 0.92, -sg, 0.08, 0.78); if (has('hams')) band(0.45, 0.92, sg, 0.15, 0.85); }
+      } else if (k === 'S') R.side ? band(-0.3, 0.96, -sg, 0.06, 0.66) : band(-0.7, 0.7, 1, 0.06, 0.64);
+    });
+    // mano y pie
+    const n = j.length;
+    if (lb.t === 'a' && n === 3) fill += C(j[2], far ? 2.3 : 2.6, far ? IC.far2 : IC.fist);
+    if (lb.t === 'l' && n === 3) {
+      let fd;
+      if (R.side) fd = frontOf(F.nF, F.u, qs(j[2], j[1]));
+      else fd = qu([lb.mir ? 0.8 : -0.8, 0.6]);
+      if (F.ft) { const f1 = qr(fd, F.ft), f2 = qr(fd, -F.ft); fd = f1[1] > f2[1] ? f1 : f2; }
+      const tip = qa(j[2], qm(fd, 5.6)), sh = capsule(j[2][0], j[2][1], tip[0], tip[1], 2.5, 1.8, far ? IC.far2 : IC.shoe);
+      out += capsule(j[2][0], j[2][1], tip[0], tip[1], 3.4, 2.7, IC.line); fill += sh;
+    }
+    // deltoides: en la raíz del brazo
+    if (lb.t === 'a' && has('delt') && !far) {
+      const c = R.side ? j[0] : qa(j[0], [lb.mir ? 0.8 : -0.8, 0]);
+      const dm = C(c, 4.3, IC.hi) + C(qa(c, [-0.8, -0.9]), 1.6, IC.hi2, ' opacity=".55"'); glow += C(c, 4.3, IC.hi);
+      if (p.back) dlt += dm; else red += dm;
+    }
+    return { out, fill, red };
+  };
+  const lg = (x) => { const g = limbG(x); return g.out + g.fill + g.red; };
+  const near = F.limbs.filter((x) => !x.lb.far), far = F.limbs.filter((x) => x.lb.far);
+  far.forEach((x) => { farB += lg(x); });
+  // ---- tronco ----
+  const { P, u, v } = F, tl = R.tl;
+  const W = (s, w) => qa(P, qa(qm(u, s * tl), qm(v, w)));
+  let torso = '', tred = '', tout = '';
+  const tband = (ps) => { const d = smoothD(ps); tred += path(d, IC.hi); glow += path(d, IC.hi); };
+  // cuello
+  const neckEnd = qa(F.S, qm(qs(F.H, F.S), 0.6));
+  const neckD = limbD(F.S, neckEnd, 2.9, 2.6, 0, 0, 0.5);
+  if (R.side) {
+    const fs = R.fl, ps = [...TS_F.map(([s, w]) => W(s, fs * w)), ...TS_B.slice().reverse().map(([s, w]) => W(s, -fs * w))];
+    const d = smoothD(ps);
+    tout += path(neckD, IC.line, OUT) + path(d, IC.line, OUT); torso += path(neckD, `url(#${id}b)`) + path(d, `url(#${id}b)`);
+    // sombra suave en la espalda para dar volumen
+    torso += path(smoothD([...TS_B.slice(1, -1).map(([s, w]) => W(s, -fs * w * 0.98)), ...TS_B.slice(1, -1).reverse().map(([s, w]) => W(s, -fs * w * 0.45))]), '#b5aea5', ' opacity=".45"');
+    const bnd = (s0, s1, f0, f1, N = 7) => {
+      const pf = (s, f) => (f >= 0 ? f * prof(TS_F, s) : f * prof(TS_B, s)) * fs;
+      const o1 = [], o2 = [];
+      for (let i = 0; i <= N; i++) { const s = qlp(s0, s1, i / N), g = Math.pow(Math.sin(Math.PI * i / N), 0.32), w1 = pf(s, f1), w0 = pf(s, f0), m = (w0 + w1) / 2; o1.push(W(s, m + (w1 - m) * g)); o2.push(W(s, m + (w0 - m) * g)); }
+      tband([...o1, ...o2.reverse()]);
+    };
+    if (has('chest')) bnd(0.58, 0.98, 0.2, 0.94);
+    if (has('abs')) bnd(0.06, 0.6, 0.38, 0.95);
+    if (has('obl')) bnd(0.08, 0.64, -0.3, 0.45);
+    if (has('lats')) bnd(0.2, 0.94, 0.1, -0.97);
+    if (has('lower')) bnd(0.02, 0.44, -0.35, -0.96);
+    if (has('traps')) bnd(0.78, 1.1, -0.05, -0.96);
+    if (has('glutes')) bnd(-0.22, 0.26, -0.15, -1.0);
+  } else {
+    const bk = p.back, ps = [...TF_W.slice().reverse().map(([s, w]) => W(s, w)), ...TF_W.map(([s, w]) => W(s, -w))];
+    const d = smoothD(ps);
+    tout += path(neckD, IC.line, OUT) + path(d, IC.line, OUT); torso += path(neckD, `url(#${id}b)`) + path(d, `url(#${id}b)`);
+    const ln = (pts, w = 0.9, c = '#a59e95') => `<path d="M${pts.map(qpt).join(' L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if (bk) torso += ln([W(0.94, 0), W(0.06, 0)], 1) + ln([W(0.88, -2.5), W(0.74, -6.5), W(0.62, -4.5)]) + ln([W(0.88, 2.5), W(0.74, 6.5), W(0.62, 4.5)]);
+    else torso += ln([W(0.73, -6.5), W(0.76, -1.5), W(0.9, -0.6)]) + ln([W(0.73, 6.5), W(0.76, 1.5), W(0.9, 0.6)]) + ln([W(0.62, 0), W(0.18, 0)], 0.8, '#b3aca3');
+    const sym = (pts) => { tband(pts.map(([s, w]) => W(s, w))); tband(pts.map(([s, w]) => W(s, -w))); };
+    if (has('chest') && !bk) sym([[0.95, 0.9], [0.95, 6.2], [0.9, 9.6], [0.8, 9.4], [0.72, 6.4], [0.71, 0.9]]);
+    if (has('abs')) { tband([[0.66, -3.3], [0.66, 3.3], [0.14, 3.0], [0.14, -3.0]].map(([s, w]) => W(s, w))); if (!bk) tred += ln([W(0.5, -3), W(0.5, 3)], 0.7, '#ff9a90') + ln([W(0.34, -3), W(0.34, 3)], 0.7, '#ff9a90') + ln([W(0.64, 0), W(0.16, 0)], 0.7, '#ff9a90'); }
+    if (has('obl')) sym([[0.6, 4.9], [0.58, 7.6], [0.24, 7.3], [0.1, 5.4], [0.3, 4.3]]);
+    if (has('lats')) bk ? sym([[0.88, 2.8], [0.88, 10.8], [0.72, 9.8], [0.5, 7.6], [0.42, 3.0]]) : sym([[0.86, 8.4], [0.86, 10.6], [0.72, 9.6], [0.56, 8.2], [0.66, 7.6]]);
+    if (has('traps')) bk ? tband([[1.1, -3], [1.1, 3], [1.0, 8.6], [0.86, 3.6], [0.6, 0], [0.86, -3.6], [1.0, -8.6]].map(([s, w]) => W(s, w))) : sym([[1.08, 3.0], [1.01, 8.6], [0.97, 8.0], [0.99, 3.6]]);
+    if (has('lower')) bk ? sym([[0.38, 0.7], [0.38, 4.0], [0.02, 4.8], [0.02, 0.7]]) : sym([[0.3, 5.4], [0.3, 7.5], [0.02, 8.4], [0.02, 5.8]]);
+    if (has('glutes')) bk ? sym([[0.04, 0.6], [0.06, 7.8], [-0.06, 8.9], [-0.2, 7.0], [-0.22, 1.0]]) : sym([[0.08, 7.0], [0.08, 8.9], [-0.08, 8.8], [-0.07, 6.6]]);
+  }
+  // ---- cabeza: el pelo marca hacia dónde mira ----
+  const H = F.H, hr = 6.4;
+  const hout = C(H, hr + 1.1, IC.line);
+  let head = '';
+  if (R.side) {
+    const fwd = F.nF, dn = qm(u, -1), fc = qa(H, qa(qm(fwd, 1.5), qm(dn, 0.9)));
+    head += C(H, hr, IC.hair) + C(fc, hr - 0.9, `url(#${id}b)`) + C(qa(fc, qa(qm(fwd, -2.2), qm(dn, -0.2))), 1.15, IC.hair, ' opacity=".55"');
+  } else if (p.back) head += C(H, hr, IC.hair) + C(qa(H, qm(u, -0.6)), hr - 0.3, '#57504a');
+  else head += C(H, hr, IC.hair) + C(qa(H, qm(u, -1.0)), hr - 0.6, `url(#${id}b)`);
+  // corazón (cardio)
+  let heartSvg = '';
+  if (has('heart')) {
+    const hc = R.side ? W(0.72, R.fl * 0.6) : W(0.78, -2.5), [hx, hy] = hc, s = 1.35;
+    heartSvg = `<path d="M${fx(hx)} ${fx(hy + 3.2 * s)} C${fx(hx - 6 * s)} ${fx(hy - 1 * s)} ${fx(hx - 3 * s)} ${fx(hy - 5.5 * s)} ${fx(hx)} ${fx(hy - 2.4 * s)} C${fx(hx + 3 * s)} ${fx(hy - 5.5 * s)} ${fx(hx + 6 * s)} ${fx(hy - 1 * s)} ${fx(hx)} ${fx(hy + 3.2 * s)} Z" fill="#FF0038" stroke="#fff" stroke-width="1"${anim ? ` opacity="${(0.75 + 0.25 * (o.eff ?? 1)).toFixed(2)}"` : ''}/>`;
+  }
+  // orden: piernas cercanas, tronco, cabeza, brazos cercanos
+  const legs = near.filter((x) => x.lb.t === 'l'), arms = near.filter((x) => x.lb.t === 'a');
+  // piernas, tronco y cabeza forman una sola silueta (primero todos los contornos, después los rellenos)
+  const lgs = legs.map(limbG);
+  // vista de espalda: los brazos quedan detrás del tronco cuando van hacia adelante
+  const armsS = arms.map(lg).join('');
+  mid = (p.back ? armsS : '') + lgs.map((g) => g.out).join('') + tout + hout + lgs.map((g) => g.fill + g.red).join('') + torso + tred + dlt + head + (p.back ? '' : armsS);
+  // ---- implemento en las manos ----
+  const plate = (c, r) => C(c, r, IC.eqd, ` stroke="${IC.eq}" stroke-width="2.3"`) + C(c, (r * 0.56).toFixed(1), 'none', ' stroke="#55504a" stroke-width="1"') + C(c, 1.5, '#b8b1a8');
+  const hex = (c, r) => `<polygon points="${[0, 1, 2, 3, 4, 5].map((i) => qpt(qa(c, qm(qd((i * 60 + 30) * RADN), r)))).join(' ')}" fill="${IC.eqd}" stroke="${IC.eq}" stroke-width="1.8" stroke-linejoin="round"/>` + C(c, 1.3, '#b8b1a8');
   if (tool === 'b') {
     if (hands.length > 1 || p.bar) {
       const xs = hands.map((h) => h[0]), y = hands.reduce((a, h) => a + h[1], 0) / hands.length;
       const x1 = Math.min(...xs) - 10, x2 = Math.max(...xs) + 10;
-      front += (p.zbar ? `<polyline points="${x1},${y} ${x1 + 6},${y} ${x1 + 9},${y - 3} ${x1 + 12},${y + 2} ${x1 + 15},${y} ${x2 - 15},${y} ${x2 - 12},${y + 2} ${x2 - 9},${y - 3} ${x2 - 6},${y} ${x2},${y}" fill="none" stroke="${IC.eq}" stroke-width="2.4" stroke-linejoin="round"/>` : L(x1, y, x2, y, 2.4, IC.eq)) + `<rect x="${fx(x1 - 2.5)}" y="${fx(y - 7)}" width="5" height="14" rx="1.4" fill="${IC.eqd}" stroke="${IC.eq}" stroke-width="1.6"/><rect x="${fx(x2 - 2.5)}" y="${fx(y - 7)}" width="5" height="14" rx="1.4" fill="${IC.eqd}" stroke="${IC.eq}" stroke-width="1.6"/>`;
-    } else hands.forEach((h) => { front += plate(h[0], h[1], 7.4); });
+      front += (p.zbar ? `<polyline points="${x1},${fx(y)} ${x1 + 6},${fx(y)} ${x1 + 9},${fx(y - 3)} ${x1 + 12},${fx(y + 2)} ${x1 + 15},${fx(y)} ${x2 - 15},${fx(y)} ${x2 - 12},${fx(y + 2)} ${x2 - 9},${fx(y - 3)} ${x2 - 6},${fx(y)} ${x2},${fx(y)}" fill="none" stroke="${IC.eq}" stroke-width="2.4" stroke-linejoin="round"/>` : L([x1, y], [x2, y], 2.4, IC.eq));
+      [[x1, -1], [x2, 1]].forEach(([x, sd]) => { front += `<rect x="${fx(x - 2.6)}" y="${fx(y - 7.5)}" width="5.2" height="15" rx="1.4" fill="${IC.eqd}" stroke="${IC.eq}" stroke-width="1.6"/><rect x="${fx(x + sd * 3.2 - 1.3)}" y="${fx(y - 5)}" width="2.6" height="10" rx="1" fill="${IC.eqd}" stroke="${IC.eq}" stroke-width="1.2"/>`; });
+    } else hands.forEach((h) => { front += plate(h, 7.6); });
   } else if (tool === 'd') {
-    if (p.dbv) hands.forEach((h) => { front += `<rect x="${h[0] - 2.2}" y="${h[1] - 8}" width="4.4" height="16" rx="1.6" fill="${IC.eqd}" stroke="${IC.eq}" stroke-width="1.6"/>`; });
-    else hands.forEach((h) => { front += plate(h[0], h[1], 4.3); });
+    if (p.dbv) hands.forEach((h) => { front += `<rect x="${fx(h[0] - 1)}" y="${fx(h[1] - 5)}" width="2" height="10" fill="${IC.eq}"/><rect x="${fx(h[0] - 2.7)}" y="${fx(h[1] - 9)}" width="5.4" height="5" rx="1.3" fill="${IC.eqd}" stroke="${IC.eq}" stroke-width="1.5"/><rect x="${fx(h[0] - 2.7)}" y="${fx(h[1] + 4)}" width="5.4" height="5" rx="1.3" fill="${IC.eqd}" stroke="${IC.eq}" stroke-width="1.5"/>`; });
+    else hands.forEach((h) => { front += hex(h, 4.6); });
   } else if (tool === 'm' || tool === 'c') {
-    if (p.bar && hands.length > 1) { const y = hands[0][1]; front += L(hands[0][0] - 6, y, hands[1][0] + 6, y, 3, IC.eq); }
-    else if (tool === 'm') hands.forEach((h) => { front += L(h[0], h[1] - 5.5, h[0], h[1] + 5.5, 3.6, IC.eq); });
-    else if (p.rope) hands.forEach((h) => { front += L(h[0], h[1] - 7, h[0] - 3, h[1] + 1, 2.2, IC.eq) + L(h[0], h[1] - 7, h[0] + 3, h[1] + 1, 2.2, IC.eq) + C(h[0] - 3, h[1] + 1.5, 1.6, IC.eq) + C(h[0] + 3, h[1] + 1.5, 1.6, IC.eq); });
-    else hands.forEach((h) => { front += `<circle cx="${h[0]}" cy="${h[1]}" r="2.6" fill="none" stroke="${IC.eq}" stroke-width="1.6"/>`; });
+    if (p.bar && hands.length > 1) { const y = (hands[0][1] + hands[1][1]) / 2; front += L([hands[0][0] - 6, y], [hands[1][0] + 6, y], 3, IC.eq); }
+    else if (tool === 'm') hands.forEach((h) => { front += L([h[0], h[1] - 5.5], [h[0], h[1] + 5.5], 4.4, IC.line) + L([h[0], h[1] - 5], [h[0], h[1] + 5], 3.2, IC.eq); });
+    else if (p.rope) hands.forEach((h) => { front += L([h[0], h[1] - 7], [h[0] - 3, h[1] + 1], 2.2, IC.eq) + L([h[0], h[1] - 7], [h[0] + 3, h[1] + 1], 2.2, IC.eq) + C([h[0] - 3, h[1] + 1.6], 1.7, IC.eq) + C([h[0] + 3, h[1] + 1.6], 1.7, IC.eq); });
+    else hands.forEach((h) => { front += `<rect x="${fx(h[0] - 2.4)}" y="${fx(h[1] - 3)}" width="4.8" height="6" rx="2" fill="none" stroke="${IC.cab}" stroke-width="1.5"/>`; });
   }
-  if (mode === 'time' || mode === 'cardio') front += `<circle cx="86" cy="14" r="8" fill="#12301a" stroke="#7BE08A" stroke-width="1.8"/><path d="M86 9.5 L86 14 L89.5 16" fill="none" stroke="#7BE08A" stroke-width="1.8" stroke-linecap="round"/>`;
-  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><defs><radialGradient id="${id}g" cx="50%" cy="46%" r="55%"><stop offset="0" stop-color="#2b2825"/><stop offset=".7" stop-color="#121110"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><filter id="${id}f" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.8"/></filter></defs>` +
-    `<rect width="100" height="100" fill="url(#${id}g)"/>${back}${red ? `<g filter="url(#${id}f)" opacity=".85">${red}</g>` : ''}${body}${red}${heartSvg}${front}</svg>`;
+  if (!anim && (mode === 'time' || mode === 'cardio')) marks += `<circle cx="86" cy="14" r="8" fill="#12301a" stroke="#7BE08A" stroke-width="1.8"/><path d="M86 9.5 L86 14 L89.5 16" fill="none" stroke="#7BE08A" stroke-width="1.8" stroke-linecap="round"/>`;
+  const gOp = anim ? (0.5 + 0.5 * (o.eff ?? 1)).toFixed(2) : '.95';
+  return `${back}${cab}${farB}${glow ? `<g filter="url(#${id}f)" opacity="${gOp}">${glow}</g>` : ''}${mid}${heartSvg}${front}${marks}`;
 }
+// contorno de un hueso con su músculo: dos curvas y puntas redondas
+function limbD(a, b, r1, r2, bp, bm, cs) {
+  const d = qs(b, a), Ln = ql(d) || 1, u = qm(d, 1 / Ln), n = [-u[1], u[0]];
+  const at = (s, w) => qa(qa(a, qm(u, s * Ln)), qm(n, w)), rc = qlp(r1, r2, cs);
+  const c1 = at(cs, 2 * (rc + bp) - (r1 + r2) / 2), c2 = at(cs, -(2 * (rc + bm) - (r1 + r2) / 2));
+  return `M${qpt(at(0, r1))}Q${qpt(c1)} ${qpt(at(1, r2))}A${r2} ${r2} 0 0 0 ${qpt(at(1, -r2))}Q${qpt(c2)} ${qpt(at(0, -r1))}A${r1} ${r1} 0 0 0 ${qpt(at(0, r1))}Z`;
+}
+// franja de músculo dentro de un hueso: f0..f1 = fracción del ancho (negativo = lado opuesto)
+function limbBand(a, b, r1, r2, bp, bm, cs, s0, s1, f0, f1, side, N = 6) {
+  const d = qs(b, a), Ln = ql(d) || 1, u = qm(d, 1 / Ln), n = qm([-u[1], u[0]], side);
+  const tri = (s) => (s < cs ? 0.5 * s / cs : 0.5 + 0.5 * (s - cs) / (1 - cs));
+  const rr = (s, sd) => qlp(r1, r2, s) + (sd * side > 0 ? bp : bm) * Math.sin(Math.PI * Math.max(0, Math.min(1, tri(s))));
+  const o1 = [], o2 = [];
+  for (let i = 0; i <= N; i++) {
+    const s = qlp(s0, s1, i / N), g = Math.pow(Math.sin(Math.PI * i / N), 0.4);
+    const w1 = f1 * (f1 >= 0 ? rr(s, 1) : rr(s, -1)) * 0.92, w0 = f0 * (f0 >= 0 ? rr(s, 1) : rr(s, -1)) * 0.92, m = (w0 + w1) / 2;
+    const base = qa(a, qm(u, s * Ln));
+    o1.push(qa(base, qm(n, m + (w1 - m) * g))); o2.push(qa(base, qm(n, m + (w0 - m) * g)));
+  }
+  return [...o1, ...o2.reverse()];
+}
+const figDefs = (id) => `<defs><radialGradient id="${id}g" cx="50%" cy="46%" r="55%"><stop offset="0" stop-color="#2b2825"/><stop offset=".7" stop-color="#121110"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><linearGradient id="${id}b" gradientUnits="userSpaceOnUse" x1="25" y1="5" x2="75" y2="95"><stop offset="0" stop-color="#ece6de"/><stop offset="1" stop-color="#bdb6ac"/></linearGradient><filter id="${id}f" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3"/></filter></defs><rect width="100" height="100" fill="url(#${id}g)"/>`;
+function exIcon(key, tool, regs, size, mode) {
+  const R = rigOf(PO[key] ? key : 'gen'), id = 'x' + (++ICN), F = figPose(R, null, 0, 0);
+  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true">${figDefs(id)}${figSVG(F, F, tool, regs, mode, { id })}</svg>`;
+}
+
+/* ---------- cómo se mueve cada ejercicio ----------
+   Desde la postura del ícono (A) hasta el otro extremo de la repetición (B). Ángulos en grados (positivo = sentido horario).
+   T: mover el tronco · R: girar el tronco (pv: punto de giro) · a/l: girar brazos/piernas [hombro o cadera, codo o rodilla]
+   ik: llevar mano o pie a un punto (cinemática inversa; [0, 0] = queda fijo) · sh: subir los hombros · ft: ponerse en puntas
+   att: implemento que se mueve con una parte del cuerpo · c: 1 si de A a B es el esfuerzo (concéntrica) · y: 'c' ciclo, 'h' mantener */
+const LOCKF = { l: [0, 0] }, LOCKH = { a: [0, 0] }, LOCKA = { a: [0, 0], l: [0, 0] };
+const MO = {
+  gen: { y: 'h' },
+  // pecho
+  bench: { ik: { a: [-3, 22] }, c: 0 },
+  incline: { ik: { a: [2, 23] }, c: 0 },
+  decline: { ik: { a: [1, 19] }, c: 0 },
+  cpress: { ik: { a: [-16, 1] }, c: 0 },
+  fly: { fv: { a: [[4, 4], [3, 2]] }, c: 1 },
+  pushup: { R: 11, pv: [16, 82], ik: LOCKH, c: 0 },
+  dip: { T: [0, -8], ik: LOCKH, c: 1 },
+  benchsmith: 'bench', squeeze: 'bench', benchclose: 'bench', inclinesmith: 'incline', benchmachcp: 'cpress', pushdia: 'pushup',
+  flybench: { fv: { a: [[1, -3], [1, 2]] }, c: 0 },
+  flyinc: { fv: { a: [[2, -2], [2, 1]] }, c: 0 },
+  peck: { fv: { a: [[5, 2], [0, -14]] }, att: [[['l', 24, 10], 'a0'], [['l', 76, 10], 'a1']], c: 1 },
+  revpeck: { fv: { a: [[6, 3], [5, 1]] }, c: 0 },
+  flyseatc: { fv: { a: [[4, 4], [3, -1]] }, c: 1 },
+  cross: { fv: { a: [[-12, 3], [-11, -3]] }, c: 0 },
+  crossup: { fv: { a: [[-10, 8], [-9, 8]] }, c: 0 },
+  crossdown: { fv: { a: [[-11, -2], [-9, -8]] }, c: 0 },
+  pushinc: { R: 10, pv: [14, 86], ik: LOCKH, c: 0 },
+  pushdec: { R: 9, pv: [13, 60], ik: LOCKH, c: 0 },
+  dipbench: { T: [0, -5], ik: LOCKA, c: 1 },
+  dipmach: { ik: { a: [2, -12] }, c: 0 },
+  dipmachp: { ik: { a: [3, -12] }, c: 0 },
+  dipassist: { T: [0, -8], ik: LOCKH, att: [[['l', 34, 81], 'l0k']], c: 1 },
+  // espalda
+  pulldown: { ik: { a: [3, 17] }, c: 1 },
+  pullup: { T: [0, -15], ik: LOCKH, c: 1 },
+  chinup: 'pullup',
+  pullupa: { T: [0, -14], ik: LOCKH, att: [[['l', 34, 79], 'l0']], c: 1 },
+  cpull: { a: [-68, 0], c: 0 }, cpullr: 'cpull',
+  pullover: { a: [-56, 0], c: 1 },
+  row: { R: 10, ik: { a: [22, 4], l: [0, 0] }, c: 0 },
+  rowuni: { R: 6, ik: { a0: [22, 4], l: [0, 0] }, c: 0 },
+  rowwide: { R: 8, ik: { a: [20, 6], l: [0, 0] }, c: 0 },
+  bentrow: { ik: { a: [6, 5] }, c: 0 },
+  pdclose: { ik: { a: [0, -23] }, att: [[['l', 47, 29], 'a0'], [['l', 53, 29], 'a1']], c: 0 },
+  pdmid: { ik: { a: [2, 21] }, c: 1 },
+  pdsup: { ik: { a: [-4, -28] }, c: 0 },
+  pduni: { ik: { a0: [3, 20] }, c: 1 },
+  pdmach: { ik: { a: [3, 22] }, att: [[['l', 27, 7], 'a0', 's'], [['l', 73, 7], 'a1', 's']], c: 1 },
+  tbarsup: { ik: { a: [-6, -11] }, rg: [-0.35, 1], c: 1 },
+  tbar: { ik: { a: [5, 7] }, att: [[['l', 8, 94], 'a0', 'e'], [['o', 74, 59], 'a0']], c: 0 },
+  pendlay: { ik: { a: [-3, -24] }, c: 1 },
+  rowmach: { ik: { a: [14, 0] }, c: 0 },
+  sealrow: { ik: { a: [-2, -16] }, c: 1 },
+  dbrow: { ik: { a1: [7, 12] }, c: 0 },
+  invrow: { R: 12, pv: [12, 85], ik: LOCKH, c: 0 },
+  deadlift: { T: [6, -2], R: -46, ik: { a: [-13, -17], l: [0, 0] }, c: 1 },
+  dlfloor: { T: [8, -6], R: -63, ik: { a: [-14, -36], l: [0, 0] }, c: 1 },
+  rdl: { T: [4, -1], R: -68, ik: { a: [-18, -22], l: [0, 0] }, c: 1 },
+  sldl: { T: [2, 0], R: -110, ik: { a: [-14, -37], l: [0, 0] }, c: 1 },
+  rackpull: { T: [3, -1], R: -30, ik: { a: [-10, -10], l: [0, 0] }, c: 1 },
+  goodmorning: { T: [3, 0], R: -64, ik: LOCKF, c: 1 },
+  sumodl: { T: [0, -12], ik: LOCKF, c: 1 },
+  hyper: { R: -26, ik: LOCKF, c: 1 },
+  landmine: { ik: { a: [-15, 7] }, att: [[['l', 6, 94], 'a0', 'e'], [['o', 78, 12], 'a0']], c: 0 },
+  // hombros
+  ohpress: { ik: { a: [-1, 18] }, c: 0 }, ohsmith: 'ohpress',
+  frontraise: { a: [76, 0], c: 0 },
+  lateral: { a: [-64, 0], c: 0 },
+  uprow: { ik: { a: [-1, 23] }, c: 0 },
+  facepull: { ik: { a: [11, 8] }, c: 0 },
+  shrug: { sh: [0, -4], c: 1 }, shrugup: 'shrug',
+  arnold: { y: 'c', p: 2.6, ik: { a0: [12, 17], a1: [12, -17] } },
+  latcable: { a0: [-60, 0], c: 0 },
+  latmach: { a: [-65, 0], att: [[['l', 28, 18], 'a0k'], [['l', 72, 18], 'a1k']], c: 0 },
+  reardelt: { a: [-70, 0], c: 0 },
+  revcross: { fv: { a: [[6, 3], [5, 1]] }, c: 0 },
+  yraise: { a: [-140, 0], c: 0 },
+  farmer: { y: 'c', p: 1.2, l0: [-41, 0], l1: [41, 0] },
+  // bíceps
+  curl: { a: [3, 118], c: 0 }, hammer: 'curl', curlrope: 'curl',
+  curl2c: { a: [0, -100], c: 0 },
+  curl2low: { fv: { a: [null, [1, 13]] }, c: 0 },
+  preacher: { a: [0, 95], c: 0 },
+  curlalt: { y: 'c', p: 3, fv: { a0: [null, [1, 13]], a1: [null, [6, -12]] } },
+  hammercross: { y: 'c', p: 3, fv: { a0: [null, [1, 13]], a1: [null, [-9, -9]] } },
+  curlconc: { a: [0, 185], c: 0 },
+  curlinc: { a: [0, -95], c: 1 },
+  curlZ: { fv: { a: [null, [1, 13]] }, c: 0 }, curlrev: 'curlZ', curlrevZ: 'curlZ',
+  curl21: { a: [0, -80], c: 1 },
+  spider: { a: [0, 135], c: 0 },
+  bayes: { a: [0, 170], c: 0 },
+  // tríceps
+  ohext: { a: [0, 125], c: 1 },
+  ohext2: { fv: { a: [null, [-3, 7]] }, c: 0 },
+  skull: { a: [0, -100], c: 1 },
+  pushdown: { a: [0, -80], c: 0 }, pdrope: 'pushdown',
+  pduni1: { fv: { a0: [null, [0, 4]] }, c: 0 },
+  tkick: { a: [0, -85], c: 0 },
+  // piernas
+  squat: { T: [10, -9], R: -20, ik: LOCKF, c: 1 }, squatsmith: 'squat',
+  frontsquat: { T: [10, -10], R: -16, ik: LOCKF, c: 1 },
+  goblet: { T: [10, -10], R: -18, ik: LOCKF, c: 1 },
+  sumosq: { T: [0, -10], ik: LOCKF, c: 1 },
+  legpress: { ik: { l: [-8, 4.3] }, att: [[['l', 64, 38], 'l0']], c: 0 },
+  legpressuni: { ik: { l1: [-8, 4.3] }, att: [[['l', 64, 38], 'l1']], c: 0 },
+  legpressH: { ik: { l: [-12, 0] }, att: [[['l', 77, 42], 'l0']], c: 0 },
+  hack: { T: [-3, -11.6], ik: LOCKF, att: [[['l', 37, 24], 'S']], c: 1 }, pendulum: 'hack',
+  calfhack: { T: [0, -4], ft: 42, att: [[['l', 44, 21], 'S']], c: 1 },
+  calf: { T: [0, -4], ft: 42, c: 1 },
+  calfseat: { ik: { l: [0, -4] }, ft: 40, att: [[['l', 52, 52], 'l0k']], c: 1 },
+  calfpress: { ft: 32, c: 1 },
+  legext: { l: [0, 107], att: [[['c', 84, 56], 'l0']], c: 0 },
+  legcurl: { l: [0, -64], att: [[['c', 15, 40], 'l0']], c: 0 },
+  seatcurl: { l: [0, -90], att: [[['c', 62, 82], 'l0']], c: 0 },
+  standcurl: { l1: [0, -120], att: [[['c', 29, 66], 'l1']], c: 0 },
+  lunge: { T: [0, -10], ik: LOCKF, c: 1 }, walklunge: 'lunge', revlunge: 'lunge',
+  bulgarian: { T: [0, -9], ik: LOCKF, c: 1 },
+  stepup: { T: [8, -9], ik: { l1: [0, 0] }, c: 1 },
+  hipthrust: { R: 35, pv: [28, 60], ik: LOCKF, c: 0 },
+  bridge: { R: 20, pv: [28, 80], ik: LOCKF, c: 0 },
+  kickback: { l1: [-42, 8], c: 0 },
+  hipabd: { l1: [30, 0], c: 0 },
+  abduct: { l: [-40, 40], att: [[['l', 23, 56], 'l0k'], [['l', 77, 56], 'l1k']], c: 0 },
+  adduct: { l: [-40, 40], att: [[['l', 36, 58], 'l0k'], [['l', 64, 58], 'l1k']], c: 1 },
+  nordic: { R: 35, pv: [40, 84], ik: LOCKF, c: 0 },
+  wallsit: { y: 'h' },
+  // abdominales
+  crunch: { R: 25, ik: LOCKF, c: 0 }, crunchobl: 'crunch',
+  crunchdec: { R: 27, ik: LOCKF, c: 0 },
+  cablecrunch: { R: -35, ik: LOCKF, c: 0 },
+  crunchmach: { R: -22, ik: LOCKF, att: [[['l', 64, 44], 'S']], c: 0 },
+  legraise: { l: [80, 0], ik: LOCKH, c: 0 },
+  legraiseL: { l: [47, 0], c: 0 }, legraiseB: 'legraiseL',
+  kneeraise: { l: [110, -110], ik: LOCKH, c: 0 },
+  captain: { l: [103, -95], c: 0 },
+  russian: { y: 'c', p: 1.6, R: 4, ik: { a: [-10, 2], l: [0, 0] }, ls: { a: 0.75 } },
+  sidebend: { R: -15, ik: LOCKF, c: 0 },
+  twist: { y: 'c', p: 2.4, ik: { a0: [7, 0], a1: [7, 0] } },
+  plank: { y: 'h' }, hollow: { y: 'h' }, sideplank: { y: 'h' }, hang: { y: 'h' }, pallof: { y: 'h' },
+  wheel: { R: -12, pv: [30, 84], ik: { a: [-18, 0], l: [0, 0] }, att: [[['o', 84, 82], 'a0']], c: 1 },
+  bicycle: { y: 'c', p: 1.6, l0: [106, -99], l1: [-106, 99] },
+  climber: { y: 'c', p: 0.8, l0: [-123, 124], l1: [123, -124], ik: LOCKH },
+  woodchop: { R: -8, ik: { a0: [-41, -38], a1: [-40, -38], l: [0, 0] }, c: 0 },
+  // antebrazos
+  wrist: { wr: 70, c: 0 }, wristrev: 'wrist',
+  wristback: { wr: -55, c: 1 },
+  wristrot: { y: 'c', p: 1.6, wr: 40 },
+  roller: { att: [[['o', 76, 76], [0, -14]], [['l', 76, 33], [0, -14], 'e']], c: 1 },
+  pinch: { y: 'h' }, hangtowel: { y: 'h' },
+  gripper: { y: 'c', p: 1, wr: 0, att: [[['l', 67, 36, 76, 28], [-1, 4], 'e'], [['l', 67, 36, 77, 40], [-1, -4], 'e']] },
+  // cardio
+  run: { y: 'c', p: 0.7, a0: [-75, -82], a1: [75, 82], l0: [-85, 40], l1: [85, -40] },
+  walk: { y: 'c', p: 1.1, a0: [-36, 5], a1: [36, -5], l0: [-39, 18], l1: [39, -18] },
+  treadmill: { y: 'c', p: 0.75, a0: [-75, -82], a1: [75, 82], l0: [-85, 41], l1: [85, -41] },
+  treadincline: { y: 'c', p: 1, a0: [-44, -67], a1: [44, 67], l0: [-45, 15], l1: [45, -15] },
+  bike: { y: 'c', p: 1, ik: { l0: ['o', 52, 80, 7, 112], l1: ['o', 52, 80, 7, -68] } },
+  spin: { y: 'c', p: 0.8, ik: { l0: ['o', 53, 79, 6, 100], l1: ['o', 53, 79, 6, -80] } },
+  recumbent: { y: 'c', p: 1, ik: { l0: ['o', 71, 68, 5, 104], l1: ['o', 71, 68, 5, -76] } },
+  elliptical: { y: 'c', p: 1.2, ik: { l0: ['o', 48, 81, 10, 160, 3], l1: ['o', 48, 81, 10, -20, 3] }, a0: [25, 0], a1: [-25, 0] },
+  airbike: { y: 'c', p: 1, ik: { l0: ['o', 52, 80, 6, 100], l1: ['o', 52, 80, 6, -80] }, a0: [20, 0], a1: [-20, 0] },
+  stairs: { y: 'c', p: 1.3, T: [0, -2], ik: { l0: [16, -16], l1: [-16, 16] } },
+  erg: { T: [18, 0], R: 20, ik: { a: [34, 8], l: [0, 0] }, att: [[['r', 32, 70], 'P'], [['l', 46, 54], 'a0', 's']], c: 0 },
+  skierg: { T: [-2, -2], R: -25, ik: { a: [4, -40], l: [0, 0] }, c: 0 },
+  jumprope: { y: 'c', p: 0.5, T: [0, -3] },
+  burpee: { y: 'c', p: 0.9, T: [0, -5], a: [-25, 0] },
+  jacks: { y: 'c', p: 0.9, a: [-125, 0], l: [-26, 3] },
+  swim: { y: 'c', p: 1.8, rot: { a0: 360, a1: 360 }, l0: [10, 0], l1: [-10, 0] },
+  ropes: { y: 'c', p: 0.5, ik: { a: [0, -8] }, att: [[['cb', 67, 48], 'a0', 's'], [['cb', 67, 50], 'a0', 's']] },
+  boxjump: { y: 'c', p: 1, T: [0, -6] },
+  boxing: { y: 'c', p: 0.9, ik: { a1: [-16, 2], a0: [16, -2] } },
+  sled: { y: 'c', p: 1.2, l0: [-55, 30], l1: [55, -30] }
+};
+MO.benchmach = { ...MO.bench, att: [[['l', 64, 31], 'a0', 's']] };
+function moOf(key) { let m = MO[key]; for (let i = 0; i < 3 && typeof m === 'string'; i++) m = MO[m]; return m || MO.gen; }
+// avance del movimiento en el segundo t: subida y bajada con su tempo, o un ciclo continuo
+function moAt(M, t) {
+  if (M.y === 'c' || M.y === 'h') { const per = M.p || (M.y === 'h' ? 3.4 : 1.1), tau = (t % per) / per; return { e: (1 - Math.cos(2 * Math.PI * tau)) / 2, tau, eff: M.y === 'h' ? 0.9 : 0.75, ph: M.y }; }
+  const c = !!M.c, d1 = c ? 1 : 2, d2 = c ? 2 : 1, p1 = 0.35, p2 = 0.6, T = d1 + p1 + d2 + p2, ez = (k) => 0.5 - 0.5 * Math.cos(Math.PI * k);
+  let x = t % T;
+  if (x < d1) return { e: ez(x / d1), eff: c ? 1 : 0.3, ph: c ? 'up' : 'dn', k: x / d1 };
+  x -= d1; if (x < p1) return { e: 1, eff: c ? 1 : 0.45, ph: c ? 'up' : 'dn', k: 1 };
+  x -= p1; if (x < d2) return { e: 1 - ez(x / d2), eff: c ? 0.3 : 1, ph: c ? 'dn' : 'up', k: x / d2 };
+  return { e: 0, eff: 0.45, ph: 'rest', k: 0 };
+}
+// un cuadro de la animación (SVG interior) para el instante t
+function figFrame(key, tool, regs, mode, t, id) {
+  const k = PO[key] ? key : 'gen', R = rigOf(k), M = moOf(k), m = moAt(M, t);
+  const A = figPose(R, null, 0, 0), F = figPose(R, M, m.e, m.tau || 0);
+  return { svg: figSVG(F, A, tool, regs, mode, { id, anim: true, att: M.att, eff: m.eff }), m };
+}
+// un cuadro de la animación con la opción "mantener" (ejercicios por tiempo)
+function figFrameX(key, tool, regs, mode, t, id, hold) {
+  if (!hold) return figFrame(key, tool, regs, mode, t, id);
+  const R = rigOf(PO[key] ? key : 'gen'), A = figPose(R, null, 0, 0), eff = 0.62 + 0.38 * Math.sin(2 * Math.PI * t / 2.6);
+  return { svg: figSVG(A, A, tool, regs, mode, { id, anim: true, eff }), m: { ph: 'h' } };
+}
+const repDur = (M) => (M.y === 'c' ? M.p || 1.1 : M.y === 'h' ? 3.4 : 3.95);
+
+/* ---------- el visor de la repetición: se anima solo mientras está en pantalla ---------- */
+const RMOT = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DEMO = { on: false };
+function demoHTML(e, pid, o = {}) {
+  const key = PO[e.pose] ? e.pose : 'gen', id = 'd' + (++ICN), regs = [...regsForMuscle(e.m, pid)], M = moOf(key);
+  const hold = M.y === 'h' || (e.mode === 'time' && M.y !== 'c'), cyc = !hold && (M.y === 'c' || pid === 'cardio' || e.mode === 'cardio');
+  const stop = RMOT || o.n === 0, sz = o.size || 210;
+  const f = figFrameX(key, e.tool || 'n', new Set(regs), e.mode, 0, id, hold);
+  const lab = o.mini || key === 'gen' ? '' : `<div class="dmph">${hold ? `<span class="dp on">${ic('clock', 13)} Mantén la posición y respira</span>` : cyc ? '<span class="dp on">Ritmo constante</span>' : '<span class="dp up">Fuerza · 1 s</span><span class="dp dn">Vuelve lento · 2 s</span>'}</div>`;
+  return `<div class="demo${o.cls ? ' ' + o.cls : ''}${stop ? ' paused' : ''}" data-act="${o.act || 'demo'}"${o.x ? ` data-x="${o.x}"` : ''} data-k="${key}" data-t="${e.tool || 'n'}" data-r="${regs.join(',')}" data-m="${e.mode || ''}" data-id="${id}"${hold ? ' data-h="1"' : ''}${o.n ? ` data-n="${o.n}"` : ''}${stop ? ' data-p="1"' : ''} role="button" aria-label="${o.act ? 'Ver cómo se hace' : 'Pausar o seguir la animación de'} ${esc(e.name)}"><svg viewBox="0 0 100 100" width="${sz}" height="${sz}" aria-hidden="true">${figDefs(id)}<g class="dg">${f.svg}</g></svg>${lab}<i class="dplay">${ic(o.act ? 'eye' : 'play', o.mini ? 14 : 20)}</i></div>`;
+}
+function demoTick(now) {
+  const els = document.querySelectorAll('.demo:not([data-p])');
+  if (!els.length) { DEMO.on = false; return; }
+  els.forEach((el) => {
+    if (!el._t0) el._t0 = now;
+    if (now - (el._lt || 0) < 32) return;
+    el._lt = now;
+    const r = el.getBoundingClientRect(), sh = document.querySelector('#sheet.on');
+    if (!r.width || r.bottom < 0 || r.top > innerHeight || (sh && !sh.contains(el))) return;
+    const k = el.dataset.k, M = moOf(k), n = +el.dataset.n || 0;
+    let t = (now - el._t0) / 1000;
+    if (n && t >= n * repDur(M)) { t = 0; el.dataset.p = '1'; el.classList.add('paused'); el._t0 = 0; }
+    const rg = el._rg || (el._rg = new Set((el.dataset.r || '').split(',').filter(Boolean)));
+    const f = figFrameX(k, el.dataset.t, rg, el.dataset.m, t, el.dataset.id, !!el.dataset.h);
+    el.querySelector('.dg').innerHTML = f.svg;
+    const ps = el.querySelectorAll('.dp.up,.dp.dn');
+    if (ps.length === 2) { ps[0].classList.toggle('on', f.m.ph === 'up'); ps[1].classList.toggle('on', f.m.ph === 'dn'); }
+  });
+  requestAnimationFrame(demoTick);
+}
+function demoRun() { if (!DEMO.on && document.querySelector('.demo:not([data-p])')) { DEMO.on = true; requestAnimationFrame(demoTick); } }
+function demoToggle(el) {
+  if (el.dataset.p) { delete el.dataset.p; el.classList.remove('paused'); el._t0 = 0; demoRun(); }
+  else { el.dataset.p = '1'; el.classList.add('paused'); }
+}
+(() => { const go = () => new MutationObserver(demoRun).observe(document.body, { childList: true, subtree: true }); if (document.body) go(); else addEventListener('DOMContentLoaded', go); })();
+const ytLink = (name) => `<a class="ytl" href="https://www.youtube.com/results?search_query=${encodeURIComponent(name + ' técnica correcta')}" target="_blank" rel="noopener">${ic('video', 16)}<span>Ver videos de la técnica</span>${ic('ext', 14)}</a>`;
 
 /* ---------- catálogo inicial: parte -> músculos -> ejercicios ---------- */
 /* catálogo: [nombre, dibujo, implemento (b barra, d mancuerna, c polea, m máquina, n sin peso), explicación, id fijo opcional] */
@@ -2784,7 +3245,7 @@ function vEx(r, xid, view = false) {
   return `${view ? hdr(`/r/${r.id}/p/${p.id}`, p.name, `<button class="iconbtn ed" data-act="editEx" data-p="${p.id}" data-id="${xid}" aria-label="Editar ${esc(e.name)}">${ic('edit', 20)}</button>`) : hdr(`/r/${r.id}`, 'Plan de hoy')}
     <h2 class="pt">${esc(e.name)}</h2>
     <div class="exhead">
-      <span class="exic big">${exIcon(e.pose || 'gen', e.tool || 'n', regsForMuscle(e.m, p.id), 104, e.mode)}</span>
+      ${demoHTML(e, p.id, { cls: 'mini exdemo', mini: true, size: 104, n: 2, act: 'demoopen', x: xid })}
       <div class="grow"><p class="crumb" style="margin:0 0 4px">${esc(p.name)}${e.m ? ' › ' + esc(e.m) : ''}${(() => { const s = [...secRegs(e, p.id)].map((k) => REG_NAMES[k].toLowerCase()); return s.length ? `<span class="crsec"> · también ${s.join(', ')}</span>` : ''; })()}</p>${(() => { const t = e.desc || p.muscles.find((m) => m.n === e.m)?.d || '', i = t.indexOf('Clave:'); return !t ? '' : i > 0 ? `<p class="exdesc">${esc(t.slice(0, i).trim())}</p><p class="exdesc exkey"><b>Clave</b> ${esc(t.slice(i + 6).trim())}</p>` : `<p class="exdesc">${esc(t)}</p>`; })()}${{ bw: '<span class="ptag">Peso corporal</span>', time: '<span class="ptag">Por tiempo</span>', assist: '<span class="ptag">Asistido</span>' }[kd] || ''}${e.custom ? '<span class="ptag">Personalizado</span>' : ''}</div>
     </div>
     ${notes}
@@ -2913,15 +3374,15 @@ const TOUR_STEPS = [
   { go: '/r/tour_pt', prep: () => { tourReset(); render(); }, el: '.rowbtn', title: 'Ver y editar ejercicios', text: 'Para ver el progreso de un ejercicio, editarlo u ocultarlo. Las series se anotan solo en el plan.' },
   { go: '/r/tour_pt/plan', prep: tb, el: '.why', title: 'Por qué este plan', text: 'Músculos, duración y la razón de cada elección. Si falta algo que sueles entrenar, te avisa y lo agregas con un toque.' },
   { go: '/r/tour_pt/plan', prep: tb, el: '.sgpart .sgitem', title: 'Cada ejercicio', text: 'Su motivo y lo que te toca hoy: peso y repeticiones. La flecha verde indica que subes.' },
-  { go: '/r/tour_pt/plan', prep: tb, el: () => { const its = document.querySelectorAll('.sgpart:first-of-type .sgitem'); return [its[its.length - 1], document.querySelector('.sgpart .sgadd')]; }, title: 'Ajusta el plan', text: 'Toca un ejercicio para ver cómo se hace. Las flechas naranjas lo cambian, el ojo lo oculta para que no se vuelva a sugerir, la × roja lo quita y "Agregar" suma uno sugerido.' },
+  { go: '/r/tour_pt/plan', prep: tb, el: () => { const its = document.querySelectorAll('.sgpart:first-of-type .sgitem'); return [its[its.length - 1], document.querySelector('.sgpart .sgadd')]; }, title: 'Ajusta el plan', text: 'Toca un ejercicio para ver la repetición animada y cómo se hace. Las flechas naranjas lo cambian, el ojo lo oculta para que no se vuelva a sugerir, la × roja lo quita y "Agregar" suma uno sugerido.' },
   { go: '/r/tour_pt/pick', prep: () => { tourBuild(); PICK = { rid: 'tour_pt', mode: 'swap', pid: 'pecho', i: 1, q: '', m: '' }; tgo('/r/tour_pt/pick'); render(); }, el: () => [document.querySelector('#pksug'), document.querySelector('.fbar')], title: 'Cambiar un ejercicio', text: 'Las flechas naranjas lo cambian al tiro; toca una opción para compararla primero. Arriba, los sugeridos con su motivo; abajo buscas o filtras por músculo.' },
-  { go: '/r/tour_pt/pick', prep: () => { tourBuild(); PICK = { rid: 'tour_pt', mode: 'swap', pid: 'pecho', i: 1, q: '', m: '' }; tgo('/r/tour_pt/pick'); render(); const b = document.querySelector('#pksug .pkcard') || document.querySelector('#pkall .pkr:not(.dis) .pkcard'); if (b) A.pkinfo(b); }, el: () => [document.querySelector('#sheet .cmph'), document.querySelector('#sheet .cmpt')], title: 'Comparar', text: 'El que tienes y la opción, lado a lado: músculo, tipo, tu historial y cómo se hacen. "Cambiar" lo reemplaza.' },
+  { go: '/r/tour_pt/pick', prep: () => { tourBuild(); PICK = { rid: 'tour_pt', mode: 'swap', pid: 'pecho', i: 1, q: '', m: '' }; tgo('/r/tour_pt/pick'); render(); const b = document.querySelector('#pksug .pkcard') || document.querySelector('#pkall .pkr:not(.dis) .pkcard'); if (b) A.pkinfo(b); }, el: () => [document.querySelector('#sheet .cmph'), document.querySelector('#sheet .cmpt')], title: 'Comparar', text: 'El que tienes y la opción, lado a lado y en movimiento: músculo, tipo, tu historial y cómo se hacen. "Cambiar" lo reemplaza.' },
   { go: '/r/tour_pt/plan', prep: tb, el: '.xpartbtn', title: 'Otra parte del cuerpo', text: 'Suma algo que no es de esta rutina, sin armar otra. Si con esos extras completas otra rutina, "Te toca" se la salta; un ejercicio suelto no cuenta.' },
   { go: '/r/tour_pt/plan', prep: tb, el: '.dock', title: 'Confirmar el plan', text: 'Confírmalo para guardarlo; después lo puedes editar. Si sales sin confirmar, no se guarda.' },
   { go: '/r/tour_pt', prep: () => { tourBuild(); delete S.plans.tour_pt.draft; tgo('/r/tour_pt'); render(); }, el: '.dock', title: 'Comenzar entrenamiento', text: 'Ya en el gym, toca "Comenzar": corre tu tiempo y anotas series. Comenzar, terminar y volver van en amarillo, como tus rutinas. Si no lo entrenas hoy, el plan queda guardado.' },
   { go: '/r/tour_pt', prep: tl, el: () => [document.querySelector('.wbar'), document.querySelectorAll('.planit')[2] || document.querySelector('.plan')], title: 'Entrenamiento en curso', text: 'Toca un ejercicio para anotarlo. En naranjo, las series que llevas hoy.' },
   { go: '/r/tour_pt', prep: tl, el: () => { const its = document.querySelectorAll('.planit'); return [its[its.length - 1], document.querySelector('.planadd')]; }, title: 'Cambios sobre la marcha', text: '"Agregar ejercicio" suma uno y "Editar" cambia el plan, también a mitad del entrenamiento.' },
-  { go: '/r/tour_pt/x/' + TX, prep: tl, el: '.exhead', title: 'El ejercicio', text: 'Su dibujo y cómo hacerlo, con un consejo clave.' },
+  { go: '/r/tour_pt/x/' + TX, prep: tl, el: '.exhead', title: 'El ejercicio', text: 'El dibujo se mueve y muestra la repetición completa. Tócalo para verla en grande, con el ritmo y videos de la técnica.' },
   { go: '/r/tour_pt/x/' + TX, prep: tl, el: '.notes', title: 'Última vez y mejor serie', text: 'Lo que hiciste la última vez y tu mejor serie histórica (según el 1RM estimado).' },
   { go: '/r/tour_pt/x/' + TX, prep: tl, el: '.logger .tgt', title: 'Objetivo por serie', text: 'Sale de tu fuerza actual y de cómo vienes hoy: si ya cansaste ese músculo con otros ejercicios, baja; si vienes fuerte, sube. Con el músculo frío te dice cómo calentar (eso no se anota). "Usar" pone el peso.' },
   { go: '/r/tour_pt/x/' + TX, prep: tl, el: () => [document.querySelector('.logger .fields'), document.querySelector('.logger .cta')], title: 'Anotar la serie', text: 'La meta de repeticiones aparece en gris. Anota lo que hiciste y toca "Guardar serie": vuelves al plan.' },
@@ -2934,7 +3395,7 @@ const TOUR_STEPS = [
   { go: '/r/tour_pt/e', el: '.list', title: 'Ver y editar ejercicios', text: 'Entras por parte del cuerpo. Si estás entrenando, "Volver al entrenamiento" te regresa.' },
   { go: '/r/tour_pt/p/pecho', prep: () => { filt.pecho = { q: '', m: '', open: true }; S.settings.recOnly = false; render(); }, el: () => [document.querySelector('.rseg'), document.querySelector('.flist')], title: 'Buscar y filtrar', text: 'Busca por nombre o filtra por músculo. "Con registros" deja solo los que has hecho, para ver su historial.' },
   { go: '/r/tour_pt/p/pecho', prep: () => { edit = true; hidView = false; if (filt.pecho) filt.pecho.open = false; render(); }, el: () => [document.querySelector('.editbar'), document.querySelector('#exlist .item')], title: 'Ocultar y editar', text: 'En "Editar", el ojo oculta un ejercicio (no se sugiere más) y el lápiz lo edita. "Ocultos" muestra solo esos, también por músculo.' },
-  { prep: () => { editEx('pecho', TX); EX.open = true; refreshEX(); }, el: () => [document.querySelector('#sheet .erhead'), document.querySelector('#exgrid')], title: 'Editar un ejercicio', text: 'Nombre, músculo, implemento, cómo se mide y su dibujo.' },
+  { prep: () => { editEx('pecho', TX); EX.open = true; refreshEX(); }, el: () => [document.querySelector('#sheet .erhead'), document.querySelector('#exgrid')], title: 'Editar un ejercicio', text: 'Nombre, músculo, implemento, cómo se mide y su dibujo, que se mueve como el ejercicio.' },
   { prep: () => { editEx('espalda', null); EX.name = 'Remo sentado con cuerda'; $('#exn').value = EX.name; applySuggest(); refreshEX(); }, el: () => [document.querySelector('#sheet .erhead'), document.querySelector('#exhint')], title: 'Crear tu propio ejercicio', text: 'Escribe el nombre y la app sugiere el dibujo, el músculo y el implemento.' },
   { go: '/r/tour_pt/v/' + TX, el: () => [document.querySelector('.hdr'), document.querySelector('.notes')], title: 'Su progreso', text: 'Al tocar un ejercicio ves su progreso e historial. El lápiz de arriba lo edita.' },
   { go: '/', prep: () => openCal(), el: '#sheet .cal', title: 'Calendario', text: 'Toca un día para ver qué hiciste.' },
@@ -3291,11 +3752,11 @@ function progList(logs) {
     return a > 0 ? { x, name: f.e.name, k, pid: f.p.id, pname: f.p.name, a, b, pct: (b - a) / a, n, sp, s0: bestOf(dd[ia]), s1: bestOf(dd[ib]), d0: dd[0].d, d1: dd[n - 1].d } : null;
   }).filter(Boolean).sort((p, q) => q.pct - p.pct);
 }
-/* promedio del progreso de cada parte del cuerpo (todas sus subidas y bajadas); la mejor exige 2 o más ejercicios si se puede */
+/* promedio del progreso de cada parte del cuerpo (todas sus subidas y bajadas); la mejor es la de mayor promedio del periodo */
 function partProg(prog) {
   const m = new Map(); prog.forEach((p) => { const g = m.get(p.pid) || { pid: p.pid, name: p.pname, s: 0, n: 0 }; g.s += p.pct; g.n++; m.set(p.pid, g); });
   const out = [...m.values()].map((g) => ({ ...g, pct: g.s / g.n })).sort((a, b) => b.pct - a.pct);
-  return { list: out, top: out.find((g) => g.n >= 2) || out[0] || null };
+  return { list: out, top: out[0] || null };
 }
 /* récords agrupados por ejercicio: cuenta uno por ejercicio y se queda con el último */
 function recGroups(evs) { const m = new Map(); evs.forEach((e) => { const g = m.get(e.x); if (g) g.n++; else m.set(e.x, { x: e.x, e, n: 1, p: X(e.x)?.p }); }); return [...m.values()].filter((g) => g.p); }
@@ -3365,7 +3826,7 @@ function vStats() {
     const vit = all ? vitrina() : [];
     html += `<div class="stcards">
       ${card('/stats/resumen', 'stats', 'Resumen', `<span class="stnums"><span><b>${nf(A.days, 0)}</b><small>${A.days === 1 ? 'día' : 'días'}${dlt(A.days, Bp?.days, (v) => nf(v, 0))}</small></span><span><b>${nf(A.perWeek, 1)}</b><small>por semana${dlt(A.perWeek, Bp?.perWeek)}</small></span><span><b>${fmtDur(A.avgMin)}</b><small>promedio</small></span></span>`, true)}
-      ${card('/stats/fuerza', 'up', 'Progreso de fuerza', st.prog.length ? `<span class="stdir"><em class="up">${ic('up', 14)}${up}</em><em class="eq">= ${eq}</em><em class="dn">${ic('down', 14)}${dn}</em></span>${pp.top && pctCls(pp.top.pct) === 'up' ? `<span class="stx">${pIco([pp.top.pid], 46)}<small class="stsub">Más mejoró: <b>${esc(pp.top.name)}</b> <b class="pctu">${pctTxt(pp.top.pct)}</b><br>promedio de ${plural(pp.top.n, 'ejercicio', 'ejercicios')}</small></span>` : '<small class="stsub">Ninguna parte del cuerpo subió en promedio</small>'}` : '<small class="stsub">Con dos sesiones de un mismo ejercicio verás cuánto sube.</small>')}
+      ${card('/stats/fuerza', 'up', 'Progreso de fuerza', st.prog.length ? `<span class="stdir"><em class="up">${ic('up', 14)}${up}</em><em class="eq">= ${eq}</em><em class="dn">${ic('down', 14)}${dn}</em></span>${pp.top && pctCls(pp.top.pct) === 'up' ? `<span class="stx">${pIco([pp.top.pid], 46)}<small class="stsub">Más mejoró: <b>${esc(pp.top.name)}</b> <b class="pctu">${pctTxt(pp.top.pct)}</b><br>${pp.top.n === 1 ? 'en 1 ejercicio' : 'promedio de ' + plural(pp.top.n, 'ejercicio', 'ejercicios')}</small></span>` : '<small class="stsub">Ninguna parte del cuerpo subió en promedio</small>'}` : '<small class="stsub">Con dos sesiones de un mismo ejercicio verás cuánto sube.</small>')}
       ${all ? card('/stats/records', 'starf', 'Mejores marcas', `<small class="stsub">${vit.length ? vit.slice(0, 2).map((o) => `${esc(o.p)}: <b>${setTxt(o.s)}</b>`).join(' · ') : 'Lo más fuerte de cada parte del cuerpo'}</small>`)
         : card('/stats/records', 'starf', 'Récords', grp.length ? `<span class="stnums one"><span><b>${grp.length}</b><small>${grp.length === 1 ? 'ejercicio' : 'ejercicios'} con récord${pv ? dlt(grp.length, recGroups(pv.prs).length, (v) => nf(v, 0)) : ''}</small></span></span><span class="stx">${xIco(top.x, 36)}<small class="stsub">Mayor subida: <b>${esc(X(top.x).e.name)}</b> <b class="pctu">${gainTxt(top.e.gain)}</b></small></span>` : '<small class="stsub">Sin récords en este período</small>')}
     </div>`;
@@ -4466,22 +4927,24 @@ function exFacts(x) {
 const descHTML = (t, cls = '') => { if (!t) return ''; const i = t.indexOf('Clave:'); return `<div class="xdesc${cls ? ' ' + cls : ''}"><p>${esc(i > 0 ? t.slice(0, i).trim() : t)}</p>${i > 0 ? `<p class="xkey"><b>Clave</b> ${esc(t.slice(i + 6).trim())}</p>` : ''}</div>`; };
 function exSheet(x, o = {}) {
   const F = exFacts(x); if (!F) return '';
-  const { e, p } = F, big = exIcon(e.pose || 'gen', e.tool || 'n', regsForMuscle(e.m, p.id), 92, e.mode);
+  const { e, p } = F;
   const facts = [[F.days ? plural(F.days, 'día', 'días') : 'Nunca', 'lo has hecho'], [F.last ? agoTxt(F.last) : '—', 'última vez'], [F.best ? setTxt(F.best, true) : '—', 'mejor serie']];
   const btns = o.ctx === 'plan' ? `<div class="xsbtns"><button class="btn2" data-act="close">Listo</button><button class="cta" data-act="xsswap" data-p="${o.pid}" data-i="${o.i}">${ic('swap', 18)} Cambiar</button></div>`
     : o.ctx === 'pick' && !o.inPlan ? `<div class="xsbtns one"><button class="cta" data-act="xsuse" data-x="${x}">${ic('plus', 18)} Agregar</button></div>`
     : o.inPlan ? '<p class="xsnote">Ya está en tu plan de hoy.</p>' : '';
   return `<div class="xsh">
-    <div class="xshh"><span class="exic sheet-ic">${big}</span><div class="grow"><h2 class="sh-t">${esc(e.name)}</h2><p class="xcr">${esc(p.name)}${e.m ? ' › ' + esc(e.m) : ''}</p>${(() => { const s = [...secRegs(e, p.id)].map((k) => REG_NAMES[k].toLowerCase()); return s.length ? `<p class="xsec">También: ${s.join(', ')}</p>` : ''; })()}
+    ${demoHTML(e, p.id, { cls: 'big' })}
+    <div class="xshh"><div class="grow"><h2 class="sh-t">${esc(e.name)}</h2><p class="xcr">${esc(p.name)}${e.m ? ' › ' + esc(e.m) : ''}</p>${(() => { const s = [...secRegs(e, p.id)].map((k) => REG_NAMES[k].toLowerCase()); return s.length ? `<p class="xsec">También: ${s.join(', ')}</p>` : ''; })()}
       <div class="xtags">${F.fn ? `<span>${FN_LABEL[F.fn]}</span>` : ''}${F.tool ? `<span>${F.tool}</span>` : ''}</div></div></div>
     ${descHTML(F.desc)}
+    ${ytLink(e.name)}
     <div class="xfacts">${facts.map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>
     ${F.t ? `<p class="xtgt">${ic('target', 15)}<span>Hoy te toca</span><b>${tgtTxt(F.t)}</b>${tgtChip(F.t)}</p>` : ''}
     ${btns}</div>`;
 }
 function cmpSheet(cur, x) {
   const A_ = exFacts(cur), B_ = exFacts(x); if (!A_ || !B_) return exSheet(x, { ctx: 'pick' });
-  const col = (F, lab, cls) => `<div class="cmpc ${cls}"><small>${lab}</small><span class="exic">${exIcon(F.e.pose || 'gen', F.e.tool || 'n', regsForMuscle(F.e.m, F.p.id), 74, F.e.mode)}</span><b>${esc(F.e.name)}</b></div>`;
+  const col = (F, lab, cls) => `<div class="cmpc ${cls}"><small>${lab}</small>${demoHTML(F.e, F.p.id, { cls: 'mini', mini: true, size: 84 })}<b>${esc(F.e.name)}</b></div>`;
   const rows = [
     ['Músculo', A_.e.m || '—', B_.e.m || '—'],
     ['Tipo', A_.fn ? FN_LABEL[A_.fn] : '—', B_.fn ? FN_LABEL[B_.fn] : '—'],
@@ -4930,7 +5393,7 @@ function applySuggest() {
   EX.sug = !!(s.pose || s.tool || s.m);
 }
 const exParts = {
-  pv: () => exIcon(EX.pose, EX.tool, regsForMuscle(EX.m, EX.pid), 92, EX.mode),
+  pv: () => demoHTML({ pose: EX.pose, tool: EX.tool, m: EX.m, mode: EX.mode, name: EX.name || 'el ejercicio' }, EX.pid, { cls: 'mini expvd', mini: true, size: 96 }),
   hint: () => EX.id ? '' : EX.name.trim()
     ? (EX.sug ? `Sugerido por el nombre: <b>${esc(POSE_NAMES[EX.pose] || EX.pose)}</b>, ${esc(TOOLS.find((t) => t[0] === EX.tool)[1].toLowerCase())}${EX.m ? ', ' + esc(EX.m.toLowerCase()) : ''}. Puedes cambiarlo abajo.` : 'No reconocí el movimiento: elige el dibujo que más se parezca.')
     : `Escribe el nombre y te sugiero el dibujo, el ${grpWord(EX.pid).one} y con qué se hace.`,
@@ -5299,6 +5762,8 @@ const A = {
   },
   plback: (el) => { const rid = el.dataset.r; planLeave(rid, () => back('/r/' + rid)); },
   pkswap: (el) => openPick(SUG.rid, 'swap', el.dataset.p, Number(el.dataset.i)),
+  demo: (el) => demoToggle(el),
+  demoopen: (el) => openSheet(exSheet(el.dataset.x, { ctx: 'view' })),
   xsinfo: (el) => { const pid = el.dataset.p, i = Number(el.dataset.i), x = SUG?.picks[pid]?.[i]; if (x) openSheet(exSheet(x, { ctx: 'plan', pid, i })); },
   xsswap: (el) => { const pid = el.dataset.p, i = Number(el.dataset.i); sheetThen(() => openPick(SUG.rid, 'swap', pid, i)); },
   pkinfo: (el) => {
