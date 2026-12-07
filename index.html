@@ -903,6 +903,38 @@ h2.pt{font-family:var(--cond);font-weight:800;font-size:44px;line-height:.95;mar
 @keyframes mdSpark{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
 @media (prefers-reduced-motion:reduce){.mdpc,.mdpc .medal,.mdpc::after,.mdsp{animation:none}.mdpop.out .mdpc{opacity:0}}
 .stsub b.pctu{white-space:nowrap}
+.mdhero .mdhm{display:flex;gap:2px;flex:none}
+.mdnear{display:flex;align-items:flex-start;gap:10px;margin-top:10px;padding:11px 13px;border-radius:16px;background:#1d130d;box-shadow:inset 0 0 0 1.5px #5a2c10}
+.mdnear > svg{flex:none;color:var(--ac);margin-top:2px}
+.mdnear small{display:block;color:var(--ac);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.mdnear b{display:block;font-family:var(--cond);font-weight:800;font-size:21px;line-height:1.15}
+.mdnear em{display:block;font-style:normal;color:#cfc9c2;font-size:13px;margin-top:2px}
+.mdlist{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.mdrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--s1);border-radius:18px;padding:10px 12px}
+.mdrow .grow{min-width:0}
+.mdrh{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.mdrh b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mdrh em{font-style:normal;font-weight:700;font-size:13.5px;color:#d9d3cc;white-space:nowrap}
+.mdrow small{display:block;color:var(--mu);font-size:12.5px;margin-top:3px;line-height:1.3}
+.mdrow .nbar{margin-top:6px}
+.mdtr{display:flex;gap:4px;margin-top:6px}
+.mdtr i{width:18px;height:5px;border-radius:3px;background:#2a2725}
+.mdtr i.nx{box-shadow:inset 0 0 0 1.5px #FF6A1F}
+.mdl1{color:#B5AFA9}.mdl2{color:#E39A5B}.mdl3{color:#D9DEE2}.mdl4{color:#FFC53D}.mdl5{color:#9CC7DE}
+em.mdl0,em.mdl1,em.mdl2,em.mdl3,em.mdl4,em.mdl5{font-family:var(--body,inherit);font-size:13px;font-weight:700}
+.mdpj{color:#7BE08A;font-weight:700}
+.mdpast{display:flex;flex-direction:column;gap:6px}
+.mdps{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--s1);border-radius:16px;padding:9px 12px}
+.mdps .grow{min-width:0}
+.mdps b{display:block;font-size:14.5px}
+.mdps small{display:block;color:var(--mu);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mdpm{display:flex;gap:0;flex:none;max-width:56%;overflow:hidden}
+.mdpm .medal{margin-left:-5px;filter:none}
+.mdvit{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.mdvit span{display:flex;flex-direction:column;align-items:center;background:var(--s1);border-radius:16px;padding:8px 2px}
+.mdvit b{font-family:var(--cond);font-weight:800;font-size:22px;line-height:1.1;margin-top:2px}
+.mdvit small{color:var(--mu);font-size:11px}
+.mdcm .medal{filter:none}
 .heatnote{margin:-2px 0 12px;text-align:center;font-size:12px;color:#7d7873}
 .heatzero{margin:12px 0 0;font-size:14px;color:var(--mu);line-height:1.4}
 .heatzero b{color:var(--ac)}
@@ -1491,7 +1523,7 @@ async function shareCardBlob(d, rid) {
   const icS = Math.min(100, Math.round(rowH * (cols === 2 ? 0.74 : 0.78)));
   const [lg, fr, bk, ...icons] = await Promise.all([
     svgImg(XS(logo(64))), svgImg(figSvg('f', regs, TH.dk, FH, null, true)), svgImg(figSvg('b', regs, TH.dk, FH, null, true)),
-    ...shown.map((g) => svgImg(XS(g.f ? exIcon(g.f.e.pose || 'gen', g.f.e.tool || 'n', regsForMuscle(g.f.e.m, g.f.p.id), icS * 2, g.f.e.mode) : exIcon('gen', 'n', new Set(), icS * 2))).catch(() => null))
+    ...shown.map((g) => svgImg(XS(g.f ? exIcon(g.f.e.pose || 'gen', g.f.e.tool || 'n', figRegs(g.f.e, g.f.p.id), icS * 2, g.f.e.mode) : exIcon('gen', 'n', new Set(), icS * 2))).catch(() => null))
   ]);
   c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
   const g1 = c.createRadialGradient(W - 140, 120, 0, W - 140, 120, 700); g1.addColorStop(0, 'rgba(255,106,31,.34)'); g1.addColorStop(1, 'rgba(255,106,31,0)');
@@ -1562,7 +1594,8 @@ async function openShare(d, rid) {
 
 /* ---------- íconos de ejercicios: postura + implemento + músculo ---------- */
 const LEGS = (y = 56, k = 75, f = 94) => [['Th', 45, y, 44, k], ['S', 44, k, 44, f], ['Th', 55, y, 56, k], ['S', 56, k, 56, f]];
-const SEATL = (y = 56) => [['Th', 45, y, 43, y + 12], ['S', 43, y + 12, 43, y + 34], ['Th', 55, y, 57, y + 12], ['S', 57, y + 12, 57, y + 34]];
+// sentado visto de frente: el muslo apunta hacia adelante (se ve corto) y la canilla baja vertical
+const SEATL = (y = 56) => [['Th', 45, y, 44, y + 5], ['S', 44, y + 5, 44, y + 26], ['Th', 55, y, 56, y + 5], ['S', 56, y + 5, 56, y + 26]];
 const STAND = [['Th', 50, 54, 50, 74], ['S', 50, 74, 50, 94]];
 const BENCH = [['l', 26, 69, 74, 69, 4], ['l', 30, 69, 30, 88, 3], ['l', 70, 69, 70, 88, 3]];
 /* cuadros clave de movimientos con varias fases (de lado, mirando a la derecha) */
@@ -1590,7 +1623,7 @@ const PO = {
   bentrow: { h: [76, 38], t: [40, 56, 67, 43], L: [['U', 67, 43, 56, 49], ['F', 56, 49, 60, 62], ['Th', 40, 56, 47, 75], ['S', 47, 75, 43, 94]], hands: [[60, 64]], an: [[60, 94]], eq: [['f', 96]] },
   deadlift: { h: [67, 27], t: [40, 52, 60, 34], L: [['U', 60, 34, 60, 49], ['F', 60, 49, 60, 63], ['Th', 40, 52, 51, 72], ['S', 51, 72, 47, 93]], hands: [[60, 66]], an: [[60, 96]], eq: [['f', 96]] },
   hyper: { h: [75, 70], t: [44, 55, 67, 64], L: [['U', 67, 64, 63, 73], ['F', 63, 73, 71, 72], ['Th', 44, 55, 28, 62], ['S', 28, 62, 14, 70]], hands: [], eq: [['l', 37, 61, 51, 61, 5], ['l', 44, 63, 44, 93, 3], ['c', 13, 74, 3], ['l', 16, 77, 30, 93, 3]] },
-  ohpress: { h: [50, 15], tf: [26, 58], L: [['U', 40, 27, 30, 22], ['F', 30, 22, 32, 8], ['U', 60, 27, 70, 22], ['F', 70, 22, 68, 8], ...LEGS(58, 77, 95)], hands: [[32, 7], [68, 7]], an: [[32, 97], [68, 97]], eq: [] },
+  ohpress: { h: [50, 15], tf: [26, 58], L: [['U', 40, 27, 30, 22], ['F', 30, 22, 32, 8], ['U', 60, 27, 70, 22], ['F', 70, 22, 68, 8], ...SEATL(58)], hands: [[32, 7], [68, 7]], an: [[32, 97], [68, 97]], eq: [] },
   frontraise: { h: [49, 13], t: [50, 54, 51, 24], L: [['U', 51, 24, 64, 27], ['F', 64, 27, 77, 28], ...STAND], hands: [[79, 28]], an: [[64, 96]], eq: [['f', 96]] },
   lateral: { h: [50, 13], tf: [24, 56], L: [['U', 40, 25, 28, 28], ['F', 28, 28, 16, 30], ['U', 60, 25, 72, 28], ['F', 72, 28, 84, 30], ...LEGS()], hands: [[15, 30], [85, 30]], an: [[6, 94], [94, 94]], eq: [] },
   uprow: { h: [50, 13], tf: [24, 56], L: [['U', 40, 25, 29, 21], ['F', 29, 21, 45, 31], ['U', 60, 25, 71, 21], ['F', 71, 21, 55, 31], ...LEGS()], hands: [[45, 32], [55, 32]], an: [[50, 97]], bar: true, eq: [] },
@@ -1608,7 +1641,7 @@ const PO = {
   legpress: { h: [14, 41], t: [34, 70, 19, 48], L: [['U', 19, 48, 24, 62], ['F', 24, 62, 32, 67], ['Th', 34, 70, 50, 50], ['S', 50, 50, 70, 52]], hands: [], eq: [['l', 28, 75, 12, 51, 4], ['l', 28, 75, 44, 76, 4], ['l', 64, 38, 78, 64, 5], ['l', 38, 80, 84, 88, 3]] },
   legpressH: { h: [23, 28], t: [32, 66, 26, 39], L: [['U', 26, 39, 30, 54], ['F', 30, 54, 38, 60], ['Th', 32, 66, 52, 54], ['S', 52, 54, 72, 58]], hands: [], eq: [['l', 19, 40, 24, 71, 4], ['l', 24, 71, 42, 71, 4], ['l', 77, 42, 77, 74, 5], ['l', 32, 72, 32, 92, 3]] },
   hack: { h: [34, 20], t: [46, 58, 38, 30], L: [['U', 38, 30, 46, 36], ['F', 46, 36, 44, 28], ['Th', 46, 58, 64, 62], ['S', 64, 62, 58, 88]], hands: [], eq: [['l', 30, 28, 39, 63, 4], ['l', 37, 24, 49, 26, 4], ['l', 48, 91, 74, 91, 4]] },
-  calfhack: { h: [43, 14], t: [50, 56, 46, 26], L: [['U', 46, 26, 53, 34], ['F', 53, 34, 51, 25], ['Th', 50, 56, 51, 75], ['S', 51, 75, 55, 89]], hands: [], eq: [['l', 39, 24, 44, 60, 4], ['l', 44, 21, 56, 23, 4], ['r', 52, 90, 18, 7]] },
+  calfhack: { h: [43, 9], t: [50, 51, 46, 21], L: [['U', 46, 21, 53, 29], ['F', 53, 29, 51, 20], ['Th', 50, 51, 51, 72], ['S', 51, 72, 52, 93]], hands: [], eq: [['l', 39, 19, 44, 55, 4], ['l', 44, 16, 56, 18, 4], ['r', 51, 94, 18, 5]] },
   legext: { h: [42, 24], t: [40, 62, 40, 34], L: [['U', 40, 34, 42, 48], ['F', 42, 48, 48, 58], ['Th', 40, 62, 62, 62], ['S', 62, 62, 82, 52]], hands: [], eq: [['l', 32, 34, 32, 66, 4], ['l', 32, 66, 64, 66, 4], ['c', 84, 56, 3.2], ['l', 48, 67, 48, 92, 3]] },
   legcurl: { h: [83, 61], t: [46, 60, 74, 61], L: [['U', 74, 61, 76, 70], ['F', 76, 70, 84, 71], ['Th', 46, 60, 26, 60], ['S', 26, 60, 18, 42]], hands: [], eq: [['l', 20, 67, 84, 67, 4], ['c', 15, 40, 3.2], ['l', 52, 68, 52, 92, 3]] },
   seatcurl: { h: [42, 24], t: [40, 62, 40, 34], L: [['U', 40, 34, 42, 48], ['F', 42, 48, 50, 55], ['Th', 40, 62, 62, 62], ['S', 62, 62, 58, 84]], hands: [], eq: [['l', 32, 34, 32, 66, 4], ['l', 32, 66, 64, 66, 4], ['l', 48, 56, 68, 56, 4], ['c', 62, 82, 3.2], ['l', 40, 67, 40, 92, 3]] },
@@ -1617,7 +1650,7 @@ const PO = {
   kickback: { h: [62, 21], t: [46, 54, 57, 29], L: [['U', 57, 29, 64, 38], ['F', 64, 38, 72, 40], ['Th', 46, 54, 48, 74], ['S', 48, 74, 48, 94], ['Th', 46, 54, 34, 66], ['S', 34, 66, 22, 74]], hands: [], cf: [22, 75], an: [[88, 95]], eq: [['l', 75, 26, 75, 60, 3.5], ['f', 96]] },
   abduct: { h: [50, 13], tf: [24, 56], L: [['U', 40, 25, 36, 40], ['F', 36, 40, 38, 52], ['U', 60, 25, 64, 40], ['F', 64, 40, 62, 52], ['Th', 45, 56, 30, 64], ['S', 30, 64, 28, 86], ['Th', 55, 56, 70, 64], ['S', 70, 64, 72, 86]], hands: [], eq: [['l', 37, 60, 63, 60, 4], ['l', 23, 56, 23, 72, 4.5], ['l', 77, 56, 77, 72, 4.5], ['a', 17, 64, 6, 64], ['a', 83, 64, 94, 64]] },
   adduct: { h: [50, 13], tf: [24, 56], L: [['U', 40, 25, 36, 40], ['F', 36, 40, 38, 52], ['U', 60, 25, 64, 40], ['F', 64, 40, 62, 52], ['Th', 45, 56, 30, 64], ['S', 30, 64, 28, 86], ['Th', 55, 56, 70, 64], ['S', 70, 64, 72, 86]], hands: [], eq: [['l', 37, 60, 63, 60, 4], ['l', 36, 58, 36, 72, 4.5], ['l', 64, 58, 64, 72, 4.5], ['a', 8, 64, 20, 64], ['a', 92, 64, 80, 64]] },
-  calf: { h: [51, 11], t: [50, 52, 51, 22], L: [['U', 51, 22, 52, 38], ['F', 52, 38, 52, 52], ['Th', 50, 52, 50, 72], ['S', 50, 72, 53, 87]], hands: [[52, 54]], an: [[52, 97]], eq: [['r', 48, 89, 20, 8]] },
+  calf: { h: [51, 7], t: [50, 48, 51, 18], L: [['U', 51, 18, 52, 33], ['F', 52, 33, 52, 46.5], ['Th', 50, 48, 50, 69], ['S', 50, 69, 51, 90]], hands: [[52, 48]], an: [[52, 97]], eq: [['r', 48, 91, 20, 6]] },
   calfseat: { h: [42, 20], t: [40, 58, 40, 30], L: [['U', 40, 30, 44, 44], ['F', 44, 44, 55, 50], ['Th', 40, 58, 60, 58], ['S', 60, 58, 62, 80]], hands: [], eq: [['l', 52, 52, 69, 52, 5], ['r', 56, 82, 18, 7], ['l', 28, 62, 62, 62, 4], ['l', 34, 63, 34, 92, 3]] },
   crunch: { h: [65, 63], t: [40, 80, 57, 69], fl: -1, L: [['U', 57, 69, 62, 58], ['F', 62, 58, 66, 64], ['Th', 40, 80, 28, 64], ['S', 28, 64, 18, 84]], hands: [], eq: [['f', 86]] },
   cablecrunch: { h: [68, 63], t: [40, 64, 60, 57], L: [['U', 60, 57, 63, 47], ['F', 63, 47, 67, 55], ['Th', 40, 64, 40, 84], ['S', 40, 84, 18, 86]], hands: [[67, 55]], an: [[67, 2]], eq: [['f', 88]] },
@@ -1695,7 +1728,7 @@ Object.assign(PO, {
   landmine: { h: [52, 15], t: [48, 55, 50, 26], L: [['U', 50, 26, 61, 28], ['F', 61, 28, 71, 17], ['Th', 48, 55, 55, 74], ['S', 55, 74, 55, 94], ['Th2', 48, 55, 42, 74], ['S2', 42, 74, 36, 93]], hands: [], eq: [['l', 6, 94, 80, 10, 2.6], ['o', 78, 12, 6], ['c', 6, 94, 2.5], ['f', 96]] },
 
   // hombros
-  arnold: { h: [50, 15], tf: [26, 58], L: [['U', 40, 27, 33, 16], ['F', 33, 16, 37, 4], ['U', 60, 27, 67, 16], ['F', 67, 16, 63, 4], ...LEGS(58, 77, 95)], hands: [[37, 3], [63, 3]], eq: [['rot', 84, 30]] },
+  arnold: { h: [50, 15], tf: [26, 58], L: [['U', 40, 27, 33, 16], ['F', 33, 16, 37, 4], ['U', 60, 27, 67, 16], ['F', 67, 16, 63, 4], ...SEATL(58)], hands: [[37, 3], [63, 3]], eq: [['rot', 84, 30]] },
   latcable: { h: [50, 13], tf: [24, 56], L: [['U', 40, 25, 28, 28], ['F', 28, 28, 16, 30], ['U', 60, 25, 65, 38], ['F', 65, 38, 58, 48], ...LEGS()], hands: [[15, 30]], an: [[94, 95]], eq: [] },
   latmach: { h: [50, 13], tf: [24, 56], L: [['U', 40, 25, 28, 24], ['F', 28, 24, 25, 36], ['U', 60, 25, 72, 24], ['F', 72, 24, 75, 36], ...SEATL(56)], hands: [], eq: [['l', 28, 18, 28, 30, 4.5], ['l', 72, 18, 72, 30, 4.5], ['a', 20, 30, 20, 18], ['a', 80, 30, 80, 18]] },
   reardelt: { h: [50, 31], tf: [38, 58], back: true, L: [['U', 40, 39, 27, 42], ['F', 27, 42, 14, 46], ['U', 60, 39, 73, 42], ['F', 73, 42, 86, 46], ['Th', 45, 58, 43, 76], ['S', 43, 76, 45, 94], ['Th', 55, 58, 57, 76], ['S', 57, 76, 55, 94]], hands: [[13, 47], [87, 47]], an: [[94, 95], [6, 95]], eq: [['a', 12, 58, 12, 50], ['a', 88, 58, 88, 50]] },
@@ -1831,6 +1864,17 @@ function secRegs(e, pid) {
   return s;
 }
 /* músculo del ejercicio -> zonas que se pintan en rojo */
+/* músculos para dibujar un ejercicio: los principales; '~' + región = los que ayudan (media serie);
+   dA / dL / dP = qué cabeza del deltoides trabaja (anterior, lateral, posterior) */
+function figRegs(e, pid) {
+  const r = new Set(regsForMuscle(e.m, pid)), n = norm(e.m || '');
+  let sec = new Set(); try { sec = secRegs(e, pid); } catch (err) {}
+  sec.forEach((k) => { if (!r.has(k) && k !== 'heart') r.add('~' + k); });
+  if (r.has('delt')) r.add(/posterior/.test(n) ? 'dP' : /lateral|medio/.test(n) ? 'dL' : /anterior/.test(n) ? 'dA' : '');
+  else if (r.has('~delt')) r.add(r.has('lats') || r.has('traps') ? 'dP' : 'dA');
+  r.delete('');
+  return r;
+}
 function regsForMuscle(m, pid) {
   const n = norm(m || '');
   const s = new Set();
@@ -1864,7 +1908,7 @@ function regsForMuscle(m, pid) {
    El movimiento (MO) gira articulaciones o lleva manos y pies a un punto con cinemática inversa, y la cámara puede girar
    alrededor de la figura para verla desde cualquier ángulo. */
 let ICN = 0;
-const IC = { body: '#ddd6cd', far: '#8e877e', far2: '#7a746c', eq: '#8b857d', eqd: '#1d1b1a', pad: '#4b4540', pad2: '#625a53', floor: '#2f2c29', cab: '#a8a197', hi: '#FF3B30', hi2: '#FF9384', hiF: '#a8352c', mark: '#e6e0d7', line: '#0e0d0c', hair: '#5f5851', shoe: '#5c5650', fist: '#c4bdb3' };
+const IC = { sec: '#F5B83D', secF: '#9b7a33', body: '#ddd6cd', far: '#8e877e', far2: '#7a746c', eq: '#8b857d', eqd: '#1d1b1a', pad: '#4b4540', pad2: '#625a53', floor: '#2f2c29', cab: '#a8a197', hi: '#FF3B30', hi2: '#FF9384', hiF: '#a8352c', mark: '#e6e0d7', line: '#0e0d0c', hair: '#5f5851', shoe: '#5c5650', fist: '#c4bdb3' };
 const RAD = { U: [3.9, 3.0], F: [3.0, 2.4], Th: [5.5, 3.8], S: [3.8, 2.6] };
 const BONE = { U: 15, F: 13.5, Th: 21, S: 21 };
 // bulto del músculo: [lado anterior, lado posterior, dónde está la panza]
@@ -1924,7 +1968,7 @@ const DEP = {
   benchclose: { hz: 5 }, squeeze: { hz: 3 }, row: { hz: 3 }, rowwide: { hz: 13 }, pdsup: { hz: 6 }, facepull: { hz: 6 }, pushdown: { hz: 6 }, pdrope: { hz: 4 }, ohcable: { hz: 4 }, curlrope: { hz: 4 }, cpullr: { hz: 4 },
   cablecrunch: { hz: 4 }, uprow: { ad: [-1, 1] }, curl2low: {}, preacher: { hz: 7 }, skull: { hz: 6 }, pushdia: { hz: 3 }, dip: { hz: 12 }, dipassist: { hz: 12 }, dipbench: { hz: 11 },
   hipthrust: { hz: 14 }, deadlift: { hz: 11 }, dlfloor: { hz: 11 }, rdl: { hz: 11 }, sldl: { hz: 11 }, rackpull: { hz: 11 }, pendlay: { hz: 12 }, bentrow: { hz: 12 }, sealrow: { hz: 12 },
-  burpee4: { hz: 24 }, tbarsup: { hz: 9 }, reardelt: { lean: 55 }, landmine: { hz: 3 }, pulldown: { seat: 1 }, pdclose: { seat: 1 }, pdmid: { seat: 1 }, pdmach: { seat: 1 }, pduni: { seat: 1 }, peck: { seat: 1, back: 1 }, revpeck: { seat: 1, back: 1, chest: 1 }, latmach: { seat: 1, back: 1 }, flyseatc: { seat: 1, back: 1 }, twist: { seat: 1, back: 1 }, abduct: { seat: 1, back: 1 }, adduct: { seat: 1, back: 1 }, tbar: { hz: 4 }, crunchmach: { hz: 10 }, frontsquat: { hz: 9 }, goblet: { hz: 3 }, russian: { hz: 4 }, wheel: { hz: 6 }, erg: { hz: 7 }, skierg: { hz: 7 }, roller: { hz: 9 }
+  burpee4: { hz: 24 }, tbarsup: { hz: 9 }, reardelt: { lean: 55 }, landmine: { hz: 3 }, pulldown: { seat: 1 }, ohpress: { seat: 1, back: 1 }, ohsmith: { seat: 1, back: 1 }, arnold: { seat: 1, back: 1 }, pdclose: { seat: 1 }, pdmid: { seat: 1 }, pdmach: { seat: 1 }, pduni: { seat: 1 }, peck: { seat: 1, back: 1 }, revpeck: { seat: 1, back: 1, chest: 1 }, latmach: { seat: 1, back: 1 }, flyseatc: { seat: 1, back: 1 }, twist: { seat: 1, back: 1 }, abduct: { seat: 1, back: 1 }, adduct: { seat: 1, back: 1 }, tbar: { hz: 4 }, crunchmach: { hz: 10 }, frontsquat: { hz: 9 }, goblet: { hz: 3 }, russian: { hz: 4 }, wheel: { hz: 6 }, erg: { hz: 7 }, skierg: { hz: 7 }, roller: { hz: 9 }
 };
 const RIG = {};
 function rigOf(key) {
@@ -2188,7 +2232,7 @@ function figSVG(F, A, tool, regs, mode, o = {}) {
   const path = (d, f, x = '') => `<path d="${d}" fill="${f}"${x}/>`;
   const OUT = ` stroke="${IC.line}" stroke-width="2.2" stroke-linejoin="round"`;
   const BODY = `url(#${id}b)`;
-  const has = (r) => regs.has(r);
+  const has = (r) => regs.has(r), lv = (r) => (regs.has(r) ? 1 : regs.has('~' + r) ? 2 : 0); // 1 = principal (rojo), 2 = ayuda (amarillo)
   // proyección de un disco (normal n, radio r): elipse
   const ell = (c3, n, r) => {
     const c = P2(c3), nn = n3(n), a = Math.abs(d3(nn, V));
@@ -2268,7 +2312,7 @@ function figSVG(F, A, tool, regs, mode, o = {}) {
   }
   // ---- cuerpo ----
   const td = Z(a3(F.P, m3(F.u, R.tl * 0.5)));
-  const limbOn = (k) => (k === 'U' && (has('bi') || has('tri'))) || (k === 'F' && has('fore')) || (k === 'Th' && (has('quads') || has('hams') || has('add'))) || (k === 'S' && has('calves'));
+  const limbOn = (k) => (k === 'U' && (lv('bi') || lv('tri'))) || (k === 'F' && lv('fore')) || (k === 'Th' && (lv('quads') || lv('hams') || lv('add'))) || (k === 'S' && lv('calves'));
   F.limbs.forEach((Lm) => {
     const { lb, j } = Lm;
     lb.k.forEach((k, i) => {
@@ -2286,23 +2330,23 @@ function figSVG(F, A, tool, regs, mode, o = {}) {
       // músculo: franja del lado que trabaja, solo la parte que se ve desde la cámara
       if (limbOn(k)) {
         const hiC = far ? IC.hiF : IC.hi, binm = x3(n3(s3(b3p, a3p)), ant);
-        const band = (dirA, cov, s0, s1) => {
+        const band = (dirA, cov, s0, s1, L = 1) => {
           // dirA: dirección de la cara del músculo; cov: medio ancho angular
           const b2 = x3(n3(s3(b3p, a3p)), dirA); let lo = 9, hi = -9;
           for (let g = -cov; g <= cov + 1e-6; g += cov / 6) { const c = Math.cos(g), sn = Math.sin(g), vis = c * d3(dirA, V) + sn * d3(b2, V); if (vis < 0.04) continue; const off = c * d3(dirA, m) + sn * d3(b2, m); lo = Math.min(lo, off); hi = Math.max(hi, off); }
           if (hi - lo < 0.12) return;
           const ps = limbBand(a, b, r1, r2, bp, bm, cs, s0, s1, lo * 0.94, hi * 0.94, 1), dd = smoothD(ps);
-          s += path(dd, hiC);
-          if (!far) { glow += path(dd, IC.hi); const fm = (lo + hi) / 2, fw = (hi - lo) * 0.16, ds = (s1 - s0) * 0.22; s += path(smoothD(limbBand(a, b, r1, r2, bp, bm, cs, s0 + ds, s1 - ds, fm - fw, fm + fw, 1)), IC.hi2, ' opacity=".5"'); }
+          s += path(dd, L === 1 ? hiC : far ? IC.secF : IC.sec);
+          if (!far && L === 1) { glow += path(dd, IC.hi); const fm = (lo + hi) / 2, fw = (hi - lo) * 0.16, ds = (s1 - s0) * 0.22; s += path(smoothD(limbBand(a, b, r1, r2, bp, bm, cs, s0 + ds, s1 - ds, fm - fw, fm + fw, 1)), IC.hi2, ' opacity=".5"'); }
         };
         const C90 = Math.PI / 2;
-        if (k === 'U') { if (has('bi')) band(ant, C90 * 0.85, 0.1, 0.88); if (has('tri')) band(m3(ant, -1), C90 * 0.85, 0.08, 0.85); }
-        else if (k === 'F') band(ant, Math.PI, 0.06, 0.8);
+        if (k === 'U') { if (lv('bi')) band(ant, C90 * 0.85, 0.1, 0.88, lv('bi')); if (lv('tri')) band(m3(ant, -1), C90 * 0.85, 0.08, 0.85, lv('tri')); }
+        else if (k === 'F') band(ant, Math.PI, 0.06, 0.8, lv('fore'));
         else if (k === 'Th') {
-          if (has('quads')) band(ant, C90 * 0.95, 0.08, 0.92);
-          if (has('hams')) band(m3(ant, -1), C90 * 0.9, 0.08, 0.9);
-          if (has('add')) { const inw = m3(F.lat, -lb.sg); const ai = s3(inw, m3(n3(s3(b3p, a3p)), d3(inw, n3(s3(b3p, a3p))))); band(n3(ai), C90 * 0.75, 0.08, 0.8); }
-        } else if (k === 'S') band(m3(ant, -1), C90, 0.06, 0.66);
+          if (lv('quads')) band(ant, C90 * 0.95, 0.08, 0.92, lv('quads'));
+          if (lv('hams')) band(m3(ant, -1), C90 * 0.9, 0.08, 0.9, lv('hams'));
+          if (lv('add')) { const inw = m3(F.lat, -lb.sg); const ai = s3(inw, m3(n3(s3(b3p, a3p)), d3(inw, n3(s3(b3p, a3p))))); band(n3(ai), C90 * 0.75, 0.08, 0.8, lv('add')); }
+        } else if (k === 'S') band(m3(ant, -1), C90, 0.06, 0.66, lv('calves'));
       }
       // mano, pie y deltoides
       if (i === 1 && lb.t === 'a') s += C(b, far ? 2.3 : 2.6, far ? IC.far2 : IC.fist);
@@ -2312,7 +2356,19 @@ function figSVG(F, A, tool, regs, mode, o = {}) {
         const tip = P2(a3(b3p, m3(fd, 5.6)));
         s += capsule(b[0], b[1], tip[0], tip[1], 3.4, 2.7, IC.line) + capsule(b[0], b[1], tip[0], tip[1], 2.5, 1.8, far ? IC.far2 : IC.shoe);
       }
-      if (i === 0 && lb.t === 'a' && has('delt') && !far) { s += C(a, 4.3, IC.hi) + C(qa(a, [-0.8, -0.9]), 1.6, IC.hi2, ' opacity=".55"'); glow += C(a, 4.3, IC.hi); }
+      // deltoides: la cabeza que trabaja (anterior = adelante, lateral = afuera, posterior = atrás); solo si se ve desde la cámara
+      if (i === 0 && lb.t === 'a' && lv('delt')) {
+        const dL = lv('delt'), hd = regs.has('dP') ? m3(F.fwd, -1) : regs.has('dL') ? m3(F.lat, lb.sg) : regs.has('dA') ? F.fwd : null;
+        const vh = hd ? d3(hd, V) : 1, cc = hd ? P2(a3(a3p, m3(hd, 2.4))) : a, op = hd ? Math.max(0, Math.min(1, 0.45 + vh)) : 1;
+        // con el brazo detrás del tronco, el deltoides posterior igual se ve si miramos la espalda: va encima del tronco
+        const over = far && hd && regs.has('dP') && vh > 0.3;
+        if (op > 0.12 && (!far || over)) {
+          const ex = op < 0.99 ? ` opacity="${op.toFixed(2)}"` : '';
+          const cap = C(cc, 4.3, dL === 1 ? IC.hi : IC.sec, ex) + (dL === 1 ? C(qa(cc, [-0.8, -0.9]), 1.6, IC.hi2, ' opacity=".55"') : '');
+          if (over) add(td + 2, cap); else s += cap;
+          if (dL === 1) glow += C(cc, 4.3, IC.hi, ex);
+        }
+      }
       // orden: los muslos van detrás del tronco salvo que estén claramente delante
       const key = k === 'Th' ? dz - 6 : k === 'U' ? Math.max(dz, td + Z(a3p) - ax) + 0.3 : dz + (lb.t === 'a' ? 0.3 : -0.3);
       add(key, s);
@@ -2365,13 +2421,9 @@ function figSVG(F, A, tool, regs, mode, o = {}) {
     // relieve suave: pectorales, línea del abdomen y la columna
     ts += line3([[0.73, -62], [0.76, -15], [0.9, -5]]) + line3([[0.73, 62], [0.76, 15], [0.9, 5]]) + line3([[0.62, 0], [0.4, 0], [0.18, 0]], 0.8, '#b3aca3') + line3([[0.94, 180], [0.5, 180], [0.06, 180]], 1) + line3([[0.88, 160], [0.74, 128], [0.62, 145]]) + line3([[0.88, 200], [0.74, 232], [0.62, 215]]);
     // sombra en la espalda (de lado) para dar volumen
-    if (has('chest')) { ts += patch(0.62, 0.95, -76, -8) + patch(0.62, 0.95, 8, 76); }
-    if (has('abs')) { ts += patch(0.12, 0.62, -30, 30); ts += line3([[0.5, -26], [0.5, 26]], 0.7, '#ff9a90') + line3([[0.34, -26], [0.34, 26]], 0.7, '#ff9a90'); }
-    if (has('obl')) ts += patch(0.1, 0.6, 32, 88) + patch(0.1, 0.6, -88, -32);
-    if (has('lats')) ts += patch(0.3, 0.9, 92, 168) + patch(0.3, 0.9, -168, -92);
-    if (has('traps')) ts += patch(0.78, 1.08, 140, 220);
-    if (has('lower')) ts += patch(0.02, 0.42, 150, 177) + patch(0.02, 0.42, 183, 210);
-    if (has('glutes')) ts += patch(-0.22, 0.2, 112, 178) + patch(-0.22, 0.2, 182, 248);
+    // músculos del tronco: los que ayudan van primero (abajo) y en amarillo; los principales encima, en rojo
+    const TP = { chest: [[0.62, 0.95, -76, -8], [0.62, 0.95, 8, 76]], abs: [[0.12, 0.62, -30, 30]], obl: [[0.1, 0.6, 32, 88], [0.1, 0.6, -88, -32]], lats: [[0.3, 0.9, 92, 168], [0.3, 0.9, -168, -92]], traps: [[0.78, 1.08, 140, 220]], lower: [[0.02, 0.42, 150, 177], [0.02, 0.42, 183, 210]], glutes: [[-0.22, 0.2, 112, 178], [-0.22, 0.2, 182, 248]] };
+    [2, 1].forEach((L) => Object.entries(TP).forEach(([r, ps]) => { if (lv(r) !== L) return; ps.forEach(([a0, a1, p0, p1]) => { ts += patch(a0, a1, p0, p1, L === 1 ? IC.hi : IC.sec, L === 1); }); if (r === 'abs' && L === 1) ts += line3([[0.5, -26], [0.5, 26]], 0.7, '#ff9a90') + line3([[0.34, -26], [0.34, 26]], 0.7, '#ff9a90'); }));
     if (has('heart')) {
       const hp = surf(0.74, -18), vv = d3(hp.n, V) > -0.2, c = P2(vv ? hp.p : ctr(0.74)), [hx, hy] = c, s = 1.35;
       ovl += `<path d="M${fx(hx)} ${fx(hy + 3.2 * s)} C${fx(hx - 6 * s)} ${fx(hy - 1 * s)} ${fx(hx - 3 * s)} ${fx(hy - 5.5 * s)} ${fx(hx)} ${fx(hy - 2.4 * s)} C${fx(hx + 3 * s)} ${fx(hy - 5.5 * s)} ${fx(hx + 6 * s)} ${fx(hy - 1 * s)} ${fx(hx)} ${fx(hy + 3.2 * s)} Z" fill="#FF0038" stroke="#fff" stroke-width="1"${anim || !vv ? ` opacity="${((anim ? 0.75 + 0.25 * (o.eff ?? 1) : 1) * (vv ? 1 : 0.4)).toFixed(2)}"` : ''}/>`;
@@ -2550,7 +2602,7 @@ const MO = {
   legpressuni: { ik: { l1: [-8, 4.3] }, att: [[['l', 64, 38], 'l1']], c: 0 },
   legpressH: { ik: { l: [-12, 0] }, att: [[['l', 77, 42], 'l0']], c: 0 },
   hack: { T: [-3, -11.6], ik: LOCKF, att: [[['l', 37, 24], 'S']], c: 1 }, pendulum: 'hack',
-  calfhack: { T: [0, -4], ft: 42, att: [[['l', 44, 21], 'S']], c: 1 },
+  calfhack: { T: [0, -4], ft: 42, att: [[['l', 44, 16], 'S']], c: 1 },
   calf: { T: [0, -4], ft: 42, c: 1 },
   calfseat: { ik: { l: [0, -4] }, ft: 40, att: [[['l', 52, 52], 'l0k']], c: 1 },
   calfpress: { ft: 32, c: 1 },
@@ -2672,7 +2724,7 @@ function camViews(key) {
   return all.filter((v) => v[0] !== (b34 ? '3/4' : '¾ atrás'));
 }
 // la vista con que parte cada ejercicio (y su ícono): la que mejor muestra el músculo que trabaja
-const ICAM = { abduct: 'Espalda', bench: '3/4', benchmach: '3/4', benchsmith: '3/4', bulgarian: '3/4', burpee: '3/4', calf: 'Espalda', calfhack: 'Espalda', captain: 'Frente', chinup: 'Espalda', cpress: 'Frente', cpull: '¾ atrás', cpullr: '¾ atrás', crunchdec: '3/4', crunchmach: '3/4', crunchobl: '3/4', curl: 'Frente', curl21: 'Frente', curlconc: 'Frente', curlinc: '3/4', curlrope: 'Frente', decline: '3/4', dip: '3/4', dipassist: '3/4', dipbench: '¾ atrás', dipmach: '¾ atrás', dipmachp: '3/4', farmer: 'Espalda', flybench: '3/4', flyinc: '3/4', frontsquat: '3/4', goblet: '3/4', hack: '3/4', hipabd: 'Espalda', hollow: '3/4', hyper: '3/4', incline: '3/4', inclinesmith: '3/4', kickback: '¾ atrás', kneeraise: '3/4', legraiseB: '3/4', lunge: '3/4', nordic: '¾ atrás', ohcable: '¾ atrás', ohext: 'Espalda', ohext2: 'Espalda', pdclose: 'Espalda', pdmach: 'Espalda', pdmid: 'Espalda', pdrope: '¾ atrás', pdsup: 'Espalda', pduni: '¾ atrás', pduni1: '¾ atrás', pendulum: '3/4', pulldown: 'Espalda', pullup: 'Espalda', pullupa: 'Espalda', pushdown: '¾ atrás', rackpull: '¾ atrás', row: '¾ atrás', rowmach: '¾ atrás', rowuni: '¾ atrás', rowwide: '¾ atrás', russian: '3/4', seatcurl: '¾ atrás', shrugup: 'Espalda', skull: '3/4', spider: 'Frente', squat: '3/4', squatsmith: '3/4', squeeze: '3/4', standcurl: '¾ atrás', sumodl: '¾ atrás', swim: '3/4', twist: '3/4', walklunge: '3/4', wallsit: '3/4', woodchop: '3/4', wrist: '3/4', wristback: '¾ atrás', wristrev: '3/4' };
+const ICAM = { abduct: 'Espalda', arnold: '3/4', bench: '3/4', benchmach: '3/4', benchsmith: '3/4', bulgarian: '3/4', burpee: '3/4', calf: 'Espalda', calfhack: 'Espalda', captain: 'Frente', chinup: 'Espalda', cpress: 'Frente', cpull: '¾ atrás', cpullr: '¾ atrás', crunchdec: '3/4', crunchmach: '3/4', crunchobl: '3/4', curl: 'Frente', curl21: 'Frente', curlconc: 'Frente', curlinc: '3/4', curlrope: 'Frente', decline: '3/4', dip: '3/4', dipassist: '3/4', dipbench: '¾ atrás', dipmach: '¾ atrás', dipmachp: '3/4', facepull: '¾ atrás', farmer: 'Espalda', flybench: '3/4', flyinc: '3/4', frontsquat: '3/4', goblet: '3/4', hack: '3/4', hipabd: 'Espalda', hollow: '3/4', hyper: '3/4', incline: '3/4', inclinesmith: '3/4', kickback: '¾ atrás', kneeraise: '3/4', legraiseB: '3/4', lunge: '3/4', nordic: '¾ atrás', ohcable: '¾ atrás', ohext: 'Espalda', ohext2: 'Espalda', ohpress: '3/4', ohsmith: '3/4', pdclose: 'Espalda', pdmach: 'Espalda', pdmid: 'Espalda', pdrope: '¾ atrás', pdsup: 'Espalda', pduni: '¾ atrás', pduni1: '¾ atrás', pendulum: '3/4', pulldown: 'Espalda', pullup: 'Espalda', pullupa: 'Espalda', pushdown: '¾ atrás', rackpull: '¾ atrás', row: '¾ atrás', rowmach: '¾ atrás', rowuni: '¾ atrás', rowwide: '¾ atrás', russian: '3/4', seatcurl: '¾ atrás', shrugup: 'Espalda', skull: '3/4', spider: 'Frente', squat: '3/4', squatsmith: '3/4', squeeze: '3/4', standcurl: '¾ atrás', sumodl: '¾ atrás', swim: '3/4', twist: '3/4', walklunge: '3/4', wallsit: '3/4', woodchop: '3/4', wrist: '3/4', wristback: '¾ atrás', wristrev: '3/4' };
 function bestView(key) { const vs = camViews(key), b = ICAM[key], i = b ? vs.findIndex((v) => v[0] === b) : 0; return { vs, i: Math.max(0, i), v: vs[Math.max(0, i)] }; }
 function bestCam(key) { const { v } = bestView(key); return v[1] || v[2] ? cam3(v[1], v[2]) : undefined; }
 function demoHTML(e, pid, o = {}) {
@@ -3467,7 +3519,7 @@ window.addEventListener('popstate', () => {
 });
 
 function render() {
-  bwCache = null; HKC = null; TGC = new Map(); RST = null; PRC = null; COVC = null; COVN = null; SXC = null; MDC = null;
+  bwCache = null; HKC = null; TGC = new Map(); RST = null; PRC = null; COVC = null; COVN = null; SXC = null; MDC = null; MDX = null;
   const v0 = $('#view');
   if (booting) { v0.innerHTML = `<div class="login"><div class="lg-logo">${logo(76)}</div><p class="mu" style="text-align:center">Cargando…</p></div>`; $('#dockwrap').innerHTML = ''; return; }
   if (!USER || !S) {
@@ -3660,7 +3712,7 @@ function vPart(r, p) {
     const right = edit
       ? `<button class="iconbtn sm" data-act="editEx" data-id="${e.id}" aria-label="Editar ${esc(e.name)}">${ic('edit', 18)}</button>`
       : l ? `<span class="meta">${setTxt(l)}</span>` : `<span class="chev">${ic('chev')}</span>`;
-    const inner = `<span class="exic">${exIcon(e.pose || 'gen', e.tool || 'n', regsForMuscle(e.m, p.id), 58, e.mode)}</span><span class="grow"><span class="nm">${esc(e.name)}</span><span class="sub">${esc(e.m || '')}${e.custom ? '<span class="ptag">Personalizado</span>' : ''}${e.hidden ? '<span class="ptag">Oculto</span>' : ''}${inPlan.has(e.id) ? '<span class="ptag plan">En tu plan</span>' : ''}</span></span>`;
+    const inner = `<span class="exic">${exIcon(e.pose || 'gen', e.tool || 'n', figRegs(e, p.id), 58, e.mode)}</span><span class="grow"><span class="nm">${esc(e.name)}</span><span class="sub">${esc(e.m || '')}${e.custom ? '<span class="ptag">Personalizado</span>' : ''}${e.hidden ? '<span class="ptag">Oculto</span>' : ''}${inPlan.has(e.id) ? '<span class="ptag plan">En tu plan</span>' : ''}</span></span>`;
     return `<div class="item ex${e.hidden ? ' hid' : ''}" data-n="${esc(norm(e.name))}" data-m="${esc(e.m || '')}" data-h="${e.hidden ? 1 : 0}" data-c="${c[e.id] ? 1 : 0}">${edit
       ? `<button class="main" data-act="editEx" data-id="${e.id}" aria-label="Editar ${esc(e.name)}">${inner}</button><button class="iconbtn sm" data-act="exhide" data-id="${e.id}" aria-label="${e.hidden ? 'Mostrar' : 'Ocultar'} ${esc(e.name)}" aria-pressed="${!!e.hidden}">${ic(e.hidden ? 'eyeoff' : 'eye', 18)}</button><button class="iconbtn sm" data-act="editEx" data-id="${e.id}" aria-label="Editar ${esc(e.name)}">${ic('edit', 18)}</button>`
       : `<button class="main" data-act="nav" data-to="/r/${r.id}/v/${e.id}">${inner}${right}</button>`}</div>`;
@@ -3932,13 +3984,13 @@ const TOUR_STEPS = [
   { go: '/', prep: () => { openCal('w'); if (new Set(S.logs.filter((l) => l.d >= iso(monday(today()))).map((l) => l.d)).size < 2) { heatW = 1; renderCal(); } }, el: () => [document.querySelector('#sheet .wknav'), document.querySelector('#sheet .heatfig')], title: 'Tu semana', text: 'En "Semana": qué días entrenaste y cuánto trabajó cada músculo (los que ayudan suman media serie). Las flechas te llevan a semanas anteriores.' },
   { go: '/', prep: () => renderDay(iso(new Date(Date.now() - 4 * 864e5))), el: () => [document.querySelector('.dtitle'), document.querySelector('.dstats')], title: 'Resumen de un día', text: 'Tiempo, series y kilos de ese día. Aquí también editas el horario, lo compartes o lo borras.' },
   { go: '/stats', prep: () => tourStats(90), el: () => [document.querySelector('#view .seg.wide'), document.querySelector('.stres')], title: 'Estadísticas', text: 'Elige el período y toca cualquier tarjeta: cada una abre su página con el detalle.' },
-  { go: '/stats', prep: () => tourStats(90), el: '.stres', title: 'Resumen', text: 'Tu resumen es un video corto: tus números comparados con el período anterior, logros, lo que costó, conclusiones y un plan concreto. Puedes guardarlo o compartirlo.' },
-  { go: '/stats/fuerza', prep: () => tourStats(90), el: () => [document.querySelector('.ppgrid') || document.querySelector('.sfseg'), document.querySelector('.sfseg')], title: 'Progreso de fuerza', text: 'Arriba, cuánto mejoró en promedio cada parte del cuerpo: tócala para ver solo sus ejercicios y de nuevo para volver a todos. Abajo filtras los que suben, se mantienen o bajan.' },
+  { go: '/stats', prep: () => tourStats(90), el: '.stres', title: 'Resumen', text: 'Tu resumen es un video corto: de qué se trató el período, tus números contra el anterior, la curva de tu mejor ejercicio, medallas, conclusiones, tu nota de 1,0 a 7,0 y un plan concreto. Puedes guardarlo o compartirlo.' },
+  { go: '/stats/fuerza', prep: () => tourStats(90), el: () => [document.querySelector('.ppgrid') || document.querySelector('.sfseg'), document.querySelector('.sfseg')], title: 'Progreso de fuerza', text: 'Cuánto subió cada ejercicio desde cómo estabas al empezar el período hasta tus dos últimos días. Arriba, el promedio de cada parte del cuerpo: tócala para ver solo sus ejercicios. Abajo filtras los que suben, se mantienen o bajan.' },
   { go: '/stats/records', prep: () => tourStats(90), el: () => [document.querySelector('.prhero'), document.querySelector('.vit')], title: 'Récords', text: 'La mayor subida de cada parte del cuerpo y cada ejercicio con récord (uno por ejercicio, el último).' },
   { go: '/stats/constancia', prep: () => tourStats(90), el: () => [document.querySelector('#view .sgrid.three'), document.querySelector('.dgw') || document.querySelector('#view .sgrid.three')], title: 'Constancia', text: 'Tu racha, cuántos días entrenas por semana y un calendario con los días que fuiste: más color, más series.' },
   { go: '/stats/musculos', prep: () => tourStats(90), el: () => [document.querySelector('.heatfig'), document.querySelector('.mbar')], title: 'Músculos', text: 'Las series por semana de cada músculo. La franja verde marca 10 a 20 por semana, lo que suele recomendarse para crecer; más abajo, el equilibrio entre músculos opuestos.' },
   { go: '/stats/peso', prep: () => tourStats(90), el: () => [document.querySelector('.bwhead') || document.querySelector('.bwempty'), document.querySelector('.bwleg') || document.querySelector('.bwhead') || document.querySelector('.bwempty')], title: 'Peso corporal', text: 'Tus registros y la tendencia (la línea naranja), sin el sube y baja de cada día.' },
-  { go: '/stats/hitos', prep: () => { SF.mtab = 'logros'; tourStats(90); }, el: () => [document.querySelector('.mdhero'), document.querySelector('.mdtabs')], title: 'Medallas', text: 'Cada medalla suma puntos y sube tu nivel. Desafíos que se ganan cada semana y cada mes, tu carrera, tu fuerza y hábitos con tope. Cuando ganas una entrenando, aparece arriba un momento sin interrumpirte.' },
+  { go: '/stats/hitos', prep: () => tourStats(30), el: () => [document.querySelector('.mdhero'), document.querySelector('.mdnear') || document.querySelector('.mdrow')], title: 'Medallas', text: 'Se ganan por temporada: con 30 días ves las del mes, con 90 las del trimestre, con 1 año las del año y en Todo tu carrera. Cada categoría tiene 5 niveles, de carbón a platino, y al cerrar la temporada quedan guardadas. Arriba, la que tienes más cerca.' },
   { go: '/', prep: () => openSettings(), el: '.rord', title: 'Orden de rutinas', text: '"Te toca" sigue este orden. Si te saltas una, te la sugiere una vez más; si la completaste con extras otro día, se la salta.' },
   { go: '/', prep: () => openSettings(), el: '#bwset', title: 'Tus preferencias', text: 'Peso corporal, kilos o libras, respaldo y cerrar sesión.' },
   { go: '/', prep: () => openSettings(), el: '#tourbtn', title: 'Vuelve cuando quieras', text: 'Este recorrido queda al final de Ajustes.' },
@@ -4160,7 +4212,7 @@ function statsData(days, offset = 0) {
   logs.forEach((l) => { const f = XM.get(l.x); if (!f || kindOf(l.x) === 'cardio') return; pc[f.p.id] = (pc[f.p.id] || 0) + 1; });
   const parts = Object.entries(pc).map(([id, n]) => ({ id, name: P(id)?.name || id, n })).sort((a, b) => b.n - a.n);
   // progreso de fuerza: todos los ejercicios de fuerza con 2 o más días
-  const prog = progList(logs);
+  const prog = progList(logs, since);
   // récords del período
   const prs = prEvents().filter((e) => e.d >= since && e.d <= until);
   // rachas en semanas (lunes a domingo) sobre todo el historial
@@ -4266,20 +4318,26 @@ const gainTxt = (g) => `+${nf(Math.max(0.1, g * 100), g < 0.0995 ? 1 : 0)} %`; /
 /* para abrir el gráfico de un ejercicio desde estadísticas: la rutina donde lo hiciste por última vez */
 const exLink = (x) => { let m = null; S.logs.forEach((q) => { if (q.x === x && R(q.r) && (!m || q.ts > m.ts)) m = q; }); const r = m ? m.r : S.routines[0]?.id; return r ? `/r/${r}/v/${x}` : '/stats'; };
 const spanTxt = (a, b) => { const A = pd(a), Z = pd(b), m = (Z.getFullYear() - A.getFullYear()) * 12 + Z.getMonth() - A.getMonth(); return m < 1 ? `en ${plural(Math.max(1, Math.round((Z - A) / 864e5)), 'día', 'días')}` : m < 12 ? `en ${plural(m, 'mes', 'meses')}` : `en ${nf(m / 12, m % 12 && m < 36 ? 1 : 0)} años`; };
-/* progreso de fuerza de cada ejercicio (2 o más días): mejor serie (1RM estimado, o tu peso ± lastre/ayuda) al inicio vs. al final.
-   Con 4 o más sesiones se toma la mejor de las 2 primeras y de las 2 últimas, para que un día malo no distorsione.
+/* progreso de fuerza de cada ejercicio en el período: cómo estabas al empezar vs. cómo estás ahora.
+   Al empezar = tu último día antes del período (si fue en los 60 días previos) o, si no, tu primer día dentro.
+   Ahora = el mejor de tus dos últimos días (para que un día flojo no lo distorsione).
+   Se mide con la mejor serie de cada día (1RM estimado, o tu peso ± lastre/ayuda).
    Ejercicios por tiempo: según el modelo de resistencia isométrica (ver holdCap), así su % se compara con el de los demás. */
 const stCap = (k, s, B) => (k === 'time' ? holdCap(s, B) : k === 'kg' ? capOf(k, s, B) : effKg(k, s.kg, B) * (1 + s.reps / 30));
-function progList(logs) {
-  const B = bodyKg(), byX = {};
-  logs.forEach((l) => { const k = kindOf(l.x); if (k === 'kg' || k === 'bw' || k === 'assist' || k === 'time') (byX[l.x] || (byX[l.x] = [])).push(l); });
+function progList(logs, since = '0000') {
+  const B = bodyKg(), byX = {}, ok = (x) => { const k = kindOf(x); return k === 'kg' || k === 'bw' || k === 'assist' || k === 'time'; };
+  logs.forEach((l) => { if (ok(l.x)) (byX[l.x] || (byX[l.x] = [])).push(l); });
+  const lim = iso(new Date(pd(since === '0000' ? today() : since).getTime() - 60 * 864e5)), prior = {};
+  if (since !== '0000') S.logs.forEach((l) => { if (l.d < since && l.d >= lim && byX[l.x] && (!prior[l.x] || l.d > prior[l.x])) prior[l.x] = l.d; });
   return Object.entries(byX).map(([x, ls]) => {
-    const f = X(x), k = kindOf(x), dd = byDay(ls); if (!f || dd.length < 2) return null;
+    const f = X(x), k = kindOf(x); if (!f) return null;
+    const pre = prior[x] ? byDay(S.logs.filter((l) => l.x === x && l.d === prior[x])) : [], dd = [...pre, ...byDay(ls)];
+    if (dd.length < 2) return null;
     const bestOf = (d) => d.sets.reduce((m, s) => (!m || stCap(k, s, B) > stCap(k, m, B) ? s : m), null);
     const vals = dd.map((d) => stCap(k, bestOf(d), B)), n = vals.length;
-    const ia = n >= 4 && vals[1] > vals[0] ? 1 : 0, ib = n >= 4 && vals[n - 2] > vals[n - 1] ? n - 2 : n - 1, a = vals[ia], b = vals[ib];
+    const ib = n >= 3 && vals[n - 2] > vals[n - 1] ? n - 2 : n - 1, a = vals[0], b = vals[ib];
     const g = Math.ceil(n / 16), sp = []; for (let i = 0; i < n; i += g) sp.push(Math.max(...vals.slice(i, i + g)));
-    return a > 0 ? { x, name: f.e.name, k, pid: f.p.id, pname: f.p.name, a, b, pct: (b - a) / a, n, sp, s0: bestOf(dd[ia]), s1: bestOf(dd[ib]), d0: dd[0].d, d1: dd[n - 1].d } : null;
+    return a > 0 ? { x, name: f.e.name, k, pid: f.p.id, pname: f.p.name, a, b, pct: (b - a) / a, n, sp, vals, dates: dd.map((d) => d.d), s0: bestOf(dd[0]), s1: bestOf(dd[ib]), d0: dd[0].d, d1: dd[n - 1].d, pre: !!pre.length } : null;
   }).filter(Boolean).sort((p, q) => q.pct - p.pct);
 }
 /* promedio del progreso de cada parte del cuerpo (todas sus subidas y bajadas); la mejor es la de mayor promedio del periodo */
@@ -4291,9 +4349,14 @@ function partProg(prog) {
 /* récords agrupados por ejercicio: cuenta uno por ejercicio y se queda con el último */
 /* récords agrupados por ejercicio: e = el último récord; first = el primero del período.
    pg = subida en todo el período: de tu marca al empezar (la que tenías antes del primer récord) a la de hoy */
-function recGroups(evs) {
+function recGroups(evs, prog = []) {
+  const pm = new Map(prog.map((p) => [p.x, p]));
   const m = new Map(); evs.forEach((e) => { const g = m.get(e.x); if (g) { g.n++; g.first = e; } else m.set(e.x, { x: e.x, e, first: e, n: 1, p: X(e.x)?.p }); });
-  return [...m.values()].filter((g) => g.p).map((g) => ({ ...g, pg: g.first.prev ? g.e.sc / g.first.prev - 1 : g.e.gain, from: g.first.ps, to: g.e.s, dsc: g.e.sc - (g.first.prev || g.e.sc) }));
+  return [...m.values()].filter((g) => g.p).map((g) => {
+    const q = pm.get(g.x); // el mismo cálculo que "Progreso de fuerza": así los números calzan en todas partes
+    if (q) return { ...g, pg: q.pct, from: q.s0, to: q.s1, dsc: q.k === 'kg' ? q.s1.kg - q.s0.kg : 0 };
+    return { ...g, pg: g.first.prev ? g.e.sc / g.first.prev - 1 : g.e.gain, from: g.first.ps, to: g.e.s, dsc: g.e.sc - (g.first.prev || g.e.sc) };
+  });
 }
 const topGroup = (grp) => grp.reduce((b, g) => (!b || g.pg > b.pg ? g : b), null);
 const pgTxt = (g) => (kindOf(g.x) === 'kg' && g.dsc > 0 ? `+${nf(g.dsc, 1)} kg` : gainTxt(g.pg));
@@ -4310,7 +4373,7 @@ function resData(days, offset = 0, rid = '') {
   const timed = Object.values(dm).filter((m) => m >= 5);
   const str = logs.filter((l) => kindOf(l.x) !== 'cardio'), cmin = logs.filter((l) => kindOf(l.x) === 'cardio').reduce((s, l) => s + l.reps, 0) / 60;
   const ev = prEvents().filter((e) => e.d >= since && e.d <= until && (!rid || e.s.r === rid));
-  const pr = progList(logs), med = pr.length ? pr.reduce((s, p) => s + p.pct, 0) / pr.length : 0;
+  const pr = progList(logs, since), med = pr.length ? pr.reduce((s, p) => s + p.pct, 0) / pr.length : 0;
   const firstOf = {}; S.logs.forEach((l) => { if (!firstOf[l.x] || l.d < firstOf[l.x]) firstOf[l.x] = l.d; });
   const exs = [...new Set(str.map((l) => l.x))];
   return { since, until, days: dates.length, weeks, perWeek: dates.length / weeks, wTrained: wk.size, wTotal, avgMin: timed.length ? timed.reduce((s, m) => s + m, 0) / timed.length : 0,
@@ -4329,7 +4392,7 @@ function yearRows(rid = '') {
   return out;
 }
 /* íconos: el dibujo del ejercicio y la figura de la parte del cuerpo (o de la rutina) */
-const xIco = (x, s = 44) => { const f = X(x); if (!f) return ''; const e = f.e; return `<span class="exic s${s}">${exIcon(e.pose || 'gen', e.tool || 'n', regsForMuscle(e.m, f.p.id), s - 4, e.mode)}</span>`; };
+const xIco = (x, s = 44) => { const f = X(x); if (!f) return ''; const e = f.e; return `<span class="exic s${s}">${exIcon(e.pose || 'gen', e.tool || 'n', figRegs(e, f.p.id), s - 4, e.mode)}</span>`; };
 const pIco = (pids, h = 28) => `<span class="pico">${body(regsFor(pids), TH.dk, h)}</span>`;
 const stEmpty = (t = 'Sin entrenamientos en este período.') => `<div class="slist"><p class="mu" style="margin:14px 0">${t}</p></div>`;
 /* filtro desplegable (botón + lista), como "Filtrar por músculo": opts = [[valor, nombre, cantidad]] */
@@ -4370,7 +4433,7 @@ function storyData(days) {
   D.topUp = up.slice(0, 3); D.down = dn.slice().sort((a, b) => a.pct - b.pct).filter((p) => p.pct < -0.03).slice(0, 2);
   D.partTop = partProg(prog).top;
   // récords
-  const grp = recGroups(st.prs); D.nPR = grp.length;
+  const grp = recGroups(st.prs, st.prog); D.nPR = grp.length;
   const bg = topGroup(grp);
   D.bestPR = bg && bg.from ? { x: bg.x, name: X(bg.x).e.name, from: setTxt(bg.from), to: setTxt(bg.to), gain: pgTxt(bg), pct: gainTxt(bg.pg), n: bg.n } : null;
   // músculos (series por semana de cada parte)
@@ -4428,9 +4491,48 @@ function storyData(days) {
   // equilibrio
   D.bal = st.days >= 6 ? balWorst(st) : null;
   // hitos
-  try { const M = medalData(); D.M = M; if (M) { D.mdNew = days ? medalsIn(M, st.since, st.until) : M.all; D.mdG = mdGroup(D.mdNew); D.mdPts = D.mdNew.reduce((a, m) => a + m.pts, 0); D.mdNext = M.next.slice(0, 3); D.mdSoon = M.ldNext.filter((f) => f.eta != null && f.eta <= (f.kind === 'fza' ? 8 : 13)).length; D.life = { vol: M.vol }; } } catch (e) { console.error(e); }
+  try { const M = medalData(); if (M) { const K = MD_KIND[days] || 'm'; D.md = { K, S: M.cur[K], past: K === 'c' ? null : mdPast(K)[0] || null, near: mdNear(M.cur[K]) }; D.life = { vol: mdCtx().days.reduce((a, o) => a + o.vol, 0) }; } } catch (e) { console.error(e); }
   D.parts = partProg(prog).list.filter((g) => g.n >= 1);
   if (!days) { D.years = yearRows(); D.reps = S.logs.reduce((s, l) => s + (['kg', 'bw'].includes(kindOf(l.x)) ? l.reps : 0), 0); D.nPRall = prEvents().length; }
+  // ---- el titular del período: de qué se trató ----
+  {
+    const per = days === 30 ? 'El mes' : days === 90 ? 'El trimestre' : days === 365 ? 'El año' : null, PT = D.partTop;
+    const ART = { pecho: 'del pecho', espalda: 'de la espalda', hombros: 'de los hombros', biceps: 'de los bíceps', triceps: 'de los tríceps', piernas: 'de las piernas', abdominales: 'de los abdominales', antebrazos: 'de los antebrazos' };
+    const drop = pv && pv.perWeek - st.perWeek >= 0.5, fm = A ? A.fMed : 0;
+    let th = null;
+    if (!per) th = 'Tu camino en el gym';
+    else if (drop || (prog.length >= 3 && D.nDn > D.nUp)) th = `${per === 'El mes' ? 'Un mes' : per === 'El año' ? 'Un año' : 'Un trimestre'} para retomar`;
+    else if (PT && PT.pct >= (days === 30 ? 0.05 : 0.08) && ART[PT.pid]) th = `${per} ${ART[PT.pid]}`;
+    else if (fm >= (days === 30 ? 0.03 : 0.05)) th = `${per} de la fuerza`;
+    else if (D.nPR >= Math.max(5, (A ? A.nEx : 0) * 0.4)) th = `${per} de los récords`;
+    else if ((pv && st.perWeek - pv.perWeek >= 0.4) || (A && A.wTotal >= 4 && A.wTotal === A.wTrained)) th = `${per} de la constancia`;
+    else th = `${per} de seguir sumando`;
+    D.theme = th;
+  }
+  // ---- la nota del período (escala de 1,0 a 7,0) ----
+  {
+    const cl = (v) => Math.max(0, Math.min(1, v)), g = days === 30 ? 0.03 : days === 90 ? 0.06 : days === 365 ? 0.12 : 0.2;
+    const fm = A && A.fN >= 2 ? A.fMed : null, bal = D.bal ? (D.bal.big >= 3 ? 0.3 : 1 - ((D.bal.big - 1.5) / 1.5) * 0.7) : 1;
+    const parts = [
+      ['Constancia', 0.35, cl(st.perWeek / 4), `${nf(st.perWeek, 1)} días por semana`],
+      ['Progreso', 0.3, fm == null ? 0.5 : fm >= 0 ? cl(0.4 + (0.6 * fm) / g) : cl(0.4 + (0.4 * fm) / 0.05), fm == null ? 'sin datos suficientes' : `${pctTxt(fm)} en promedio`],
+      ['Récords', 0.15, A ? cl(A.prEx / Math.max(1, A.nEx * 0.4)) : 0.5, `${plural(D.nPR, 'ejercicio', 'ejercicios')} con récord`],
+      ['Equilibrio', 0.1, bal, D.bal ? balTxt(D.bal) : 'músculos bien repartidos'],
+      ['Volumen', 0.1, A && B && B.volW ? cl(A.volW / B.volW) : 0.8, A && B && B.volW ? `${A.volW >= B.volW ? '+' : '−'}${nf(Math.abs(A.volW / B.volW - 1) * 100, 0)} % vs. antes` : `${nf(st.vol / 1000 / st.weeks, 1)} t por semana`],
+    ];
+    const sc = parts.reduce((s, q) => s + q[1] * q[2], 0);
+    D.grade = { n: Math.round((1 + 6 * sc) * 10) / 10, parts: parts.map(([name, w, v, txt]) => ({ name, w, v, n: Math.round((1 + 6 * v) * 10) / 10, txt })) };
+  }
+  // ---- la curva del ejercicio que más subió, y adónde va ----
+  {
+    const cand = prog.filter((p) => p.k === 'kg' && p.n >= 4 && p.pct > 0.02).sort((a, b) => b.pct - a.pct)[0] || prog.filter((p) => p.n >= 4 && p.pct > 0.02).sort((a, b) => b.pct - a.pct)[0];
+    if (cand) {
+      const t0 = pd(cand.dates[0]), xs = cand.dates.map((d) => (pd(d) - t0) / 864e5), n = xs.length, mx = xs.reduce((a, v) => a + v, 0) / n, my = cand.vals.reduce((a, v) => a + v, 0) / n;
+      const sl = xs.reduce((a, v, i) => a + (v - mx) * (cand.vals[i] - my), 0) / Math.max(1e-9, xs.reduce((a, v) => a + (v - mx) ** 2, 0));
+      const last = Math.max(cand.vals[n - 1], cand.vals[n - 2] ?? 0), proj = sl > 0 ? last + sl * 28 * 0.6 : null; // a 4 semanas, con un 40 % menos de ritmo (el progreso se frena)
+      D.curve = { ...cand, xs, proj };
+    }
+  }
   // ---- conclusiones: cruzar los datos como lo haría un entrenador ----
   const ins = [], pwT = nf(st.perWeek, 1), nP = prog.length;
   if (pv && st.perWeek - pv.perWeek >= 0.3 && nP && D.nUp / nP >= 0.6) ins.push([3, 'up', 'Más constancia, más fuerza', `Subiste a ${pwT} días por semana y ${D.nUp} de ${nP} ejercicios mejoraron.`]);
@@ -4448,7 +4550,7 @@ function storyData(days) {
   if (D.muscLow[0]) ins.push([3, 'warn', `${D.muscLow[0].name}, casi sin trabajar`, `${nf(D.muscLow[0].w, 1)} series por semana: muy por debajo de las 10 que suelen recomendarse.`]);
   if (nP >= 3 && D.nUp / nP >= 0.75 && !ins.some((x) => x[1] === 'up')) ins.push([2, 'up', 'Vas subiendo en casi todo', `${D.nUp} de ${nP} ejercicios mejoraron ${days ? 'en el período' : 'desde que empezaste'}.`]);
   if (enough && D.favDay && st.avgStart != null) ins.push([1, 'info', `Tu momento: ${D.favDay} a las ${pad(Math.floor(st.avgStart / 60))}:${pad(Math.round(st.avgStart % 60) % 60)}`, 'Es cuando más entrenas: agenda ahí lo más importante de tu semana.']);
-  { const f = D.M && D.M.ldNext[0]; if (f && f.eta != null && f.eta <= 2) ins.push([3, 'up', 'A punto de una medalla', `${mdGoal(f)}: ${leftTxt(f).toLowerCase()}, ${etaTxt(f.eta)} a tu ritmo.`]); }
+  { const n = D.md && D.md.near; if (n && n.pl != null && n.pl > n.lvl) ins.push([3, 'up', `Vas camino al ${mdName(n.pl).toLowerCase()}`, `En ${n.c.name.toLowerCase()} llevas ${mdVtxt(n, D.md.K)}: a tu ritmo terminas ${MD_KN[D.md.K][1].replace('del', 'el')} con medalla de ${mdName(n.pl).toLowerCase()}.`]); }
   D.ins = ins.sort((a, b) => b[0] - a[0]).slice(0, 3).map((x) => x.slice(1));
   // ---- plan para el próximo período: tres pasos concretos ----
   const plan = D.rec && D.rec[0] !== 'Sigue así' ? [D.rec] : [];
@@ -4502,7 +4604,7 @@ function stHead(c, D, img) {
   stText(c, 'GymRat', 116, 130, { size: 32, w: 800, cond: true });
   stText(c, D.label, STW - 60, 130, { size: 24, w: 600, color: STC.mu, align: 'right', max: 360 });
 }
-const stNum = (v, d = 0) => nf(v, d);
+const stNum = (v, d = 0) => nf(v, d), n1 = (v) => v.toFixed(1).replace('.', ','); // nota siempre con un decimal (6,0)
 // confeti con semilla fija (igual en la app y en el video)
 function stConfetti(c, t, n = 60) {
   for (let i = 0; i < n; i++) {
@@ -4549,8 +4651,9 @@ function storyScenes(D, img) {
     c.font = `800 100px ${ST_COND}`; const tl = c.measureText(D.label).width > 600 ? 2 : 1;
     stIn(c, t, 0.25, () => stWrap(c, D.label, 60, 430, { size: 100, w: 800, cond: true, lh: 96, max: 600, lines: 2 }));
     stIn(c, t, 0.45, () => stText(c, D.range, 60, 430 + (tl - 1) * 96 + 62, { size: 30, w: 500, color: STC.mu }));
-    stIn(c, t, 0.8, () => { stText(c, stNum(stCount(st.days, t, 0.8, 1.6)), 60, 860, { size: 280, w: 800, cond: true, color: STC.tx }); stText(c, st.days === 1 ? 'día entrenado' : 'días entrenados', 66, 920, { size: 44, w: 600, color: STC.tx }); });
-    stIn(c, t, 1.6, () => stText(c, `${nf(D.hours, D.hours >= 100 ? 0 : 1)} h en el gym · ${nf(D.sets, 0)} series`, 66, 990, { size: 34, w: 500, color: STC.mu, max: 600 }));
+    if (D.theme) stIn(c, t, 0.7, () => { const y = 430 + (tl - 1) * 96 + 112; c.fillStyle = STC.ac + '22'; c.font = `800 40px ${ST_COND}`; const w = Math.min(600, c.measureText(D.theme).width + 44); stRR(c, 60, y, w, 66, 33); c.fill(); stText(c, D.theme, 82, y + 46, { size: 40, w: 800, cond: true, color: STC.ac, max: 560 }); });
+    stIn(c, t, 0.8, () => { const yb = 430 + (tl - 1) * 96 + 112 + 66 + 230; stText(c, stNum(stCount(st.days, t, 0.8, 1.6)), 60, yb, { size: 240, w: 800, cond: true, color: STC.tx }); stText(c, st.days === 1 ? 'día entrenado' : 'días entrenados', 66, yb + 60, { size: 44, w: 600, color: STC.tx }); });
+    stIn(c, t, 1.6, () => stText(c, `${nf(D.hours, D.hours >= 100 ? 0 : 1)} h en el gym · ${nf(D.sets, 0)} series`, 66, 430 + (tl - 1) * 96 + 112 + 66 + 360, { size: 34, w: 500, color: STC.mu, max: 600 }));
   } });
   // 2. todo: tu historia en números
   if (all && D.life) S_.push({ dur: 5.2, col: STC.ac, at: [200, 420], draw(c, t) {
@@ -4563,7 +4666,7 @@ function storyScenes(D, img) {
     tiles.forEach(([v, l], i) => stIn(c, t, 1.5 + i * 0.18, () => { const x = 60 + (i % 2) * 310, y = 680 + Math.floor(i / 2) * 230; c.fillStyle = STC.card; stRR(c, x, y, 290, 200, 28); c.fill(); stText(c, v, x + 28, y + 110, { size: 72, w: 800, cond: true, max: 240 }); stText(c, l, x + 28, y + 160, { size: 28, w: 600, color: STC.mu, max: 240 }); }));
   } });
   // 3. tus números contra el período anterior
-  if (D.board && D.board.length) S_.push({ dur: 6.4, col: '#6aa8ff', at: [620, 300], draw(c, t) {
+  if (D.board && D.board.length) S_.push({ dur: 6, col: '#6aa8ff', at: [620, 300], draw(c, t) {
     stLabel(c, t, 'TUS NÚMEROS', '#8fbcff');
     stIn(c, t, 0.15, () => stText(c, 'Comparado con el período anterior', 60, 310, { size: 30, w: 600, color: STC.mu }));
     const n = D.board.length, rh = Math.min(108, Math.floor(830 / n)), y0 = 350;
@@ -4621,11 +4724,41 @@ function storyScenes(D, img) {
       const y = 780 + i * 140, ic = img['x' + q.x];
       c.fillStyle = STC.card; stRR(c, 60, y, 600, 120, 24); c.fill();
       if (ic) { c.save(); stRR(c, 76, y + 16, 88, 88, 18); c.clip(); c.drawImage(ic, 76, y + 16, 88, 88); c.restore(); }
-      stText(c, q.name, 184, y + 52, { size: 32, w: 700, max: 330 });
-      const bw = 300 * (q.pct / mx) * SE.out(spr(t, 1.9 + i * 0.25, 0.9)); c.fillStyle = STC.up + '33'; stRR(c, 184, y + 70, 300, 18, 9); c.fill(); c.fillStyle = STC.up; stRR(c, 184, y + 70, Math.max(18, bw), 18, 9); c.fill();
-      stText(c, pctTxt(q.pct), 640, y + 72, { size: 46, w: 800, cond: true, color: STC.up, align: 'right' });
+      stText(c, q.name, 184, y + 44, { size: 32, w: 700, max: 330 });
+      stText(c, `${setTxt(q.s0, true)} → ${setTxt(q.s1, true)}`, 184, y + 78, { size: 23, w: 600, color: STC.mu, max: 330 });
+      const bw = 300 * (q.pct / mx) * SE.out(spr(t, 1.9 + i * 0.25, 0.9)); c.fillStyle = STC.up + '33'; stRR(c, 184, y + 92, 300, 12, 6); c.fill(); c.fillStyle = STC.up; stRR(c, 184, y + 92, Math.max(12, bw), 12, 6); c.fill();
+      stText(c, pctTxt(q.pct), 640, y + 74, { size: 46, w: 800, cond: true, color: STC.up, align: 'right' });
     }));
     if (D.partTop && pctCls(D.partTop.pct) === 'up') stIn(c, t, 2.6, () => stText(c, `Más mejoró: ${D.partTop.name} ${pctTxt(D.partTop.pct)}`, 60, 1220, { size: 34, w: 700, color: STC.up, max: 600 }));
+  } });
+  // 6a. la curva del ejercicio que más subió: de dónde partiste, adónde llegaste y adónde va
+  if (D.curve) S_.push({ dur: 5.8, col: STC.up, at: [560, 640], draw(c, t) {
+    const K = D.curve, ic = img['x' + K.x];
+    stLabel(c, t, 'TU MEJOR CURVA', STC.up);
+    stIn(c, t, 0.15, () => { if (ic) { c.save(); stRR(c, 60, 284, 96, 96, 20); c.clip(); c.drawImage(ic, 60, 284, 96, 96); c.restore(); } stWrap(c, K.name, 176, 324, { size: 44, w: 800, cond: true, max: 484, lh: 44, lines: 2 }); });
+    stIn(c, t, 0.3, () => stText(c, `${pctTxt(K.pct)} ${all ? 'desde que empezaste' : 'en el período'}`, 176, 372, { size: 30, w: 700, color: STC.up, max: 484 }));
+    // el gráfico
+    const x0 = 80, x1 = 640, y0 = 470, y1 = 900, span = Math.max(1, K.xs[K.xs.length - 1]), ext = K.proj ? 28 : 0, tot = span + ext;
+    const lo = Math.min(...K.vals) * 0.96, hi = Math.max(...K.vals, K.proj || 0) * 1.02, X_ = (v) => x0 + ((x1 - x0) * v) / tot, Y_ = (v) => y1 - ((y1 - y0) * (v - lo)) / Math.max(1e-9, hi - lo);
+    c.strokeStyle = STC.line; c.lineWidth = 2; [0, 0.5, 1].forEach((f) => { const y = y0 + (y1 - y0) * f; c.beginPath(); c.moveTo(x0, y); c.lineTo(x1, y); c.stroke(); });
+    const p = SE.io(spr(t, 0.5, 1.8)), n = K.vals.length, upto = p * (n - 1);
+    c.save(); c.lineWidth = 8; c.lineJoin = 'round'; c.lineCap = 'round'; c.strokeStyle = STC.up; c.shadowColor = STC.up + '88'; c.shadowBlur = 18;
+    c.beginPath(); for (let i = 0; i <= Math.floor(upto); i++) { const x = X_(K.xs[i]), y = Y_(K.vals[i]); i ? c.lineTo(x, y) : c.moveTo(x, y); }
+    if (upto % 1 > 0 && Math.floor(upto) < n - 1) { const i = Math.floor(upto), f = upto % 1; c.lineTo(X_(K.xs[i] + (K.xs[i + 1] - K.xs[i]) * f), Y_(K.vals[i] + (K.vals[i + 1] - K.vals[i]) * f)); }
+    c.stroke(); c.restore();
+    // relleno suave bajo la curva
+    if (p >= 1) { c.save(); c.globalAlpha *= 0.14; c.fillStyle = STC.up; c.beginPath(); c.moveTo(X_(K.xs[0]), y1); K.vals.forEach((v, i) => c.lineTo(X_(K.xs[i]), Y_(v))); c.lineTo(X_(K.xs[n - 1]), y1); c.closePath(); c.fill(); c.restore(); }
+    // inicio y hoy
+    stIn(c, t, 0.6, () => { c.fillStyle = STC.tx; c.beginPath(); c.arc(X_(K.xs[0]), Y_(K.vals[0]), 9, 0, 7); c.fill(); stText(c, all ? 'Tu primer día' : 'Al empezar', 80, 950, { size: 24, w: 600, color: STC.mu }); stText(c, setTxt(K.s0, true), 80, 990, { size: 34, w: 800 }); });
+    stIn(c, t, 2.2, () => { const xe = X_(K.xs[n - 1]), ye = Y_(K.vals[n - 1]); c.fillStyle = STC.up; c.beginPath(); c.arc(xe, ye, 11, 0, 7); c.fill(); stText(c, 'Hoy', K.proj ? 360 : 640, 950, { size: 24, w: 600, color: STC.mu, align: K.proj ? 'left' : 'right' }); stText(c, setTxt(K.s1, true), K.proj ? 360 : 640, 990, { size: 34, w: 800, color: STC.up, align: K.proj ? 'left' : 'right' }); });
+    // proyección punteada
+    if (K.proj) stIn(c, t, 2.8, () => {
+      const xa = X_(K.xs[n - 1]), ya = Y_(Math.max(K.vals[n - 1], K.vals[n - 2] ?? 0)), xb = X_(span + ext), yb = Y_(K.proj);
+      c.save(); c.setLineDash([10, 12]); c.lineWidth = 5; c.strokeStyle = STC.yl; c.beginPath(); c.moveTo(xa, ya); c.lineTo(xb, yb); c.stroke(); c.restore();
+      c.fillStyle = STC.yl; c.beginPath(); c.arc(xb, yb, 8, 0, 7); c.fill();
+      const unit = K.k === 'kg' ? ` kg` : '';
+      stWrap(c, K.k === 'kg' ? `Si sigues así, en 4 semanas tu 1RM estimado rondaría los ${nf(K.proj, 0)}${unit} (hoy ${nf(K.b, 0)}).` : 'Si sigues así, en 4 semanas seguirías subiendo a este ritmo.', 60, 1080, { size: 30, w: 700, color: STC.yl, max: 600, lh: 38, lines: 3 });
+    });
   } });
   // 6b. fuerza por parte del cuerpo: qué subió y qué bajó
   if (D.parts && D.parts.length >= 2) S_.push({ dur: 5.4, col: STC.up, at: [160, 760], draw(c, t) {
@@ -4698,34 +4831,28 @@ function storyScenes(D, img) {
     const tiles = [[D.avgMin ? fmtDur(D.avgMin) : '—', 'por día'], [D.avgStart != null ? `${pad(Math.floor(D.avgStart / 60))}:${pad(Math.round(D.avgStart % 60) % 60)}` : '—', 'hora habitual'], [D.favDay ? cap(D.favDay) : '—', 'día favorito']];
     tiles.forEach(([v, l], i) => stIn(c, t, 2.8 + i * 0.15, () => { const x = 60 + i * 207, y = 1020; c.fillStyle = STC.card; stRR(c, x, y, 186, 170, 26); c.fill(); stText(c, v, x + 22, y + 86, { size: 50, w: 800, cond: true, max: 150 }); stText(c, l, x + 22, y + 130, { size: 24, w: 600, color: STC.mu, max: 150 }); }));
   } });
-  // 10. medallas: las del período (agrupadas), tu nivel, lo que viene y a qué ritmo
-  if (D.M && ((D.mdG && D.mdG.length) || (D.mdNext && D.mdNext.length))) S_.push({ dur: 6.4, col: STC.yl, at: [600, 380], draw(c, t) {
-    const nN = D.mdNew.length;
-    if (t > 0.4 && nN) stConfetti(c, t - 0.4, 30);
+  // 10. medallas de la temporada (mes, trimestre, año o carrera): cómo vas en cada categoría y adónde llegas a tu ritmo
+  if (D.md && D.md.S.rows.length) S_.push({ dur: 6.6, col: STC.yl, at: [600, 380], draw(c, t) {
+    const S0 = D.md.S, K = D.md.K, rows = S0.rows.slice(0, 8);
+    if (t > 0.4 && S0.n) stConfetti(c, t - 0.4, 24);
     stLabel(c, t, 'MEDALLAS', STC.yl);
-    stIn(c, t, 0.15, () => stText(c, all ? `${nN} medallas` : nN ? `+${nN} ${nN === 1 ? 'medalla' : 'medallas'}` : 'Sin medallas nuevas', 60, 330, { size: 70, w: 800, cond: true, color: nN ? STC.yl : STC.tx, max: 600 }));
-    stIn(c, t, 0.3, () => stText(c, `Nivel ${D.M.lv} · ${D.M.rank} · ${all ? `${nf(D.M.pts, 0)} puntos` : `+${nf(D.mdPts, 0)} puntos`}`, 60, 378, { size: 28, w: 600, color: STC.mu, max: 600 }));
-    const show = D.mdG.slice().sort((a, b) => b.pts - a.pts).slice(0, 6), rows = Math.ceil(show.length / 3);
-    show.forEach((g, i) => stIn(c, t, 0.5 + i * 0.14, (pp) => {
-      const m = g.m, x = 160 + (i % 3) * 200, y = 470 + Math.floor(i / 3) * 210, r = 50 * (0.6 + 0.4 * SE.back(pp));
-      stMedal(c, x, y, r, m.mi, img['mi_' + m.f.icon]);
-      if (g.n > 1) { c.fillStyle = '#111'; c.beginPath(); c.arc(x + 40, y + 36, 22, 0, 7); c.fill(); c.strokeStyle = METAL[m.mi][3]; c.lineWidth = 3; c.stroke(); stText(c, `×${g.n}`, x + 40, y + 45, { size: 24, w: 800, align: 'center' }); }
-      if (m.f.kind === 'fza') { stText(c, m.f.u(m.v), x, y + 92, { size: 26, w: 800, align: 'center', max: 186 }); stText(c, m.f.name.replace(' × tu peso', ''), x, y + 120, { size: 20, w: 600, color: STC.mu, align: 'center', max: 186 }); }
-      else stWrap(c, mdTitle(m), x, y + 92, { size: 24, w: 700, align: 'center', max: 186, lines: 2, lh: 27 });
+    stIn(c, t, 0.15, () => stText(c, K === 'c' ? 'Tu carrera' : S0.label, 60, 330, { size: 66, w: 800, cond: true, max: 600 }));
+    stIn(c, t, 0.3, () => stText(c, S0.n ? mdCnt(S0.cnt) : 'Aún sin medallas', 60, 376, { size: 28, w: 700, color: STC.yl, max: 600 }));
+    rows.forEach((r, i) => stIn(c, t, 0.5 + i * 0.12, (pp) => {
+      const col = i % 4, row = Math.floor(i / 4), x = 120 + col * 160, y = 480 + row * 230, rr = 46 * (0.6 + 0.4 * SE.back(pp));
+      stMedal(c, x, y, rr, r.lvl - 1, img[(r.lvl === 1 || !r.lvl ? 'mo_' : 'mi_') + r.c.icon], r.lvl ? 0 : r.r);
+      stWrap(c, r.c.name, x, y + 84, { size: 21, w: 700, align: 'center', max: 150, lines: 2, lh: 24 });
+      stText(c, r.lvl ? mdName(r.lvl) + (r.stars ? ` ★${r.stars}` : '') : '—', x, y + 136, { size: 21, w: 800, align: 'center', color: r.lvl ? METAL[r.lvl - 1][3] : STC.mu });
     }));
-    let y0 = 430 + rows * 210 + (rows ? 20 : 0);
-    if (D.mdNext.length && y0 < 1060) {
-      stIn(c, t, 1.4, () => stText(c, 'Lo que viene', 60, y0, { size: 30, w: 600, color: STC.mu }));
-      D.mdNext.slice(0, y0 > 880 ? 1 : y0 > 760 ? 2 : 3).forEach((f, i) => stIn(c, t, 1.6 + i * 0.2, () => {
-        const y = y0 + 26 + i * 118; stMedal(c, 96, y + 52, 32, -1, img['mo_' + f.icon], f.r);
-        stText(c, mdGoal(f), 150, y + 44, { size: 30, w: 700, max: 400 }); const w = mdWhen(f); stText(c, `${leftTxt(f)}${w ? ' · ' + w : ''}`, 150, y + 80, { size: 23, w: 500, color: STC.mu, max: 490 });
-        stText(c, `${nf(Math.floor(f.r * 100), 0)} %`, 660, y + 44, { size: 36, w: 800, cond: true, align: 'right', color: STC.yl });
-      }));
-    }
-    if (D.mdSoon) stIn(c, t, 2.4, () => stWrap(c, `A tu ritmo, en 3 meses ganarías ${D.mdSoon === 1 ? 'una medalla más' : `unas ${D.mdSoon} medallas más`} de carrera y fuerza.`, 60, 1180, { size: 27, w: 700, color: STC.tx, max: 600, lh: 33, lines: 2 }));
+    const yb = 480 + Math.ceil(rows.length / 4) * 230 - 10, up = S0.rows.filter((r) => r.pl != null && r.pl > r.lvl).sort((a, b) => b.pl - a.pl);
+    const lines = [];
+    if (up.length) lines.push(`A tu ritmo cierras ${MD_KN[K][1].replace('del', 'el')} con ${up.slice(0, 2).map((r) => `${mdName(r.pl).toLowerCase()} en ${r.c.name.toLowerCase()}`).join(' y ')}.`);
+    else if (D.md.near) lines.push(`Más cerca: ${mdName(D.md.near.lvl + 1).toLowerCase()} en ${D.md.near.c.name.toLowerCase()} (${mdLeft(D.md.near, K).toLowerCase()}).`);
+    if (D.md.past) lines.push(`${D.md.past.label}: ${D.md.past.n ? mdCnt(D.md.past.cnt) : 'sin medallas'}.`);
+    lines.forEach((l, i) => stIn(c, t, 1.8 + i * 0.4, () => stWrap(c, l, 60, yb + i * 96, { size: 28, w: i ? 600 : 700, color: i ? STC.mu : STC.tx, max: 600, lh: 35, lines: 2 })));
   } });
   // 11. conclusiones: lo que dicen tus datos
-  if (D.ins && D.ins.length) S_.push({ dur: 7, col: '#6aa8ff', at: [180, 820], draw(c, t) {
+  if (D.ins && D.ins.length) S_.push({ dur: 6.6, col: '#6aa8ff', at: [180, 820], draw(c, t) {
     stLabel(c, t, 'CONCLUSIONES', '#8fbcff');
     stIn(c, t, 0.15, () => stText(c, 'Lo que dicen tus datos', 60, 340, { size: 62, w: 800, cond: true, max: 600 }));
     D.ins.forEach(([k, h, d], i) => stIn(c, t, 0.5 + i * 0.45, () => {
@@ -4735,17 +4862,24 @@ function storyScenes(D, img) {
       stWrap(c, d, 168, y + 70 + Math.min(2, n1) * 42 + 8, { size: 26, w: 500, color: '#cfc9c2', max: 462, lh: 33, lines: n1 > 1 ? 3 : 4 });
     }));
   } });
-  // 12. logros y tropiezos
-  if (D.good.length || D.bad.length) S_.push({ dur: 5, col: D.good.length >= D.bad.length ? STC.up : STC.dn, at: [600, 900], draw(c, t) {
-    stLabel(c, t, D.bad.length ? 'LOGROS Y TROPIEZOS' : 'LOGROS', D.good.length ? STC.up : STC.dn);
-    let y = 330;
-    const block = (title, list, kind, col, d0) => {
-      stIn(c, t, d0, () => stText(c, title, 60, y, { size: 48, w: 800, cond: true, color: col })); const yy = y;
-      list.forEach(([a, b], i) => stIn(c, t, d0 + 0.25 + i * 0.22, () => { const r = yy + 40 + i * 112; stGlyph(c, kind, 92, r + 40, 26); stText(c, a, 136, r + 40, { size: 34, w: 700, max: 520 }); stText(c, cap(b), 136, r + 78, { size: 25, w: 500, color: STC.mu, max: 520 }); }));
-      y += 40 + list.length * 112 + 60;
-    };
-    if (D.good.length) block('Lo que salió bien', D.good, 'up', STC.up, 0.2);
-    if (D.bad.length) block('Lo que costó', D.bad, 'bad', STC.dn, D.good.length ? 1.3 : 0.2);
+  // 12. tu nota (escala chilena): qué la subió y qué la bajó
+  if (D.grade) S_.push({ dur: 6.4, col: D.grade.n >= 5.5 ? STC.up : D.grade.n >= 4 ? STC.yl : STC.dn, at: [520, 420], draw(c, t) {
+    const G = D.grade, gc = (n) => (n >= 6 ? STC.up : n >= 5 ? '#B8E07B' : n >= 4 ? STC.yl : STC.dn);
+    stLabel(c, t, 'TU NOTA', gc(G.n));
+    stIn(c, t, 0.15, () => stText(c, all ? 'Desde que empezaste' : `${D.label}`, 60, 320, { size: 30, w: 600, color: STC.mu }));
+    const p = SE.back(spr(t, 0.3, 0.9));
+    c.save(); c.translate(60, 520); c.scale(Math.max(0.01, p), Math.max(0.01, p));
+    stText(c, n1(stCount(G.n - 1, t, 0.3, 1.2) + 1), 0, 0, { size: 220, w: 800, cond: true, color: gc(G.n) });
+    c.restore();
+    stIn(c, t, 0.9, () => { stText(c, 'de 7,0', 330, 470, { size: 40, w: 700, color: STC.mu }); stText(c, G.n >= 6.5 ? '¡Excelente!' : G.n >= 6 ? 'Muy bien' : G.n >= 5 ? 'Bien' : G.n >= 4 ? 'Aprobado' : 'A recuperar', 330, 518, { size: 40, w: 800, cond: true, color: gc(G.n) }); });
+    G.parts.forEach((q, i) => stIn(c, t, 1.3 + i * 0.18, () => {
+      const y = 600 + i * 104;
+      stText(c, q.name, 60, y + 30, { size: 30, w: 700, max: 260 }); stText(c, q.txt, 60, y + 64, { size: 22, w: 500, color: STC.mu, max: 360 });
+      c.fillStyle = '#242120'; stRR(c, 430, y + 14, 150, 18, 9); c.fill(); c.fillStyle = gc(q.n); stRR(c, 430, y + 14, Math.max(18, 150 * ((q.n - 1) / 6) * SE.out(spr(t, 1.5 + i * 0.18, 0.8))), 18, 9); c.fill();
+      stText(c, n1(q.n), 660, y + 34, { size: 34, w: 800, cond: true, align: 'right', color: gc(q.n) });
+    }));
+    const srt = G.parts.slice().sort((a, b) => b.n - a.n), best = srt[0], worst = srt[srt.length - 1];
+    stIn(c, t, 2.6, () => stWrap(c, worst.n < 5.5 && worst !== best ? `Lo que más te sube la nota: ${best.name.toLowerCase()}. Lo que más te la baja: ${worst.name.toLowerCase()}.` : `Lo que más te sube la nota: ${best.name.toLowerCase()}. Sin puntos débiles claros.`, 60, 1150, { size: 28, w: 700, max: 600, lh: 36, lines: 3 }));
   } });
   // 13. el plan
   if (D.plan && D.plan.length) S_.push({ dur: 6.4, col: STC.ac, at: [200, 300], draw(c, t) {
@@ -4765,7 +4899,7 @@ function storyScenes(D, img) {
   S_.push({ dur: 3.4, col: STC.ac, at: [360, 560], draw(c, t) {
     const p = SE.back(spr(t, 0.1, 0.8));
     if (img.logo) { c.save(); c.translate(360, 520); c.scale(Math.max(0.01, p), Math.max(0.01, p)); c.drawImage(img.logo, -110, -110, 220, 220); c.restore(); }
-    stIn(c, t, 0.5, () => stText(c, D.good.length >= D.bad.length ? '¡Sigue así!' : 'A darle con todo', 360, 760, { size: 96, w: 800, cond: true, align: 'center' }));
+    stIn(c, t, 0.5, () => stText(c, D.grade && D.grade.n < 4.5 ? 'A darle con todo' : '¡Sigue así!', 360, 760, { size: 96, w: 800, cond: true, align: 'center' }));
     stIn(c, t, 0.8, () => stText(c, `${D.label} · GymRat`, 360, 820, { size: 30, w: 500, color: STC.mu, align: 'center', max: 600 }));
   } });
   return S_;
@@ -4784,12 +4918,12 @@ async function storyImages(D) {
   const img = {};
   try { await Promise.all(['800 100px "Barlow Condensed"', '700 40px Barlow', '600 30px Barlow', '500 30px Barlow'].map((f) => document.fonts.load(f))); } catch (e) {}
   const jobs = [svgImg(xsvg(logo(220))).then((i) => { img.logo = i; })];
-  const ex = new Set([...D.topUp.map((q) => q.x), D.bestPR?.x].filter(Boolean));
-  ex.forEach((x) => { const f = X(x); if (f) jobs.push(svgImg(xsvg(exIcon(f.e.pose || 'gen', f.e.tool || 'n', regsForMuscle(f.e.m, f.p.id), 300, f.e.mode))).then((i) => { img['x' + x] = i; })); });
+  const ex = new Set([...D.topUp.map((q) => q.x), D.bestPR?.x, D.curve?.x].filter(Boolean));
+  ex.forEach((x) => { const f = X(x); if (f) jobs.push(svgImg(xsvg(exIcon(f.e.pose || 'gen', f.e.tool || 'n', figRegs(f.e, f.p.id), 300, f.e.mode))).then((i) => { img['x' + x] = i; })); });
   const lvl = (n) => (n <= 0.05 ? 0 : n < 3 ? 1 : n < 6 ? 2 : n < 10 ? 3 : 4), fillFn = (k) => (k === 'heart' ? null : HEAT[lvl(D.regW[k] || 0)]);
   jobs.push(svgImg(xsvg(figSvg('f', new Set(), TH.dk, 560, fillFn))).then((i) => { img.bodyF = i; }));
   jobs.push(svgImg(xsvg(figSvg('b', new Set(), TH.dk, 560, fillFn))).then((i) => { img.bodyB = i; }));
-  const icn = new Set([...(D.mdG || []).map((g) => g.m.f.icon), ...(D.mdNext || []).map((f) => f.icon)]);
+  const icn = new Set((D.md ? D.md.S.rows : []).map((r) => r.c.icon));
   icn.forEach((n) => [['mi_', '#2a1806'], ['mo_', '#8a847e']].forEach(([k, col]) => jobs.push(svgImg(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`).then((i) => { img[k + n] = i; }))));
   await Promise.all(jobs.map((j) => j.catch(() => null)));
   return img;
@@ -4903,13 +5037,13 @@ function vStats() {
   // fuerza y récords (con filtros, en su página)
   {
     const up = st.prog.filter((p) => pctCls(p.pct) === 'up').length, dn = st.prog.filter((p) => pctCls(p.pct) === 'dn').length, eq = st.prog.length - up - dn;
-    const grp = recGroups(st.prs), top = topGroup(grp), pp = partProg(st.prog);
+    const grp = recGroups(st.prs, st.prog), top = topGroup(grp), pp = partProg(st.prog);
     const card = (to, icon, title, body) => `<button class="stcard" data-act="nav" data-to="${to}"><span class="sth"><span class="ssi">${ic(icon, 20)}</span><b>${title}</b>${ic('chev', 20)}</span>${body}</button>`;
     const vit = all ? vitrina() : [];
     html += `<div class="stcards">
       ${card('/stats/fuerza', 'up', 'Progreso de fuerza', st.prog.length ? `<span class="stdir"><em class="up">${ic('up', 14)}${up}</em><em class="eq">= ${eq}</em><em class="dn">${ic('down', 14)}${dn}</em></span>${pp.top && pctCls(pp.top.pct) === 'up' ? `<span class="stx">${pIco([pp.top.pid], 46)}<small class="stsub">Más mejoró: <b>${esc(pp.top.name)}</b> <b class="pctu">${pctTxt(pp.top.pct)}</b><br>${pp.top.n === 1 ? 'en 1 ejercicio' : 'promedio de ' + plural(pp.top.n, 'ejercicio', 'ejercicios')}</small></span>` : '<small class="stsub">Ninguna parte del cuerpo subió en promedio</small>'}` : '<small class="stsub">Con dos sesiones de un mismo ejercicio verás cuánto sube.</small>')}
       ${all ? card('/stats/records', 'starf', 'Mejores marcas', `<small class="stsub">${vit.length ? vit.slice(0, 2).map((o) => `${esc(o.p)}: <b>${setTxt(o.s)}</b>`).join(' · ') : 'Lo más fuerte de cada parte del cuerpo'}</small>`)
-        : card('/stats/records', 'starf', 'Récords', grp.length ? `<span class="stnums one"><span><b>${grp.length}</b><small>${grp.length === 1 ? 'ejercicio' : 'ejercicios'} con récord${pv ? dlt(grp.length, recGroups(pv.prs).length, (v) => nf(v, 0)) : ''}</small></span></span><span class="stx">${xIco(top.x, 36)}<small class="stsub">Mayor subida del período: <b>${esc(X(top.x).e.name)}</b> <b class="pctu">${gainTxt(top.pg)}</b></small></span>` : '<small class="stsub">Sin récords en este período</small>')}
+        : card('/stats/records', 'starf', 'Récords', grp.length ? `<span class="stnums one"><span><b>${grp.length}</b><small>${grp.length === 1 ? 'ejercicio' : 'ejercicios'} con récord${pv ? dlt(grp.length, recGroups(pv.prs, pv.prog).length, (v) => nf(v, 0)) : ''}</small></span></span><span class="stx">${xIco(top.x, 36)}<small class="stsub">Mayor subida del período: <b>${esc(X(top.x).e.name)}</b> <b class="pctu">${gainTxt(top.pg)}</b></small></span>` : '<small class="stsub">Sin récords en este período</small>')}
     </div>${medalCard()}`;
   }
   // el resto: una tarjeta por sección
@@ -4931,7 +5065,7 @@ function vStats() {
 function vStatsPage(k) {
   const all = !statsP, [icon, title] = STP[k];
   const st = statsData(statsP), pv = statsP ? statsData(statsP, 1) : null;
-  const tips = { constancia: 'Qué días entrenas y qué tan seguido.', musculos: 'Series por semana de cada músculo (los que ayudan suman media serie).', volumen: 'Kilos × repeticiones, y en qué rango de repeticiones entrenas.', tiempo: 'Cuánto duran tus entrenamientos y a qué hora los haces.', top: 'Tus rutinas y ejercicios más frecuentes.', peso: 'Tus registros y la tendencia, sin el sube y baja de cada día.', cardio: 'Tiempo y distancia de cardio.', hitos: 'Cada medalla suma puntos a tu nivel. Toca cualquiera para ver su detalle.' };
+  const tips = { constancia: 'Qué días entrenas y qué tan seguido.', musculos: 'Series por semana de cada músculo (los que ayudan suman media serie).', volumen: 'Kilos × repeticiones, y en qué rango de repeticiones entrenas.', tiempo: 'Cuánto duran tus entrenamientos y a qué hora los haces.', top: 'Tus rutinas y ejercicios más frecuentes.', peso: 'Tus registros y la tendencia, sin el sube y baja de cada día.', cardio: 'Tiempo y distancia de cardio.', hitos: statsP === 30 ? 'Medallas del mes en curso: al terminar el mes quedan guardadas. Toca una para ver sus niveles.' : statsP === 90 ? 'Medallas del trimestre en curso: al terminar quedan guardadas. Toca una para ver sus niveles.' : statsP === 365 ? 'Medallas del año en curso: al terminar quedan guardadas. Toca una para ver sus niveles.' : 'Tu carrera: metas para siempre (después del platino, estrellas). Toca una para ver sus niveles.' };
   let html = `${hdr('/stats', 'Estadísticas')}<h2 class="pt">${title}</h2>${stSeg()}${stTip(k === 'peso' || k === 'hitos' ? tips[k] : (all ? 'Todo tu historial. ' : '') + tips[k])}`;
   if (k === 'peso') return html + `<div class="stpg">${bwSection(statsP)}</div>`;
   if (k === 'hitos') return html + `<div class="stpg">${hitosBody()}</div>`;
@@ -5088,264 +5222,234 @@ function balHTML(st) {
   });
   return rows.length ? `<p class="lbl">Equilibrio</p>${rows.join('')}<p class="heatnote" style="margin-top:12px">Series por semana en que es el músculo principal. Si uno pasa de 1,5 veces su opuesto, vale la pena compensar.</p>` : '';
 }
+/* ---------- medallas ----------
+   Se ganan por temporada de calendario, así no se ganan y pierden solas al moverse los días:
+   - 30 días → el mes en curso · 90 días → el trimestre · 1 año → el año · Todo → tu carrera.
+   Cada categoría tiene 5 niveles: carbón, bronce, plata, oro y platino. Al cerrar la temporada, quedan guardadas.
+   En la carrera, después del platino siguen las estrellas (metas para siempre). */
+const METAL = [['Carbón', '#B5AFA9', '#2A2725', '#6A645E'], ['Bronce', '#F0B27A', '#8A5428', '#B8743E'], ['Plata', '#F1F4F6', '#8E979E', '#B9C1C7'], ['Oro', '#FFE08A', '#B98208', '#E6A91E'], ['Platino', '#E6F7FF', '#4C7FA0', '#9CC7DE']];
+const MD_KIND = { 30: 'm', 90: 'q', 365: 'y', 0: 'c' };
+const MD_KN = { m: ['mes', 'del mes', 'Meses anteriores'], q: ['trimestre', 'del trimestre', 'Trimestres anteriores'], y: ['año', 'del año', 'Años anteriores'], c: ['carrera', 'de tu carrera', ''] };
+const BW_T = { bench: ['Press banca', [0.5, 0.75, 1, 1.25, 1.5]], squat: ['Sentadilla', [0.75, 1, 1.25, 1.5, 2]], deadlift: ['Peso muerto', [1, 1.25, 1.5, 2, 2.5]], ohpress: ['Press militar', [0.35, 0.5, 0.65, 0.8, 1]] };
+const fmtMin = (v) => (v < 60 ? `${nf(v, 0)} min` : `${nf(v / 60, v < 600 ? 1 : 0)} h`);
+/* las categorías: qué mide cada una y sus 5 niveles en cada temporada */
+const MCAT = {
+  dias: { name: 'Días entrenados', icon: 'cal', cum: 1, th: { m: [4, 8, 12, 16, 20], q: [12, 24, 36, 48, 60], y: [40, 90, 140, 190, 240], c: [10, 50, 150, 300, 500] }, step: 250, u: (v) => plural(Math.round(v), 'día', 'días'), desc: 'Días en que entrenaste.' },
+  racha: { name: 'Racha', icon: 'flame', cum: 1, th: { q: [3, 5, 8, 11, 13], y: [6, 12, 20, 30, 45], c: [4, 8, 16, 26, 52] }, step: 26, u: (v) => (Math.round(v) === 1 ? '1 semana seguida' : `${nf(Math.round(v), 0)} semanas seguidas`), desc: 'Tu mejor racha de semanas seguidas con al menos un día de entrenamiento.' },
+  ses: { name: 'Sesiones sólidas', icon: 'clock', cum: 1, th: { m: [2, 4, 8, 12, 16], q: [6, 12, 24, 36, 48], y: [20, 45, 90, 140, 190] }, u: (v) => plural(Math.round(v), 'sesión', 'sesiones'), desc: 'Días con 45 minutos a 2 horas de entrenamiento. Más largo no suma: entrenar de más no es mejor.' },
+  vol: { name: 'Toneladas', icon: 'stats', cum: 1, th: { m: [10, 25, 50, 100, 150], q: [30, 75, 150, 300, 450], y: [120, 300, 600, 1200, 1800], c: [25, 100, 500, 1000, 2500] }, step: 2500, u: (v) => `${nf(v, v < 10 ? 1 : 0)} t`, desc: 'Kilos × repeticiones de todas tus series.' },
+  rec: { name: 'Récords', icon: 'starf', cum: 1, th: { m: [1, 3, 5, 8, 12], q: [3, 7, 12, 18, 25], y: [6, 15, 25, 40, 60], c: [10, 50, 100, 250, 500] }, step: 250, u: (v, k) => (k === 'c' ? plural(Math.round(v), 'récord', 'récords') : plural(Math.round(v), 'ejercicio', 'ejercicios')), desc: 'Ejercicios en que superaste tu mejor marca (en la carrera, todos tus récords).' },
+  fza: { name: 'Fuerza', icon: 'up', th: { m: [1, 2, 4, 6, 8], q: [2, 4, 7, 10, 14], y: [4, 8, 12, 18, 25] }, u: (v) => `${v >= 0 ? '+' : '−'}${nf(Math.abs(v), 1)} %`, desc: 'Cuánto subieron en promedio tus ejercicios, igual que en Progreso de fuerza. Necesita al menos 3 ejercicios repetidos.' },
+  mus: { name: 'Cuerpo completo', icon: 'body', th: { m: [2, 3, 4, 5, 7], q: [2, 3, 4, 5, 7], y: [2, 3, 4, 5, 7] }, u: (v) => `${plural(Math.round(v), 'parte', 'partes')} del cuerpo`, desc: 'Partes del cuerpo con 6 o más series por semana en promedio.' },
+  hrs: { name: 'Horas en el gym', icon: 'clock', cum: 1, th: { c: [10, 50, 150, 300, 500] }, step: 250, u: (v) => `${nf(v, v < 10 ? 1 : 0)} h`, desc: 'Todo el tiempo que has entrenado.' },
+  var: { name: 'Variedad', icon: 'list', cum: 1, th: { c: [5, 10, 20, 35, 50] }, u: (v) => plural(Math.round(v), 'ejercicio', 'ejercicios'), desc: 'Ejercicios distintos que has hecho.' },
+  frel: { name: 'Fuerza relativa', icon: 'scale', cum: 1, th: { c: [1, 2, 3, 4, 5] }, desc: 'Tu 1RM estimado dividido por tu peso corporal, en press banca, sentadilla, peso muerto y press militar con barra. Cuenta tu mejor ejercicio.' },
+  cardio: { name: 'Cardio', icon: 'heart', cum: 1, th: { m: [30, 60, 120, 240, 360], q: [90, 180, 360, 720, 1080], y: [360, 720, 1440, 2880, 4320], c: [60, 300, 900, 1800, 3600] }, step: 1800, u: fmtMin, desc: 'Tiempo de cardio.' },
+};
+const MORD = { m: ['dias', 'ses', 'vol', 'rec', 'fza', 'mus', 'cardio'], q: ['dias', 'racha', 'ses', 'vol', 'rec', 'fza', 'mus', 'cardio'], y: ['dias', 'racha', 'ses', 'vol', 'rec', 'fza', 'mus', 'cardio'], c: ['dias', 'racha', 'vol', 'rec', 'hrs', 'var', 'frel', 'cardio'] };
+/* temporadas de calendario */
+const SEAS = {
+  m: (d) => { const y = +d.slice(0, 4), m = +d.slice(5, 7); return { kind: 'm', id: 'm:' + d.slice(0, 7), a: d.slice(0, 7) + '-01', b: iso(new Date(y, m, 0)), label: cap(`${MESES[m - 1]} ${y}`), short: cap(MESES[m - 1]) }; },
+  q: (d) => { const y = +d.slice(0, 4), q = Math.floor((+d.slice(5, 7) - 1) / 3); return { kind: 'q', id: `q:${y}-${q + 1}`, a: `${y}-${pad(q * 3 + 1)}-01`, b: iso(new Date(y, q * 3 + 3, 0)), label: `${cap(MES3[q * 3])}–${MES3[q * 3 + 2]} ${y}`, short: `${cap(MES3[q * 3])}–${MES3[q * 3 + 2]} ${y}` }; },
+  y: (d) => { const y = d.slice(0, 4); return { kind: 'y', id: 'y:' + y, a: y + '-01-01', b: y + '-12-31', label: y, short: y }; },
+};
+const seasNext = (s) => { const t = pd(s.b); t.setDate(t.getDate() + 1); return SEAS[s.kind](iso(t)); };
+let MDC = null, MDX = null; // cachés (se limpian en cada render)
+function mdCtx() {
+  if (MDX) return MDX;
+  const logs = S.logs.filter((l) => X(l.x)); if (!logs.length) return (MDX = { none: true });
+  const dm = new Map(), sm = {};
+  logs.forEach((l) => {
+    const o = dm.get(l.d) || dm.set(l.d, { d: l.d, vol: 0, parts: {}, cmin: 0, min: 0 }).get(l.d);
+    if (kindOf(l.x) === 'cardio') o.cmin += (l.reps || 0) / 60; else { o.vol += volKg(l); const p = X(l.x).p.id; o.parts[p] = (o.parts[p] || 0) + 1; }
+    const k = l.d + '|' + l.r; (sm[k] || (sm[k] = [])).push(l);
+  });
+  Object.entries(sm).forEach(([k, arr]) => { const [d, r] = k.split('|'), t = sessionTime(d, r, arr.slice().sort(byTs)); dm.get(d).min += Math.max(0, (t.end - t.start) / 60000); });
+  const days = [...dm.values()].sort((a, b) => (a.d < b.d ? -1 : 1));
+  const bw = (S.bw || []).slice().sort((a, b) => (a.d < b.d ? -1 : 1));
+  const bwAt = bw.length ? (d) => { let v = bw[0].kg; for (const b of bw) { if (b.d <= d) v = b.kg; else break; } return v; } : null;
+  return (MDX = { logs, days, prs: prEvents(), first: days[0].d, cardio: days.some((o) => o.cmin > 0), bwAt });
+}
+// el valor de una categoría en un rango de fechas
+function mdVal(id, a, b, K) {
+  const C = mdCtx(), ds = C.days.filter((o) => o.d >= a && o.d <= b);
+  switch (id) {
+    case 'dias': return ds.length;
+    case 'vol': return ds.reduce((s, o) => s + o.vol, 0) / 1000;
+    case 'ses': return ds.filter((o) => o.min >= 45 && o.min <= 120).length;
+    case 'hrs': return ds.reduce((s, o) => s + o.min, 0) / 60;
+    case 'cardio': return ds.reduce((s, o) => s + o.cmin, 0);
+    case 'rec': { const ev = C.prs.filter((e) => e.d >= a && e.d <= b); return K === 'c' ? ev.length : new Set(ev.map((e) => e.x)).size; }
+    case 'var': return new Set(C.logs.filter((l) => kindOf(l.x) !== 'cardio').map((l) => l.x)).size;
+    case 'racha': { const ws = [...new Set(ds.map((o) => iso(monday(o.d))))].sort(); let best = 0, run = 0, prev = null; ws.forEach((w) => { run = prev && Math.round((pd(w) - pd(prev)) / 864e5) === 7 ? run + 1 : 1; best = Math.max(best, run); prev = w; }); return best; }
+    case 'fza': { const pl = progList(C.logs.filter((l) => l.d >= a && l.d <= b && kindOf(l.x) !== 'cardio'), a); return pl.length >= 3 ? (pl.reduce((s, p) => s + p.pct, 0) / pl.length) * 100 : null; }
+    case 'mus': {
+      const a2 = a > C.first ? a : C.first, z = b < today() ? b : today(), wk = Math.max(1, ((pd(z) - pd(a2)) / 864e5 + 1) / 7), n = {};
+      ds.forEach((o) => Object.entries(o.parts).forEach(([p, k]) => { n[p] = (n[p] || 0) + k; }));
+      return Object.values(n).filter((k) => k / wk >= 6).length;
+    }
+    case 'frel': {
+      if (!C.bwAt) return null; let best = null;
+      C.logs.forEach((l) => { const f = X(l.x), L = f && f.e.tool === 'b' && BW_T[f.e.pose]; if (!L || kindOf(l.x) !== 'kg' || !l.reps) return; const r = rm1(l) / C.bwAt(l.d), T = L[1];
+        let s = r < T[0] ? r / T[0] : 5; for (let i = 0; i < 4; i++) if (r >= T[i] && r < T[i + 1]) s = i + 1 + (r - T[i]) / (T[i + 1] - T[i]);
+        if (!best || s > best.s) best = { s, r, name: L[0], T }; });
+      if (best) MDX.frel = best; return best ? best.s : null;
+    }
+  }
+  return 0;
+}
+// nivel, estrellas y avance hacia el siguiente
+function mdLevel(id, K, v) {
+  const c = MCAT[id], th = c.th[K]; let lvl = 0;
+  if (v != null) while (lvl < 5 && v >= th[lvl] - 1e-9) lvl++;
+  const step = K === 'c' ? c.step : null; let stars = 0, next = lvl < 5 ? th[lvl] : null;
+  if (lvl === 5 && step) { stars = Math.floor((v - th[4]) / step + 1e-9); next = th[4] + (stars + 1) * step; }
+  const prev = lvl === 0 ? 0 : lvl < 5 ? th[lvl - 1] : step ? th[4] + stars * step : th[4];
+  const r = next == null ? 1 : v == null ? 0 : Math.max(0, Math.min(0.999, (v - prev) / (next - prev)));
+  return { lvl, stars, next, r };
+}
+// una temporada completa: cada categoría con su nivel (y, si está en curso, adónde llegas a tu ritmo)
+function mdSeason(s) {
+  const C = mdCtx(), K = s.kind, T = today(), live = K !== 'c' && s.b >= T, a2 = s.a > C.first ? s.a : C.first;
+  const el = (pd(live ? T : s.b) - pd(a2)) / 864e5 + 1, tot = (pd(s.b) - pd(a2)) / 864e5 + 1;
+  const rows = MORD[K].filter((id) => MCAT[id].th[K] && (id !== 'cardio' || C.cardio) && (id !== 'frel' || C.bwAt)).map((id) => {
+    const c = MCAT[id], v = mdVal(id, s.a, s.b, K), L = mdLevel(id, K, v);
+    let proj = null, pl = null;
+    if (live && c.cum && id !== 'racha' && id !== 'var' && id !== 'frel' && el >= 4 && v != null) { proj = (v * tot) / el; pl = mdLevel(id, K, proj).lvl; }
+    return { id, c, v, ...L, proj, pl, ex: id === 'frel' ? C.frel : null };
+  });
+  const cnt = [0, 0, 0, 0, 0]; rows.forEach((r) => { if (r.lvl) cnt[r.lvl - 1]++; });
+  return { ...s, live, rows, cnt, n: cnt.reduce((x, y) => x + y, 0), left: live ? Math.round((pd(s.b) - pd(T)) / 864e5) + 1 : 0 };
+}
+function medalData() {
+  if (MDC) return MDC;
+  const C = mdCtx(); if (C.none) return null;
+  const T = today(), cur = { m: mdSeason(SEAS.m(T)), q: mdSeason(SEAS.q(T)), y: mdSeason(SEAS.y(T)), c: mdSeason({ kind: 'c', id: 'c', a: C.first, b: '9999-12-31', label: 'Tu carrera', short: 'Carrera' }) };
+  cur.c.live = false; cur.c.left = 0;
+  return (MDC = { cur });
+}
+// temporadas ya cerradas (de la más reciente a la más antigua)
+function mdPast(K) {
+  const M = medalData(); if (!M) return []; if (M['p' + K]) return M['p' + K];
+  const out = []; let s = SEAS[K](mdCtx().first); const T = today();
+  while (s.b < T) { out.push(mdSeason(s)); s = seasNext(s); }
+  return (M['p' + K] = out.reverse());
+}
+// lo que te falta para el siguiente nivel, en palabras
+function mdLeft(r, K) {
+  if (r.next == null) return 'Nivel máximo';
+  if (r.id === 'frel') { const e = r.ex; if (!e) return ''; const i = Math.min(4, Math.floor(r.v)); return `Siguiente: ${nf(e.T[i], 2)}× en ${e.name.toLowerCase()}`; }
+  if (r.v == null) return r.id === 'fza' ? 'Repite al menos 3 ejercicios para medirla' : '';
+  const d = r.next - r.v, c = r.c;
+  if (r.id === 'fza') return `Siguiente: +${nf(r.next, 0)} % (vas en ${c.u(r.v)})`;
+  if (r.id === 'mus') return `Siguiente: ${plural(r.next, 'parte', 'partes')} con 6+ series por semana`;
+  if (r.id === 'racha') return Math.ceil(d) === 1 ? 'Te falta 1 semana seguida' : `Te faltan ${Math.ceil(d)} semanas seguidas`;
+  if (r.id === 'vol') return `Te faltan ${nf(d, d < 10 ? 1 : 0)} t`;
+  if (r.id === 'hrs') return `Te faltan ${nf(d, d < 10 ? 1 : 0)} h`;
+  if (r.id === 'cardio') return `Te faltan ${fmtMin(d)}`;
+  return `${Math.ceil(d) === 1 ? 'Te falta' : 'Te faltan'} ${c.u(Math.ceil(d), K)}`;
+}
+const mdName = (l) => METAL[l - 1][0];
+const mdVtxt = (r, K) => (r.id === 'frel' ? (r.ex ? `${r.ex.name} ${nf(r.ex.r, 2)}×` : '—') : r.v == null ? '—' : r.c.u(r.v, K));
+// la categoría más cerca de subir de nivel
+const mdNear = (S0) => S0.rows.filter((r) => r.next != null && r.v != null).sort((a, b) => ((b.pl ?? b.lvl) > b.lvl) - ((a.pl ?? a.lvl) > a.lvl) || b.r - a.r)[0] || null;
+const mdCnt = (cnt) => cnt.map((n, i) => (n ? `${n} ${METAL[i][0].toLowerCase()}` : '')).filter(Boolean).reverse().join(' · ');
+/* la medalla dibujada: l = nivel 1–5 (carbón a platino), 0 = por ganar (con su avance p) */
+function medalSVG(l, icon, size = 56, o = {}) {
+  const mi = l - 1, [, lt, dk, rb] = mi >= 0 ? METAL[mi] : ['', '#4a4643', '#2a2826', '#3a3633'], id = 'md' + (++ICN), p = o.p || 0;
+  return `<svg class="medal${mi < 0 ? ' off' : ''}" viewBox="0 0 64 70" width="${size}" height="${Math.round(size * 70 / 64)}" aria-hidden="true"><defs><radialGradient id="${id}" cx="36%" cy="30%" r="78%"><stop offset="0" stop-color="#fff" stop-opacity="${mi < 0 ? 0.1 : mi === 0 ? 0.35 : 0.95}"/><stop offset=".28" stop-color="${lt}"/><stop offset="1" stop-color="${dk}"/></radialGradient></defs>
+    <path d="M18 2h11l5 16-7 6z" fill="${mi < 0 ? '#2e2b29' : '#d6372c'}"/><path d="M46 2H35l-5 16 7 6z" fill="${mi < 0 ? '#3a3633' : '#ff5a3d'}"/>
+    <circle cx="32" cy="42" r="24" fill="url(#${id})" stroke="${dk}" stroke-width="2"/>
+    <circle cx="32" cy="42" r="18.5" fill="none" stroke="${mi < 0 ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.5)'}" stroke-width="1.4"/>
+    ${p > 0 && mi < 0 ? `<circle cx="32" cy="42" r="24" fill="none" stroke="#FF6A1F" stroke-width="3" stroke-dasharray="${(150.8 * Math.min(1, p)).toFixed(1)} 151" transform="rotate(-90 32 42)" stroke-linecap="round"/>` : ''}
+    <g style="color:${mi < 0 ? '#7d7873' : mi === 0 ? 'rgba(255,255,255,.82)' : 'rgba(40,24,6,.85)'}"><svg x="20" y="30" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${I[icon]}</svg></g>
+    ${o.n > 0 ? `<g><circle cx="54" cy="60" r="9.5" fill="#111" stroke="${rb}" stroke-width="1.6"/><text x="54" y="63.5" text-anchor="middle" font-size="9" font-weight="800" fill="#FFC53D" font-family="Barlow,sans-serif">★${o.n > 9 ? '9+' : o.n}</text></g>` : ''}</svg>`;
+}
+// los 5 niveles como puntos (los ganados con su color)
+const mdTrack = (l) => `<span class="mdtr">${METAL.map((m, i) => `<i style="${i < l ? `background:${m[3]}` : ''}"${i === l ? ' class="nx"' : ''}></i>`).join('')}</span>`;
+/* la página */
+function hitosBody() {
+  const M = medalData(); if (!M) return stEmpty('Entrena y aquí irás ganando medallas.');
+  const K = MD_KIND[statsP] || 'm', S0 = M.cur[K], kn = MD_KN[K], near = mdNear(S0);
+  let html = `<div class="mdhero"><span class="grow"><small>${K === 'c' ? 'Todo tu historial' : `Medallas ${kn[1]}`}</small><b>${S0.label}</b>
+    <span class="mdhn">${S0.live ? `Quedan ${plural(S0.left, 'día', 'días')} · ` : ''}${S0.n ? mdCnt(S0.cnt) : 'Aún sin medallas'}</span></span>
+    <span class="mdhm">${S0.rows.filter((r) => r.lvl).sort((a, b) => b.lvl - a.lvl).slice(0, 3).map((r) => medalSVG(r.lvl, r.c.icon, 40)).join('') || medalSVG(0, 'starf', 40)}</span></div>`;
+  if (near) html += `<div class="mdnear">${ic('target', 18)}<span class="grow"><small>Más cerca</small><b>${mdName(near.lvl + 1)} en ${esc(near.c.name.toLowerCase())}</b><em>${esc(mdLeft(near, K))}${near.pl > near.lvl ? ' · a tu ritmo lo logras' : ''}</em></span></div>`;
+  html += `<div class="mdlist">${S0.rows.map((r) => `<button class="mdrow" data-act="mdcat" data-c="${r.id}">${medalSVG(r.lvl, r.c.icon, 46, { p: r.lvl ? 0 : r.r, n: r.stars })}<span class="grow"><span class="mdrh"><b>${esc(r.c.name)}</b><em>${esc(mdVtxt(r, K))}</em></span>${mdTrack(r.lvl)}<small>${r.lvl ? `<b class="mdl${r.lvl}">${mdName(r.lvl)}${r.stars ? ` ★${r.stars}` : ''}</b> · ` : ''}${esc(mdLeft(r, K))}${r.pl != null && r.pl > r.lvl ? ` · <span class="mdpj">a tu ritmo: ${mdName(r.pl)}</span>` : ''}</small><i class="nbar"><i style="width:${Math.max(3, r.r * 100)}%"></i></i></span></button>`).join('')}</div>`;
+  if (K !== 'c') {
+    const past = mdPast(K), show = SF.hall ? past : past.slice(0, 6);
+    if (past.length) html += `<p class="lbl">${ic('cal', 15)} ${kn[2]}</p><div class="mdpast">${show.map((s, i) => `<button class="mdps" data-act="mdseas" data-k="${K}" data-i="${i}"><span class="grow"><b>${esc(s.label)}</b><small>${s.n ? mdCnt(s.cnt) : 'Sin medallas'}</small></span><span class="mdpm">${s.rows.map((r) => medalSVG(r.lvl, r.c.icon, 26)).join('')}</span></button>`).join('')}</div>
+      ${past.length > 6 ? `<button class="linkbtn" data-act="shall">${SF.hall ? 'Ver menos' : `Ver ${past.length}`} ${ic(SF.hall ? 'up' : 'down', 16)}</button>` : ''}`;
+  } else {
+    // vitrina: todo lo que ganaste mes a mes
+    const ms = mdPast('m'), tot = [0, 0, 0, 0, 0]; ms.forEach((s) => s.cnt.forEach((n, i) => { tot[i] += n; }));
+    const best = ms.slice().sort((a, b) => b.cnt.reduce((s, n, i) => s + n * (i + 1) ** 2, 0) - a.cnt.reduce((s, n, i) => s + n * (i + 1) ** 2, 0))[0];
+    if (ms.length) html += `<p class="lbl">${ic('starf', 15)} Tu vitrina <span class="mu">(medallas de tus meses)</span></p><div class="mdvit">${tot.map((n, i) => `<span>${medalSVG(n ? i + 1 : 0, 'starf', 38)}<b>${n}</b><small>${METAL[i][0]}</small></span>`).reverse().join('')}</div>
+      ${best && best.n ? `<p class="bcap" style="text-align:left">Tu mejor mes: <b>${esc(best.label)}</b> (${mdCnt(best.cnt)}).</p>` : ''}`;
+  }
+  return html;
+}
+/* detalle de una categoría: sus 5 niveles en esta temporada y cómo te fue antes */
+function mdCatSheet(id, K0) {
+  const M = medalData(); if (!M) return '';
+  const K = K0 || MD_KIND[statsP] || 'm', S0 = M.cur[K], r = S0.rows.find((q) => q.id === id); if (!r) return '';
+  const th = r.c.th[K], past = K === 'c' ? [] : mdPast(K).slice(0, 6);
+  const fv = (v) => (id === 'frel' ? `Nivel ${v}` : r.c.u(v, K));
+  return `<div class="mdsh"><div class="mdshh">${medalSVG(r.lvl, r.c.icon, 64, { n: r.stars })}<span class="grow"><h2 class="sh-t">${esc(r.c.name)}</h2><small>${esc(S0.label)} · ${esc(mdVtxt(r, K))}${r.lvl ? ` · ${mdName(r.lvl)}` : ''}</small></span></div>
+    <p class="mdds">${esc(r.c.desc)}</p>
+    <div class="mdlad">${th.map((v, i) => `<div class="mdstep${i < r.lvl ? '' : i === r.lvl ? ' now' : ' far'}">${medalSVG(i < r.lvl ? i + 1 : 0, r.c.icon, 34, { p: i === r.lvl ? r.r : 0 })}<span class="grow"><b>${METAL[i][0]}</b><small>${id === 'frel' ? Object.values(BW_T).map(([n, T]) => `${n} ${nf(T[i], 2)}×`).join(' · ') : esc(fv(v))}</small></span>${i < r.lvl ? ic('check', 18) : i === r.lvl ? `<em>${nf(Math.floor(r.r * 100), 0)} %</em>` : ''}</div>`).reverse().join('')}</div>
+    ${K === 'c' && r.c.step ? `<p class="bcap" style="text-align:left">Después del platino, una estrella ★ cada ${esc(r.c.u(r.c.step, K))} más.</p>` : ''}
+    ${r.pl != null ? `<p class="bcap" style="text-align:left">A tu ritmo terminarías ${MD_KN[K][1].replace('del', 'el')} con ${esc(r.c.u(r.proj, K))}: ${r.pl ? mdName(r.pl) : 'sin medalla'}.</p>` : ''}
+    ${past.length ? `<p class="lbl">${MD_KN[K][2]}</p><div class="mdlad">${past.map((s) => { const q = s.rows.find((x) => x.id === id); return q ? `<div class="mdstep">${medalSVG(q.lvl, r.c.icon, 30)}<span class="grow"><b>${esc(s.label)}</b><small>${esc(mdVtxt(q, K))}</small></span><em class="mdl${q.lvl}">${q.lvl ? mdName(q.lvl) : '—'}</em></div>` : ''; }).join('')}</div>` : ''}</div>`;
+}
+function mdSeasSheet(K, i) {
+  const s = mdPast(K)[i]; if (!s) return '';
+  return `<div class="mdsh"><h2 class="sh-t">${esc(s.label)}</h2><p class="mdds">${s.n ? mdCnt(s.cnt) : 'Sin medallas'}</p><div class="mdlad">${s.rows.map((q) => `<div class="mdstep">${medalSVG(q.lvl, q.c.icon, 34)}<span class="grow"><b>${esc(q.c.name)}</b><small>${esc(mdVtxt(q, K))}</small></span><em class="mdl${q.lvl}">${q.lvl ? mdName(q.lvl) : '—'}</em></div>`).join('')}</div></div>`;
+}
+// la tarjeta en la pantalla principal (bajo récords)
+function medalCard() {
+  const M = medalData(); if (!M) return '';
+  const K = MD_KIND[statsP] || 'm', S0 = M.cur[K], near = mdNear(S0);
+  return `<button class="mdcard" data-act="nav" data-to="/stats/hitos"><span class="mdct"><b>Medallas</b><small>${K === 'c' ? 'Tu carrera' : esc(S0.label)}</small>${ic('chev', 20)}</span>
+    <span class="mdcm">${S0.rows.map((r) => medalSVG(r.lvl, r.c.icon, 38, { p: r.lvl ? 0 : r.r, n: r.stars })).join('')}</span>
+    <span class="mdci">${S0.n ? mdCnt(S0.cnt) : 'Aún sin medallas'}${S0.live ? ` · quedan ${plural(S0.left, 'día', 'días')}` : ''}</span>
+    ${near ? `<span class="mdcx">Más cerca: <b>${mdName(near.lvl + 1)} en ${esc(near.c.name.toLowerCase())}</b> · ${esc(mdLeft(near, K).replace(/^Te faltan/, 'faltan').replace(/^Siguiente: /, ''))}</span><i class="nbar"><i style="width:${Math.max(3, near.r * 100)}%"></i></i>` : ''}</button>`;
+}
 /* ---------- aviso de medalla nueva ----------
-   Aparece arriba al guardar una serie que te da una medalla: entra, gira, brilla y se va sola en 4 s.
-   No tapa los campos, no abre el teclado y no detiene nada; si la tocas, ves su detalle. */
-const mdKeys = () => { try { MDC = null; const M = medalData(); return new Set(M ? M.all.map((m) => m.key) : []); } catch (e) { return null; } };
+   Al guardar una serie que sube de nivel una medalla (del mes, trimestre, año o carrera), aparece arriba:
+   entra girando, brilla y se va sola en 4 s. No tapa los campos, no abre el teclado ni detiene nada; si la tocas, ves su detalle. */
+const mdKeys = () => {
+  try { MDC = null; MDX = null; const M = medalData(); if (!M) return new Map(); const out = new Map();
+    Object.values(M.cur).forEach((s) => s.rows.forEach((r) => { if (r.c.cum && r.lvl) out.set(`${s.id}:${r.id}:${r.lvl}:${r.stars}`, { s, r }); }));
+    return out; } catch (e) { return null; }
+};
 let MDPOP = null;
 function mdPopHide() { const el = $('#mdpop'); if (!el) return; el.classList.add('out'); setTimeout(() => el.remove(), 380); clearTimeout(MDPOP); MDPOP = null; }
 function medalPop(list) {
   if (!list.length) return;
   $('#mdpop')?.remove(); clearTimeout(MDPOP);
-  const m = list.slice().sort((a, b) => b.pts - a.pts)[0], more = list.length - 1, pts = list.reduce((a, q) => a + q.pts, 0);
-  const cols = ['#FFC53D', '#FF6A1F', '#7BE08A', '#fff', '#A28EF5'];
-  const sp = Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2, r = 46 + (i % 3) * 14; return `<i class="mdsp" style="background:${cols[i % 5]};--dx:${Math.round(Math.cos(a) * r)}px;--dy:${Math.round(Math.sin(a) * r)}px"></i>`; }).join('');
+  const { s, r } = list.slice().sort((a, b) => b.r.lvl - a.r.lvl || b.r.stars - a.r.stars)[0], more = list.length - 1;
+  const cols = ['#FFC53D', '#FF6A1F', '#7BE08A', '#fff', '#9CC7DE'];
+  const sp = Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2, rr = 46 + (i % 3) * 14; return `<i class="mdsp" style="background:${cols[i % 5]};--dx:${Math.round(Math.cos(a) * rr)}px;--dy:${Math.round(Math.sin(a) * rr)}px"></i>`; }).join('');
   const el = document.createElement('div'); el.id = 'mdpop'; el.className = 'mdpop'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
-  el.innerHTML = `<button class="mdpc" data-act="mdpop" data-f="${esc(m.f.id)}">${medalSVG(m.mi, m.f.icon, 52)}${sp}<span class="grow"><small>${more ? `¡${more + 1} medallas nuevas!` : '¡Medalla nueva!'}</small><b>${esc(mdTitle(m))}</b><em>+${pts} puntos${more ? ` · y ${plural(more, 'otra', 'otras')}` : ''}</em></span></button>`;
+  const sub = s.kind === 'c' ? 'De tu carrera' : `Medalla ${s.kind === 'm' ? `de ${s.short.toLowerCase()}` : s.kind === 'q' ? 'del trimestre' : `de ${s.label}`}`;
+  el.innerHTML = `<button class="mdpc" data-act="mdpop" data-c="${r.id}" data-k="${s.kind}">${medalSVG(r.lvl, r.c.icon, 52, { n: r.stars })}${sp}<span class="grow"><small>${more ? `¡${more + 1} medallas nuevas!` : '¡Medalla nueva!'}</small><b>${mdName(r.lvl)}${r.stars ? ` ★${r.stars}` : ''} en ${esc(r.c.name.toLowerCase())}</b><em>${sub}${more ? ` · y ${plural(more, 'otra', 'otras')}` : ''}</em></span></button>`;
   document.body.appendChild(el);
   try { navigator.vibrate?.([30, 50, 30, 50, 60]); } catch (e) {}
   MDPOP = setTimeout(mdPopHide, 4200);
 }
-// después de guardar: las medallas nuevas de hoy (las de antes no se anuncian)
+// después de guardar: solo lo que subió con esta serie
 function medalCheck(before) {
   if (!before) return;
   const after = mdKeys(); if (!after) return;
-  const fresh = (MDC?.all || []).filter((m) => !before.has(m.key) && m.d === today());
+  const fresh = [...after.entries()].filter(([k]) => !before.has(k)).map(([, v]) => v);
   if (fresh.length) medalPop(fresh);
-}
-/* ---------- medallas ----------
-   Cuatro tipos, cada uno con su lógica:
-   - Desafíos: se ganan cada semana o cada mes (se repiten). Son los que se miran por período.
-   - Carrera: totales de todo tu historial (entrenamientos, toneladas, horas…), con metas que siguen para siempre.
-   - Fuerza: cargas redondas en tus ejercicios y tu fuerza contra tu peso (esta última con tope).
-   - Hábitos: duración y frecuencia promedio de 4 semanas, con tope: más no siempre es mejor.
-   Cada medalla da puntos según su metal; los puntos suben tu nivel. */
-const METAL = [['Bronce', '#F0B27A', '#8A5428', '#B8743E'], ['Plata', '#F1F4F6', '#8E979E', '#B9C1C7'], ['Oro', '#FFE08A', '#B98208', '#E6A91E'], ['Platino', '#CFF7F3', '#3F9C95', '#7FCFC8'], ['Diamante', '#E4DBFF', '#6C52DA', '#A28EF5']];
-const MD_PTS = [2, 3, 5, 8, 12];
-const MD_RANKS = [[1, 'Principiante'], [3, 'Constante'], [5, 'Dedicado'], [8, 'Fuerte'], [12, 'Experto'], [17, 'Élite'], [24, 'Leyenda']];
-const mdNeed = (L) => Math.round(15 * Math.pow(Math.max(0, L - 1), 1.5));
-const MS_BIGL = new Set(['bench', 'squat', 'deadlift', 'ohpress']);
-const BW_T = { bench: [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2], squat: [0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5], deadlift: [1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3] };
-const MD_CH = [
-  { id: 'sem3', name: 'Semana cumplida', desc: '3 o más días de entrenamiento en una semana (de lunes a domingo).', icon: 'cal', mi: 0, pts: 1, unit: 'w' },
-  { id: 'full', name: 'Cuerpo completo', desc: 'Pecho, espalda, piernas y hombros en la misma semana.', icon: 'body', mi: 1, pts: 2, unit: 'w' },
-  { id: 'wvol', name: 'Semana récord', desc: 'Tu semana con más volumen hasta ahora (desde tu cuarta semana).', icon: 'stats', mi: 3, pts: 3, unit: 'w' },
-  { id: 'mes12', name: 'Mes de hierro', desc: '12 o más días de entrenamiento en un mes.', icon: 'flame', mi: 2, pts: 4, unit: 'm' },
-  { id: 'mrec', name: 'Mes de récords', desc: 'Récord en 5 o más ejercicios distintos en un mes.', icon: 'starf', mi: 2, pts: 4, unit: 'm' },
-  { id: 'mperf', name: 'Mes sin fallar', desc: 'Todas las semanas del mes cumplidas (3 o más días cada una).', icon: 'check', mi: 4, pts: 6, unit: 'm' },
-];
-const tierAt = (f, i) => (f.cap ? f.tiers[i] : i < f.tiers.length ? f.tiers[i] : f.tiers[f.tiers.length - 1] + f.step * (i - f.tiers.length + 1));
-const metalOf = (f, i) => Math.min(4, Math.floor(i / (f.k || 2)));
-let MDC = null; // se limpia en cada render
-function medalData() {
-  if (MDC) return MDC;
-  const logs = S.logs.filter((l) => X(l.x)).sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.ts - b.ts)); if (!logs.length) return null;
-  const dates = [...new Set(logs.map((l) => l.d))], T = today();
-  const lim = iso(new Date(pd(T).getTime() - 83 * 864e5)), wk = Math.max(1, Math.min(12, ((pd(T) - pd(dates[0])) / 864e5 + 1) / 7));
-  const recent = (d) => d >= lim, wkOf = (d) => iso(monday(d)), moOf_ = (d) => d.slice(0, 7);
-  const cum = (pairs) => { let a = 0; const out = []; pairs.forEach(([d, v]) => { a += v; if (out.length && out[out.length - 1][0] === d) out[out.length - 1][1] = a; else out.push([d, a]); }); return out; };
-  const byD = (fn) => { const m = new Map(); logs.forEach((l) => { const v = fn(l); if (v) m.set(l.d, (m.get(l.d) || 0) + v); }); return [...m.entries()]; };
-  // minutos de cada día (sesiones)
-  const sm = {}; logs.forEach((l) => { const k = l.d + '|' + l.r; (sm[k] || (sm[k] = [])).push(l); });
-  const minD = new Map(); Object.entries(sm).forEach(([k, arr]) => { const [d, r] = k.split('|'), t = sessionTime(d, r, arr.slice().sort(byTs)); minD.set(d, (minD.get(d) || 0) + Math.max(0, (t.end - t.start) / 60000)); });
-  const all = [], fams = [];
-  const award = (f, key, d, mi, extra = {}) => { const m = { key, f, d, mi, pts: f.kind === 'ch' ? f.pts : MD_PTS[mi], ...extra }; all.push(m); return m; };
-  /* ---- desafíos: por semana y por mes ---- */
-  const W = new Map(), Mo = new Map();
-  logs.forEach((l) => {
-    const w = wkOf(l.d), o = W.get(w) || W.set(w, { days: [], parts: new Map(), vol: [] }).get(w);
-    if (!o.days.includes(l.d)) o.days.push(l.d);
-    const p = X(l.x).p.id; if (['pecho', 'espalda', 'piernas', 'hombros'].includes(p) && !o.parts.has(p)) o.parts.set(p, l.d);
-    o.vol.push([l.d, volKg(l)]);
-    const m = moOf_(l.d), q = Mo.get(m) || Mo.set(m, { days: [] }).get(m); if (!q.days.includes(l.d)) q.days.push(l.d);
-  });
-  const prByM = new Map(); prEvents().slice().sort((a, b) => (a.d < b.d ? -1 : 1)).forEach((e) => { const m = moOf_(e.d), s = prByM.get(m) || prByM.set(m, []).get(m); if (!s.some((q) => q.x === e.x)) s.push({ x: e.x, d: e.d }); });
-  const CH = Object.fromEntries(MD_CH.map((c) => [c.id, { ...c, kind: 'ch', got: [] }]));
-  let bestW = 0, nW = 0; const sem3W = new Map();
-  [...W.keys()].sort().forEach((w) => {
-    const o = W.get(w);
-    if (o.days.length >= 3) { const d = o.days[2]; sem3W.set(w, d); CH.sem3.got.push(award(CH.sem3, 'sem3:' + w, d, 0, { per: w })); }
-    if (o.parts.size === 4) { const d = [...o.parts.values()].sort()[3]; CH.full.got.push(award(CH.full, 'full:' + w, d, 1, { per: w })); }
-    let a = 0, hit = null; o.vol.forEach(([d, v]) => { a += v; if (!hit && nW >= 4 && bestW > 0 && a > bestW) hit = d; });
-    if (hit) CH.wvol.got.push(award(CH.wvol, 'wvol:' + w, hit, 3, { per: w }));
-    if (w < wkOf(T)) { bestW = Math.max(bestW, a); nW++; }
-  });
-  [...Mo.keys()].sort().forEach((m) => {
-    const q = Mo.get(m); if (q.days.length >= 12) CH.mes12.got.push(award(CH.mes12, 'mes12:' + m, q.days[11], 2, { per: m }));
-    const pr = prByM.get(m) || []; if (pr.length >= 5) CH.mrec.got.push(award(CH.mrec, 'mrec:' + m, pr[4].d, 2, { per: m }));
-    // semanas del mes: las que empiezan (lunes) en ese mes; todas cumplidas y la última ya terminada o cumplida
-    const mons = []; for (let t = pd(m + '-01'); iso(t).slice(0, 7) === m; t.setDate(t.getDate() + 1)) if (t.getDay() === 1) mons.push(iso(t));
-    if (mons.length && mons.every((w) => sem3W.has(w)) && mons[0] >= wkOf(dates[0])) CH.mperf.got.push(award(CH.mperf, 'mperf:' + m, sem3W.get(mons[mons.length - 1]), 4, { per: m }));
-  });
-  // lo que llevas esta semana y este mes (para las próximas metas)
-  const cw = W.get(wkOf(T)) || { days: [], parts: new Map(), vol: [] }, cm = Mo.get(moOf_(T)) || { days: [] }, cpr = prByM.get(moOf_(T)) || [];
-  const wkLeft = 7 - ((pd(T).getDay() + 6) % 7), moEnd = new Date(pd(T).getFullYear(), pd(T).getMonth() + 1, 0).getDate(), moLeft = moEnd - pd(T).getDate() + 1;
-  const cwVol = cw.vol.reduce((a, [, v]) => a + v, 0);
-  const NEED = { pecho: 'pecho', espalda: 'espalda', piernas: 'piernas', hombros: 'hombros' };
-  const prog = {
-    sem3: { cur: cw.days.length, goal: 3, done: cw.days.length >= 3, txt: `${cw.days.length} de 3 días esta semana`, left: wkLeft },
-    full: { cur: cw.parts.size, goal: 4, done: cw.parts.size === 4, txt: cw.parts.size === 4 ? 'Lista esta semana' : `Falta: ${Object.keys(NEED).filter((p) => !cw.parts.has(p)).join(', ')}`, left: wkLeft },
-    wvol: { cur: cwVol / 1000, goal: bestW / 1000, done: CH.wvol.got.some((m) => m.per === wkOf(T)), txt: nW >= 4 ? `${nf(cwVol / 1000, 1)} de ${nf(bestW / 1000, 1)} t esta semana` : `Se activa desde tu cuarta semana`, left: wkLeft, off: nW < 4 },
-    mes12: { cur: cm.days.length, goal: 12, done: cm.days.length >= 12, txt: `${cm.days.length} de 12 días este mes`, left: moLeft },
-    mrec: { cur: cpr.length, goal: 5, done: cpr.length >= 5, txt: `${cpr.length} de 5 ejercicios con récord este mes`, left: moLeft },
-    mperf: (() => { const m = moOf_(T), mons = []; for (let t = pd(m + '-01'); iso(t).slice(0, 7) === m; t.setDate(t.getDate() + 1)) if (t.getDay() === 1) mons.push(iso(t)); const past = mons.filter((w) => w <= wkOf(T)), ok = past.filter((w) => sem3W.has(w)).length, lost = past.some((w) => w < wkOf(T) && !sem3W.has(w)); return { cur: ok, goal: mons.length, done: CH.mperf.got.some((q) => q.per === m), txt: lost ? 'Este mes ya se escapó: va el próximo' : `${ok} de ${mons.length} semanas cumplidas este mes`, left: moLeft, off: lost }; })(),
-  };
-  MD_CH.forEach((c) => { const f = CH[c.id]; f.prog = prog[c.id]; f.r = Math.max(0, Math.min(0.999, f.prog.goal ? f.prog.cur / f.prog.goal : 0)); fams.push(f); });
-  /* ---- carrera: totales de todo tu historial (metas para siempre) ---- */
-  const wkLast = {}; dates.forEach((d) => { wkLast[wkOf(d)] = d; });
-  let run = 0, prv = null; const streak = []; Object.keys(wkLast).sort().forEach((w) => { run = prv && Math.round((pd(w) - pd(prv)) / 864e5) === 7 ? run + 1 : 1; prv = w; streak.push([wkLast[w], run]); });
-  const curRun = (() => { let w = wkOf(T); const set = new Set(Object.keys(wkLast)); if (!set.has(w)) { const t = pd(w); t.setDate(t.getDate() - 7); w = iso(t); } let n = 0; while (set.has(w)) { n++; const t = pd(w); t.setDate(t.getDate() - 7); w = iso(t); } return n; })();
-  const firstX = new Map(); logs.forEach((l) => { if (kindOf(l.x) !== 'cardio' && !firstX.has(l.x)) firstX.set(l.x, l.d); });
-  const prs = prEvents().slice().sort((a, b) => (a.d < b.d ? -1 : 1));
-  const L = [
-    { id: 'ent', icon: 'cal', name: 'Entrenamientos', tiers: [1, 10, 25, 50, 100, 150, 200, 300, 400, 500], step: 250, k: 2, t: (v) => plural(v, 'entrenamiento', 'entrenamientos'), u: (v) => plural(Math.ceil(v), 'entrenamiento', 'entrenamientos'), s: dates.map((d, i) => [d, i + 1]), rate: dates.filter(recent).length / wk },
-    { id: 'racha', icon: 'flame', name: 'Racha', tiers: [2, 4, 8, 12, 20, 26, 39, 52], step: 13, k: 2, t: (v) => `${v} semanas seguidas`, u: (v) => plural(Math.ceil(v), 'semana', 'semanas'), s: streak, now: curRun },
-    { id: 'ton', icon: 'stats', name: 'Toneladas', tiers: [10, 50, 100, 250, 500, 1000], step: 1000, k: 2, t: (v) => `${nf(v, 0)} toneladas`, u: (v) => `${nf(v, v < 10 ? 1 : 0)} t`, s: cum(byD((l) => volKg(l) / 1000)), rate: logs.filter((l) => recent(l.d)).reduce((a, l) => a + volKg(l), 0) / 1000 / wk },
-    { id: 'rec', icon: 'starf', name: 'Récords', tiers: [1, 10, 25, 50, 100, 150, 200], step: 100, k: 2, t: (v) => plural(v, 'récord', 'récords'), u: (v) => plural(Math.ceil(v), 'récord', 'récords'), s: prs.map((e, i) => [e.d, i + 1]), rate: prs.filter((e) => recent(e.d)).length / wk },
-    { id: 'hrs', icon: 'clock', name: 'Horas en el gym', tiers: [10, 25, 50, 100, 200, 300], step: 150, k: 2, t: (v) => plural(v, 'hora', 'horas'), u: (v) => `${nf(v, v < 10 ? 1 : 0)} h`, s: cum([...minD.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([d, m]) => [d, m / 60])), rate: [...minD.entries()].filter(([d]) => recent(d)).reduce((a, [, m]) => a + m, 0) / 60 / wk },
-    { id: 'var', icon: 'list', name: 'Variedad', tiers: [5, 10, 20, 30, 40, 50, 60], cap: true, k: 2, t: (v) => `${v} ejercicios distintos`, u: (v) => plural(Math.ceil(v), 'ejercicio', 'ejercicios'), s: [...firstX.values()].sort().map((d, i) => [d, i + 1]), rate: [...firstX.values()].filter(recent).length / wk },
-  ];
-  const km = cum(byD((l) => (kindOf(l.x) === 'cardio' ? l.km || 0 : 0)));
-  if (km.length && km[km.length - 1][1] >= 1) L.push({ id: 'km', icon: 'heart', name: 'Kilómetros de cardio', tiers: [5, 10, 25, 50, 100, 250, 500], step: 250, k: 2, t: (v) => `${v} km de cardio`, u: (v) => `${nf(v, v < 10 ? 1 : 0)} km`, s: km, rate: logs.filter((l) => recent(l.d) && kindOf(l.x) === 'cardio').reduce((a, l) => a + (l.km || 0), 0) / wk });
-  L.forEach((f) => { f.kind = 'car'; fams.push(f); });
-  /* ---- hábitos: promedios de 4 semanas, con tope ---- */
-  const roll = (fn) => dates.map((d) => { const a = iso(new Date(pd(d).getTime() - 27 * 864e5)); return [d, fn(dates.filter((x) => x >= a && x <= d))]; });
-  const durS = roll((ds) => { const ms = ds.map((d) => minD.get(d) || 0).filter((m) => m >= 5); return ms.length >= 4 ? ms.reduce((a, m) => a + m, 0) / ms.length : 0; });
-  const frqS = roll((ds) => (dates[0] <= iso(new Date(pd(ds[ds.length - 1]).getTime() - 27 * 864e5)) ? ds.length / 4 : 0));
-  const H = [
-    { id: 'dur', icon: 'clock', name: 'Sesiones sólidas', tiers: [30, 45, 60], cap: true, k: 1, t: (v) => `Promedio de ${v} min por sesión`, u: (v) => `${nf(v, 0)} min`, s: durS, now: durS.length ? durS[durS.length - 1][1] : 0, note: 'Promedio de 4 semanas. Llega hasta 60 min: entrenar más largo no es mejor.' },
-    { id: 'frq', icon: 'cal', name: 'Frecuencia', tiers: [2, 3, 4, 5], cap: true, k: 1, t: (v) => `${v} días por semana`, u: (v) => `${nf(v, 1)} días/sem`, s: frqS, now: (() => { const a = iso(new Date(pd(T).getTime() - 27 * 864e5)); return dates.filter((x) => x >= a).length / 4; })(), note: 'Promedio de 4 semanas. Llega hasta 5 días: el descanso también construye músculo.' },
-  ];
-  H.forEach((f) => { f.kind = 'hab'; fams.push(f); });
-  /* ---- fuerza: cargas redondas y tu fuerza contra tu peso ---- */
-  const byX = {}; logs.forEach((l) => { if (kindOf(l.x) === 'kg' && l.reps >= 1) (byX[l.x] || (byX[l.x] = [])).push(l); });
-  const bwAt = (() => { const bw = (S.bw || []).slice().sort((a, b) => (a.d < b.d ? -1 : 1)); return bw.length ? (d) => { let v = bw[0].kg; for (const b of bw) { if (b.d <= d) v = b.kg; else break; } return v; } : null; })();
-  Object.entries(byX).forEach(([x, ls]) => {
-    const f = X(x), big = MS_BIGL.has(f.e.pose) && f.e.tool === 'b', days = new Set(ls.map((l) => l.d)).size;
-    if (!big && days < 4) return;
-    const mx0 = Math.max(...ls.filter((l) => l.d === ls[0].d).map((l) => l.kg)), top = Math.max(...ls.map((l) => l.kg));
-    const step = top >= 60 ? 10 : top >= 20 ? 5 : 2.5, start = Math.floor(mx0 / step) * step + step;
-    const s = []; let best = 0; ls.forEach((l) => { if (l.kg > best) { best = l.kg; s.push([l.d, best]); } });
-    const old = ls.filter((l) => !recent(l.d)), rmax = old.length ? Math.max(...old.map((l) => l.kg)) : mx0;
-    fams.push({ id: 'kg:' + x, x, kind: 'fza', icon: 'up', name: f.e.name, tiers: [start], step, k: 3, t: (v) => `${f.e.name}: ${nf(v)} kg`, u: (v) => `${nf(v)} kg`, base: mx0, s, rate: ls.some((l) => recent(l.d)) ? Math.max(0, (best - rmax) / wk) : 0 });
-    const bt = BW_T[f.e.pose];
-    if (big && bt && bwAt) {
-      const r = []; let b2 = 0; ls.forEach((l) => { const v = rm1(l) / bwAt(l.d); if (v > b2 + 1e-9) { b2 = v; r.push([l.d, v]); } });
-      fams.push({ id: 'bw:' + x, x, kind: 'fza', icon: 'scale', name: `${f.e.name} × tu peso`, tiers: bt, cap: true, k: 2, t: (v) => `${f.e.name}: ${nf(v, 2)}× tu peso`, u: (v) => `${nf(v, 2)}×`, s: r, note: 'Tu 1RM estimado dividido por tu peso corporal de ese día. Tiene tope: llegar ahí ya es nivel avanzado.' });
-    }
-  });
-  // escaleras: niveles ganados (con fecha) y el siguiente
-  fams.filter((f) => f.kind !== 'ch').forEach((f) => {
-    const s = f.s, cur = s.length ? Math.max(...s.map((p) => p[1])) : 0, max = f.cap ? f.tiers.length : 400;
-    f.earned = []; let i = 0;
-    for (; i < max; i++) { const v = tierAt(f, i), hit = s.find((p) => p[1] >= v - 1e-9); if (!hit) break; f.earned.push(award(f, f.id + ':' + v, hit[0], metalOf(f, i), { v, i })); }
-    f.cur = cur; f.ni = i; f.done = f.cap && i >= f.tiers.length;
-    f.now = f.now !== undefined ? f.now : cur;
-    if (f.done) { f.next = null; f.r = 1; f.left = 0; f.eta = null; return; }
-    f.next = tierAt(f, i); f.prevT = i ? tierAt(f, i - 1) : f.base || 0;
-    const base = f.id === 'racha' || f.kind === 'hab' ? 0 : f.prevT;
-    f.r = Math.max(0, Math.min(0.999, (f.now - base) / Math.max(1e-9, f.next - base)));
-    f.left = Math.max(0, f.next - f.now);
-    f.eta = f.rate > 0 ? f.left / f.rate : null; // semanas
-  });
-  all.sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : b.mi - a.mi));
-  const pts = all.reduce((a, m) => a + m.pts, 0); let lv = 1; while (mdNeed(lv + 1) <= pts) lv++;
-  const rank = MD_RANKS.filter(([l]) => l <= lv).pop()[1];
-  // próximas metas: primero los desafíos que puedes ganar ahora, después las escaleras más cercanas
-  const chNext = fams.filter((f) => f.kind === 'ch' && !f.prog.done && !f.prog.off).sort((a, b) => b.r - a.r);
-  const ldNext = fams.filter((f) => f.kind !== 'ch' && !f.done && f.left > 0).map((f) => ({ f, sc: f.id === 'racha' && curRun ? f.left : f.eta != null ? f.eta : 60 + (1 - f.r) * 100 })).sort((a, b) => a.sc - b.sc).map((o) => o.f);
-  MDC = { fams, all, pts, lv, rank, lvPrev: mdNeed(lv), lvNext: mdNeed(lv + 1), next: [...chNext.slice(0, 2), ...ldNext].slice(0, 4), chNext, ldNext, vol: L[2].s.length ? L[2].s[L[2].s.length - 1][1] * 1000 : 0, days: dates.length, curRun };
-  return MDC;
-}
-// las medallas de un período: desafíos, fuerza y hábitos (los totales de carrera solo cuentan en "Todo")
-const medalsIn = (M, since, until) => M.all.filter((m) => m.d >= since && m.d <= until && m.f.kind !== 'car');
-// agrupadas por tipo (los desafíos se repiten: ×N)
-function mdGroup(list) { const g = new Map(); list.forEach((m) => { const k = m.f.kind === 'ch' ? m.f.id : m.key; const o = g.get(k); if (o) { o.n++; o.pts += m.pts; } else g.set(k, { m, n: 1, pts: m.pts }); }); return [...g.values()]; }
-const etaTxt = (w) => (w == null || !isFinite(w) ? '' : w <= 1 ? 'esta semana' : w < 8 ? `en ~${Math.round(w)} semanas` : w < 52 ? `en ~${Math.round(w / 4.35)} meses` : 'en más de un año');
-const leftTxt = (f) => (f.kind === 'ch' ? f.prog.txt : f.id === 'racha' ? `Te faltan ${plural(Math.ceil(f.left), 'semana', 'semanas')} seguidas` : f.id.startsWith('bw:') ? `Te faltan ${nf(f.left, 2)}× tu peso` : f.kind === 'hab' ? `Hoy: ${f.u(f.now)}` : `Te faltan ${f.u(f.left)}`);
-const mdTitle = (m) => (m.f.kind === 'ch' ? m.f.name : m.f.kind === 'fza' ? m.f.u(m.v) : m.f.t(m.v));
-const mdGoal = (f) => (f.kind === 'ch' ? f.name : f.t(f.next));
-const mdWhen = (f) => (f.kind === 'ch' ? (f.prog.left <= 1 ? 'hoy es el último día' : `quedan ${f.prog.left} días`) : etaTxt(f.eta));
-const fmIcon = (f) => f.icon;
-/* la medalla dibujada */
-function medalSVG(mi, icon, size = 56, o = {}) {
-  const [, lt, dk, rb] = mi >= 0 ? METAL[mi] : ['', '#4a4643', '#2a2826', '#3a3633'], id = 'md' + (++ICN), p = o.p || 0;
-  return `<svg class="medal${mi < 0 ? ' off' : ''}" viewBox="0 0 64 70" width="${size}" height="${Math.round(size * 70 / 64)}" aria-hidden="true"><defs><radialGradient id="${id}" cx="36%" cy="30%" r="78%"><stop offset="0" stop-color="#fff" stop-opacity="${mi < 0 ? 0.1 : 0.95}"/><stop offset=".28" stop-color="${lt}"/><stop offset="1" stop-color="${dk}"/></radialGradient></defs>
-    <path d="M18 2h11l5 16-7 6z" fill="${mi < 0 ? '#2e2b29' : '#d6372c'}"/><path d="M46 2H35l-5 16 7 6z" fill="${mi < 0 ? '#3a3633' : '#ff5a3d'}"/>
-    <circle cx="32" cy="42" r="24" fill="url(#${id})" stroke="${dk}" stroke-width="2"/>
-    <circle cx="32" cy="42" r="18.5" fill="none" stroke="${mi < 0 ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.55)'}" stroke-width="1.4"/>
-    ${p > 0 && mi < 0 ? `<circle cx="32" cy="42" r="24" fill="none" stroke="#FF6A1F" stroke-width="3" stroke-dasharray="${(150.8 * Math.min(1, p)).toFixed(1)} 151" transform="rotate(-90 32 42)" stroke-linecap="round"/>` : ''}
-    <g style="color:${mi < 0 ? '#7d7873' : 'rgba(40,24,6,.85)'}"><svg x="20" y="30" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${I[icon]}</svg></g>
-    ${o.n > 1 ? `<g><circle cx="54" cy="60" r="9.5" fill="#111" stroke="${rb}" stroke-width="1.6"/><text x="54" y="63.5" text-anchor="middle" font-size="${o.n > 99 ? 7 : o.n > 9 ? 8.5 : 10}" font-weight="800" fill="#fff" font-family="Barlow,sans-serif">${o.n > 99 ? '99+' : '×' + o.n}</text></g>` : ''}</svg>`;
-}
-/* la página de medallas: cuatro pestañas */
-const MD_TABS = [['logros', 'Logros'], ['ch', 'Desafíos'], ['car', 'Carrera'], ['fza', 'Fuerza']];
-function hitosBody() {
-  const M = medalData(); if (!M) return stEmpty('Entrena y aquí irás ganando medallas.');
-  const all = !statsP, { since, until } = periodOf(statsP), tab = MD_TABS.some(([k]) => k === SF.mtab) ? SF.mtab : 'logros';
-  const inP = all ? M.all : medalsIn(M, since, until), ptsP = inP.reduce((a, m) => a + m.pts, 0);
-  let html = `<div class="mdhero">${medalSVG(Math.min(4, Math.floor((M.lv - 1) / 4)), 'starf', 70)}<span class="grow"><small>Nivel ${M.lv}</small><b>${M.rank}</b>
-    <i class="mdbar"><i style="width:${Math.min(100, ((M.pts - M.lvPrev) / Math.max(1, M.lvNext - M.lvPrev)) * 100)}%"></i></i><small>${nf(M.pts, 0)} puntos · ${nf(M.lvNext - M.pts, 0)} para el nivel ${M.lv + 1}</small>
-    ${all ? '' : `<span class="mdhn">En este período: <b>${plural(inP.length, 'medalla', 'medallas')}</b> · <em>+${nf(ptsP, 0)} puntos</em></span>`}</span></div>`;
-  html += `<div class="seg wide mdtabs" role="tablist">${MD_TABS.map(([k, l]) => `<button data-act="mdtab" data-v="${k}" class="${tab === k ? 'on' : ''}" role="tab" aria-selected="${tab === k}">${l}</button>`).join('')}</div>`;
-  const goalRow = (f) => `<button class="mdgoal" data-act="mdfam" data-f="${esc(f.id)}">${medalSVG(-1, f.icon, 46, { p: f.r })}<span class="grow"><b>${esc(mdGoal(f))}</b><small>${esc(leftTxt(f))}${mdWhen(f) ? ` · ${mdWhen(f)}` : ''}</small><i class="nbar"><i style="width:${Math.max(3, f.r * 100)}%"></i></i></span></button>`;
-  const cell = (g) => `<button class="mdcell" data-act="mdfam" data-f="${esc(g.m.f.id)}">${medalSVG(g.m.mi, g.m.f.icon, 50, { n: g.n })}<b>${esc(mdTitle(g.m))}</b><small>${esc(g.m.f.kind === 'fza' ? g.m.f.name.replace(' × tu peso', '') : g.m.f.kind === 'ch' ? `+${g.pts} puntos` : METAL[g.m.mi][0])} · ${fShortY(g.m.d)}</small></button>`;
-  const ladder = (f) => { const l = f.earned[f.earned.length - 1]; return `<button class="mdgoal" data-act="mdfam" data-f="${esc(f.id)}">${medalSVG(l ? l.mi : -1, f.icon, 42, { n: f.earned.length, p: l ? 0 : f.r })}<span class="grow"><b>${esc(f.name)}</b><small>${f.done ? 'Completa: ganaste todas' : `${f.id.startsWith('kg:') ? `Máx. ${esc(f.u(f.cur))} · ` : ''}Siguiente: ${esc(f.u(f.next))}${f.eta != null ? ` · ${etaTxt(f.eta)}` : ''}`}</small><i class="nbar${f.done ? ' ok' : ''}"><i style="width:${Math.max(3, f.r * 100)}%"></i></i></span></button>`; };
-  if (tab === 'logros') {
-    if (M.next.length) html += `<p class="lbl">${ic('target', 15)} Próximas metas</p><div class="mdnext">${M.next.map(goalRow).join('')}</div>`;
-    const G = mdGroup(inP), show = SF.hall ? G : G.slice(0, 9);
-    html += `<p class="lbl">${ic('starf', 15)} ${all ? 'Todas tus medallas' : 'Ganadas en este período'}</p>`;
-    html += G.length ? `<div class="mdgrid">${show.map(cell).join('')}</div>${G.length > 9 ? `<button class="linkbtn" data-act="shall">${SF.hall ? 'Ver menos' : `Ver las ${G.length}`} ${ic(SF.hall ? 'up' : 'down', 16)}</button>` : ''}`
-      : '<p class="mu" style="margin:6px 0">Aún sin medallas en este período: mira las próximas metas.</p>';
-  } else if (tab === 'ch') {
-    const CHf = M.fams.filter((f) => f.kind === 'ch');
-    html += `<p class="lbl">${ic('flame', 15)} En curso</p><div class="mdnext">${CHf.map((f) => `<button class="mdgoal${f.prog.done ? ' done' : ''}" data-act="mdfam" data-f="${f.id}">${medalSVG(f.prog.done ? f.mi : -1, f.icon, 46, { p: f.prog.done ? 0 : f.r })}<span class="grow"><b>${esc(f.name)}</b><small>${f.prog.done ? (f.unit === 'w' ? '¡Ganada esta semana!' : '¡Ganada este mes!') : esc(f.prog.txt)}${!f.prog.done && !f.prog.off ? ` · ${mdWhen(f)}` : ''}</small><i class="nbar${f.prog.done ? ' ok' : ''}"><i style="width:${f.prog.done ? 100 : Math.max(3, f.r * 100)}%"></i></i></span></button>`).join('')}</div>`;
-    html += `<p class="lbl">${ic('starf', 15)} ${all ? 'Desde que empezaste' : 'En este período'}</p><div class="mdgrid">${CHf.map((f) => { const n = f.got.filter((m) => all || (m.d >= since && m.d <= until)).length; return `<button class="mdcell${n ? '' : ' none'}" data-act="mdfam" data-f="${f.id}">${medalSVG(n ? f.mi : -1, f.icon, 50, { n })}<b>${esc(f.name)}</b><small>${n ? `${plural(n, 'vez', 'veces')}` : 'Aún no'}</small></button>`; }).join('')}</div>`;
-  } else if (tab === 'car') {
-    html += `<p class="lbl">${ic('stats', 15)} Tu carrera <span class="mu">(todo tu historial)</span></p><div class="mdnext">${M.fams.filter((f) => f.kind === 'car').map(ladder).join('')}</div>`;
-    html += `<p class="lbl">${ic('clock', 15)} Hábitos <span class="mu">(con tope)</span></p><div class="mdnext">${M.fams.filter((f) => f.kind === 'hab').map(ladder).join('')}</div>`;
-  } else {
-    const bw = M.fams.filter((f) => f.id.startsWith('bw:')), exs = M.fams.filter((f) => f.id.startsWith('kg:')).sort((a, b) => b.r - a.r), exShow = SF.mdall ? exs : exs.slice(0, 6);
-    if (bw.length) html += `<p class="lbl">${ic('scale', 15)} Contra tu peso</p><div class="mdnext">${bw.map(ladder).join('')}</div>`;
-    else html += `<p class="mu" style="margin:12px 0 0">Anota tu peso corporal para ganar las medallas de fuerza contra tu peso.</p>`;
-    if (exs.length) html += `<p class="lbl">${ic('up', 15)} Cargas en tus ejercicios</p><div class="mdnext">${exShow.map(ladder).join('')}</div>${exs.length > 6 ? `<button class="linkbtn" data-act="mdall">${SF.mdall ? 'Ver menos' : `Ver los ${exs.length}`} ${ic(SF.mdall ? 'up' : 'down', 16)}</button>` : ''}`;
-  }
-  return html;
-}
-/* una familia: la escalera (o, en los desafíos, cada vez que la ganaste) */
-function medalSheet(fid) {
-  const M = medalData(), f = M && M.fams.find((q) => q.id === fid); if (!f) return '';
-  if (f.kind === 'ch') {
-    const got = f.got.slice().reverse();
-    return `<div class="mdsh"><div class="mdshh">${medalSVG(got.length ? f.mi : -1, f.icon, 64, { n: got.length })}<span class="grow"><h2 class="sh-t">${esc(f.name)}</h2><small>${METAL[f.mi][0]} · ${f.pts} ${f.pts === 1 ? 'punto' : 'puntos'} cada vez · ${got.length ? plural(got.length, 'vez', 'veces') : 'aún no la ganas'}</small></span></div>
-      <p class="mdds">${esc(f.desc)}</p>
-      <div class="mdstep now">${medalSVG(f.prog.done ? f.mi : -1, f.icon, 38, { p: f.prog.done ? 0 : f.r })}<span class="grow"><b>${f.unit === 'w' ? 'Esta semana' : 'Este mes'}</b><small>${f.prog.done ? '¡Ganada!' : esc(f.prog.txt)}</small></span>${f.prog.done ? ic('check', 18) : `<em>${nf(Math.floor(f.r * 100), 0)} %</em>`}</div>
-      <div class="mdlad">${got.slice(0, 12).map((m) => `<div class="mdstep">${medalSVG(m.mi, f.icon, 34)}<span class="grow"><b>${f.unit === 'w' ? `Semana del ${fShortY(m.per)}` : cap(`${MESES[Number(m.per.slice(5)) - 1]} ${m.per.slice(0, 4)}`)}</b><small>Ganada el ${fShortY(m.d)}</small></span>${ic('check', 18)}</div>`).join('')}</div>
-      ${got.length > 12 ? `<p class="bcap">y ${got.length - 12} más.</p>` : ''}</div>`;
-  }
-  const ahead = f.done ? [] : [0, 1, 2].map((k) => ({ i: f.ni + k })).filter((a) => !f.cap || a.i < f.tiers.length).map((a) => ({ v: tierAt(f, a.i), mi: metalOf(f, a.i) }));
-  return `<div class="mdsh"><div class="mdshh">${medalSVG(f.earned.length ? f.earned[f.earned.length - 1].mi : -1, f.icon, 64, { n: f.earned.length })}<span class="grow"><h2 class="sh-t">${esc(f.name)}</h2><small>${f.earned.length ? plural(f.earned.length, 'medalla ganada', 'medallas ganadas') : 'Aún sin medallas'} · hoy: ${esc(f.u(f.now))}</small></span></div>
-    ${f.note ? `<p class="mdds">${esc(f.note)}</p>` : f.kind === 'car' ? '<p class="mdds">Totales de todo tu historial: las metas siguen para siempre.</p>' : ''}
-    <div class="mdlad">
-      ${ahead.map((a, k) => `<div class="mdstep${k ? ' far' : ' now'}">${medalSVG(-1, f.icon, 38, { p: k ? 0 : f.r })}<span class="grow"><b>${esc(f.t(a.v))}</b><small>${k ? METAL[a.mi][0] : `${esc(leftTxt(f))}${f.eta != null ? ` · ${etaTxt(f.eta)}` : ''}`}</small></span>${k ? '' : `<em>${nf(Math.floor(f.r * 100), 0)} %</em>`}</div>`).reverse().join('')}
-      ${f.done ? `<div class="mdstep now"><span class="grow"><b>¡Completa!</b><small>Ganaste todas las de esta familia.</small></span>${ic('check', 18)}</div>` : ''}
-      ${f.earned.slice().reverse().map((m) => `<div class="mdstep">${medalSVG(m.mi, f.icon, 38)}<span class="grow"><b>${esc(f.t(m.v))}</b><small>${METAL[m.mi][0]} · ${cap(fShortY(m.d))}</small></span>${ic('check', 18)}</div>`).join('')}
-    </div></div>`;
-}
-// la tarjeta en la pantalla principal (bajo récords): lo del período elegido
-function medalCard() {
-  const M = medalData(); if (!M) return '';
-  const all = !statsP, { since, until } = periodOf(statsP), inP = all ? M.all : medalsIn(M, since, until), G = mdGroup(inP), nx = M.next[0];
-  return `<button class="mdcard" data-act="nav" data-to="/stats/hitos"><span class="mdct"><b>Medallas</b><small>Nivel ${M.lv} · ${M.rank}</small>${ic('chev', 20)}</span>
-    <span class="mdcm">${G.length ? G.slice(0, 5).map((g) => medalSVG(g.m.mi, g.m.f.icon, 40, { n: g.n })).join('') : medalSVG(-1, 'starf', 40)}</span>
-    <span class="mdci">${all ? `<b>${M.all.length}</b> medallas · ${nf(M.pts, 0)} puntos` : `<b>${inP.length}</b> en este período · <em>+${nf(inP.reduce((a, m) => a + m.pts, 0), 0)} puntos</em>`}</span>
-    ${nx ? `<span class="mdcx">Próxima: <b>${esc(mdGoal(nx))}</b> · ${esc(leftTxt(nx))}</span><i class="nbar"><i style="width:${Math.max(3, nx.r * 100)}%"></i></i>` : ''}</button>`;
 }
 
 /* ---------- Progreso de fuerza ---------- */
 function vStatsF() {
   const all = !statsP, st = statsData(statsP), list = st ? st.prog : [];
-  let html = `${hdr('/stats', 'Estadísticas')}<h2 class="pt">Progreso de fuerza</h2>${stSeg()}${stTip(`${all ? 'Tus primeras sesiones vs. las últimas' : 'Inicio vs. final del período'}, según tu mejor serie (1RM estimado; en los por tiempo, lo que aguantas).`)}`;
+  let html = `${hdr('/stats', 'Estadísticas')}<h2 class="pt">Progreso de fuerza</h2>${stSeg()}${stTip(`${all ? 'Tu primer día vs. tus dos últimos' : 'Cómo estabas al empezar el período vs. tus dos últimos días'}, según tu mejor serie (1RM estimado; en los por tiempo, lo que aguantas).`)}`;
   if (!list.length) return html + stEmpty('Con dos días de un mismo ejercicio verás aquí cuánto sube.');
   if (SF.part && !list.some((p) => p.pid === SF.part)) SF.part = '';
   const byPart = list.filter((p) => !SF.part || p.pid === SF.part);
@@ -5364,11 +5468,11 @@ function vStatsF() {
 /* ---------- Récords (en "Todo": mejores marcas) ---------- */
 function vStatsR() {
   if (!statsP) return vMarks();
-  const st = statsData(statsP), pv = statsData(statsP, 1), grp = st ? recGroups(st.prs) : [], near = nearPRs();
+  const st = statsData(statsP), pv = statsData(statsP, 1), grp = st ? recGroups(st.prs, st.prog) : [], near = nearPRs();
   let html = `${hdr('/stats', 'Estadísticas')}<h2 class="pt">Récords</h2>${stSeg()}${stTip('Uno por ejercicio. La subida compara tu mejor serie al empezar el período con la de hoy.')}`;
   if (!grp.length) return html + stEmpty('Aún no hay récords en este período.') + nearHTML(near);
   const top = topGroup(grp), nm = (x) => esc(X(x)?.e.name || 'Ejercicio');
-  html += `<div class="prhero"><div><b>${grp.length}</b><span>${grp.length === 1 ? 'ejercicio' : 'ejercicios'} con récord</span>${pv ? dlt(grp.length, recGroups(pv.prs).length, (v) => nf(v, 0)) : ''}</div><div class="prtop"><small>Mayor subida del período</small><span class="prx">${xIco(top.x, 36)}<b>${nm(top.x)}</b></span><em>${gainTxt(top.pg)}</em>${top.from ? `<small class="prft">${setTxt(top.from, true)} → ${setTxt(top.to, true)}</small>` : ''}</div></div>`;
+  html += `<div class="prhero"><div><b>${grp.length}</b><span>${grp.length === 1 ? 'ejercicio' : 'ejercicios'} con récord</span>${pv ? dlt(grp.length, recGroups(pv.prs, pv.prog).length, (v) => nf(v, 0)) : ''}</div><div class="prtop"><small>Mayor subida del período</small><span class="prx">${xIco(top.x, 36)}<b>${nm(top.x)}</b></span><em>${gainTxt(top.pg)}</em>${top.from ? `<small class="prft">${setTxt(top.from, true)} → ${setTxt(top.to, true)}</small>` : ''}</div></div>`;
   // la mayor subida de cada parte del cuerpo en el período (marca al empezar vs. la de hoy)
   const byP = new Map(); grp.forEach((g) => { const b = byP.get(g.p.id); if (!b || g.pg > b.pg) byP.set(g.p.id, g); });
   const pl = S.parts.filter((p) => byP.has(p.id)).map((p) => byP.get(p.id));
@@ -6215,7 +6319,7 @@ function vRoutine(r) {
     : ws === 'done' ? `<div class="wbar done">${ic('check', 18)}<b>Terminado</b><span>${ses?.end ? elapsed(ses.start + Date.now() - ses.end) : ''}</span><span class="grow"></span><button class="txtbtn sm" data-act="summary" data-r="${r.id}">Resumen</button></div>` : '';
   const row = (x) => {
     const f = X(x), e = f.e, n = cnt[x] || 0, t = tg[x];
-    return `<button class="planit${n ? ' ok' : ''}" data-act="nav" data-to="/r/${r.id}/x/${x}"><span class="exic">${exIcon(e.pose || 'gen', e.tool || 'n', regsForMuscle(e.m, f.p.id), 40, e.mode)}</span><span class="grow"><b>${esc(e.name)}${isExtra(r, f.p.id) ? ' <em class="xtag sm">Extra</em>' : ''}</b><small class="ptgt">${t && !t.first ? `${ic('target', 12)} ${tgtTxt(t)}${tgtChip(t)}` : `${esc(f.p.name)}${e.m ? ' · ' + esc(e.m) : ''}`}</small></span>${n ? `<span class="badge" aria-label="${plural(n, 'serie', 'series')} hoy">${n}</span>` : ic('chev', 18)}</button>`;
+    return `<button class="planit${n ? ' ok' : ''}" data-act="nav" data-to="/r/${r.id}/x/${x}"><span class="exic">${exIcon(e.pose || 'gen', e.tool || 'n', figRegs(e, f.p.id), 40, e.mode)}</span><span class="grow"><b>${esc(e.name)}${isExtra(r, f.p.id) ? ' <em class="xtag sm">Extra</em>' : ''}</b><small class="ptgt">${t && !t.first ? `${ic('target', 12)} ${tgtTxt(t)}${tgtChip(t)}` : `${esc(f.p.name)}${e.m ? ' · ' + esc(e.m) : ''}`}</small></span>${n ? `<span class="badge" aria-label="${plural(n, 'serie', 'series')} hoy">${n}</span>` : ic('chev', 18)}</button>`;
   };
   return h + status + `<div class="plan">
       <div class="planh"><div class="grow"><b>Plan de hoy</b><small>${plural(all.length, 'ejercicio', 'ejercicios')}</small>${plan.mk && plan.mk !== today() ? `<small class="pmk">Armado el ${fShort(plan.mk)}</small>` : ''}</div><button class="pbtn ed" data-act="pledit" data-r="${r.id}">${ic('edit', 17)} Editar</button>${ws === 'ready' ? `<button class="pbtn sq rm" data-act="planoff" data-r="${r.id}" aria-label="Borrar el plan de hoy">${ic('trash', 19)}</button>` : ''}</div>
@@ -6234,7 +6338,7 @@ function vPlan(r) {
     return `<section class="sgpart${isExtra(r, p.id) ? ' xtra' : ''}"><div class="sghead">${body(regsFor([p.id]), TH.dk, 40)}<b>${esc(p.name)}</b>${isExtra(r, p.id) ? '<em class="xtag">Extra</em>' : ''}<span class="cnt">${picks.length}</span></div>
       ${picks.map((x, i) => { const e = X(x)?.e; if (!e) return ''; const fn = fnOf(e, p.id), ro = sugRole(x, p.id), t = exTarget(x);
         return `<div class="sgitem">
-          <div class="sgtop"><button class="sgmain" data-act="xsinfo" data-p="${p.id}" data-i="${i}" aria-label="Ver cómo se hace ${esc(e.name)}"><span class="xinfo"><span class="exic">${exIcon(e.pose || 'gen', e.tool || 'n', regsForMuscle(e.m, p.id), 48, e.mode)}</span><i class="ibdg">${ic('info', 13)}</i></span><span class="grow"><b>${esc(e.name)}</b><span class="sgsub">${e.m ? `<small>${esc(e.m)}</small>` : ''}${fn ? `<small>${FN_LABEL[fn]}</small>` : ''}</span></span></button>
+          <div class="sgtop"><button class="sgmain" data-act="xsinfo" data-p="${p.id}" data-i="${i}" aria-label="Ver cómo se hace ${esc(e.name)}"><span class="xinfo"><span class="exic">${exIcon(e.pose || 'gen', e.tool || 'n', figRegs(e, p.id), 48, e.mode)}</span><i class="ibdg">${ic('info', 13)}</i></span><span class="grow"><b>${esc(e.name)}</b><span class="sgsub">${e.m ? `<small>${esc(e.m)}</small>` : ''}${fn ? `<small>${FN_LABEL[fn]}</small>` : ''}</span></span></button>
             <div class="sgbtns"><button class="iconbtn sm ed sgsw" data-act="pkswap" data-p="${p.id}" data-i="${i}" aria-label="Cambiar ${esc(e.name)}">${ic('swap', 20)}</button><button class="iconbtn sm" data-act="sghide" data-p="${p.id}" data-i="${i}" aria-label="Ocultar ${esc(e.name)}">${ic('eyeoff', 17)}</button><button class="iconbtn sm rm" data-act="sgdel" data-p="${p.id}" data-i="${i}" aria-label="Quitar ${esc(e.name)}">${ic('x', 17)}</button></div></div>
           <div class="sgmeta"><span class="sgwhy ${ro.r}">${ic(ROLE_IC[ro.r] || 'spark', 13)}${esc(ro.t)}</span>${t && !t.first ? `<span class="sgtgt">${ic('target', 13)}<b>${tgtTxt(t)}</b>${tgtChip(t)}</span>` : ''}</div>
         </div>`; }).join('')}
@@ -6271,7 +6375,7 @@ function vPick(r) {
   const list = p.ex.filter((e) => !e.hidden).sort((a, b) => (c[b.id] || 0) - (c[a.id] || 0) || p.ex.indexOf(a) - p.ex.indexOf(b));
   // cada opción: tocarla abre la comparación (o su detalle al agregar); el botón naranjo la elige al tiro
   const row = (e, why) => { const inP = inPlan.has(e.id), sw = PICK.mode === 'swap';
-    return `<div class="pkr${inP ? ' dis' : ''}" data-n="${esc(norm(e.name))}" data-m="${esc(e.m || '')}"><button class="pkcard" data-act="pkinfo" data-x="${e.id}" aria-label="${ce && !inP ? `Comparar ${esc(e.name)} con ${esc(ce.name)}` : `Ver cómo se hace ${esc(e.name)}`}"><span class="xinfo"><span class="exic">${exIcon(e.pose || 'gen', e.tool || 'n', regsForMuscle(e.m, p.id), 44, e.mode)}</span><i class="ibdg">${ic('info', 13)}</i></span><span class="grow"><b>${esc(e.name)}</b>${why ? `<small class="sgwhy ${why.r}">${ic(ROLE_IC[why.r] || 'spark', 12)}${esc(why.t)}</small>` : `<small>${esc(e.m || '')}</small>`}</span>${inP ? '<em class="pkin">En tu plan</em>' : last[e.id] ? `<em>${setTxt(last[e.id], true)}</em>` : ''}</button>${inP ? '' : `<button class="pkgo ed" data-act="pkpick" data-x="${e.id}" aria-label="${sw ? `Cambiar por ${esc(e.name)}` : `Agregar ${esc(e.name)}`}">${ic(sw ? 'swap' : 'plus', 20)}</button>`}</div>`; };
+    return `<div class="pkr${inP ? ' dis' : ''}" data-n="${esc(norm(e.name))}" data-m="${esc(e.m || '')}"><button class="pkcard" data-act="pkinfo" data-x="${e.id}" aria-label="${ce && !inP ? `Comparar ${esc(e.name)} con ${esc(ce.name)}` : `Ver cómo se hace ${esc(e.name)}`}"><span class="xinfo"><span class="exic">${exIcon(e.pose || 'gen', e.tool || 'n', figRegs(e, p.id), 44, e.mode)}</span><i class="ibdg">${ic('info', 13)}</i></span><span class="grow"><b>${esc(e.name)}</b>${why ? `<small class="sgwhy ${why.r}">${ic(ROLE_IC[why.r] || 'spark', 12)}${esc(why.t)}</small>` : `<small>${esc(e.m || '')}</small>`}</span>${inP ? '<em class="pkin">En tu plan</em>' : last[e.id] ? `<em>${setTxt(last[e.id], true)}</em>` : ''}</button>${inP ? '' : `<button class="pkgo ed" data-act="pkpick" data-x="${e.id}" aria-label="${sw ? `Cambiar por ${esc(e.name)}` : `Agregar ${esc(e.name)}`}">${ic(sw ? 'swap' : 'plus', 20)}</button>`}</div>`; };
   return `${hdr(`/r/${r.id}/plan`, r.name)}
     <h2 class="pt">${PICK.mode === 'swap' ? 'Cambiar' : 'Agregar'}</h2>
     ${ce ? `<p class="crumb">En lugar de <b>${esc(ce.name)}</b></p>` : ''}
@@ -6900,7 +7004,7 @@ function renderDay(d) {
     arr.forEach((l) => { let g = byX.find((x) => x.x === l.x); if (!g) byX.push((g = { x: l.x, sets: [] })); g.sets.push(l); });
     const rows = byX.map((g) => {
       const f = X(g.x), e = f?.e;
-      const icon = e ? exIcon(e.pose || 'gen', e.tool || 'n', regsForMuscle(e.m, f.p.id), 52, e.mode) : '';
+      const icon = e ? exIcon(e.pose || 'gen', e.tool || 'n', figRegs(e, f.p.id), 52, e.mode) : '';
       return `<div class="dx"><span class="exic">${icon}</span><div class="grow"><div class="dxn">${esc(e?.name || g.sets[0].name)}</div>${e?.m ? `<div class="dxm">${esc(e.m)}</div>` : ''}
         <div class="dxs">${g.sets.map((s, i) => `<span class="cs${isBest(s, g.sets) ? ' best' : ''}"><i>${i + 1}</i>${setTxt(s)}${s.pr ? '<b>Récord</b>' : ''}</span>`).join('')}</div></div></div>`;
     }).join('');
@@ -7300,10 +7404,9 @@ const A = {
   smpart: (el) => { SF.mpart = el.dataset.v; SF.mall = false; SF.open = ''; render(); },
   small: () => { SF.mall = !SF.mall; render(); },
   shall: () => { SF.hall = !SF.hall; render(); },
-  mdfam: (el) => openSheet(medalSheet(el.dataset.f)),
-  mdall: () => { SF.mdall = !SF.mdall; render(); },
-  mdtab: (el) => { SF.mtab = el.dataset.v; SF.hall = false; render(); },
-  mdpop: (el) => { const f = el.dataset.f; mdPopHide(); if (f) openSheet(medalSheet(f)); },
+  mdcat: (el) => openSheet(mdCatSheet(el.dataset.c)),
+  mdseas: (el) => openSheet(mdSeasSheet(el.dataset.k, +el.dataset.i)),
+  mdpop: (el) => { mdPopHide(); openSheet(mdCatSheet(el.dataset.c, el.dataset.k)); },
   bsel: (el) => { const c = el.closest('.bch')?.nextElementSibling; if (c && c.classList.contains('bcap')) c.textContent = el.dataset.t; el.parentElement.querySelectorAll('.bc.sel').forEach((b) => b.classList.remove('sel')); el.classList.add('sel'); },
   share: (el) => openShare(el.dataset.d, el.dataset.r || null),
   sharego: async (el) => {
