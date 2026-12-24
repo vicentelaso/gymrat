@@ -478,6 +478,8 @@ h2.pt{font-family:var(--cond);font-weight:800;font-size:44px;line-height:.95;mar
 .tgtv{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px}
 .tgtv b{font-family:var(--cond);font-weight:800;font-size:24px;line-height:1.1}
 .tgt p{margin:4px 0 0;font-size:13px;color:#b9b3ad;line-height:1.35}
+.tgt p.tgtw2{margin-top:2px;font-size:12px;color:var(--mu)}
+.xrule{margin:8px 0 0;font-size:13px;color:var(--mu);line-height:1.4}.xrule b{color:#d8d3cd;font-weight:600}
 .tgtwu{display:flex;gap:6px;align-items:flex-start;margin:6px 0 0;font-size:13px;line-height:1.35;color:var(--mu)}
 .tgtwu svg{color:var(--ac);flex:none;margin-top:1px}
 .tgtwu b{color:#d8d3cd;font-weight:600}
@@ -3940,7 +3942,7 @@ function vEx(r, xid, view = false) {
       </div>
       ${(() => { if (!st) return ''; if (st.first && st.w === undefined) return `<p class="tgtfirst">${ic('target', 15)}<span>${esc(st.why)}</span></p>`;
         const canUse = kd !== 'cardio' && (kd === 'kg' || kd === 'assist' || st.w > 0);
-        return `<div class="tgt ${st.dir}"><div class="grow"><small>${ic('target', 13)} Objetivo${kd === 'cardio' ? '' : ` · serie ${st.n}`}</small><div class="tgtv"><b>${tgtTxt(st)}</b>${tgtChip(st, true)}</div><p>${esc(st.short)}</p>${st.warm ? `<p class="tgtwu">${ic('flame', 13)}<span>Antes, calienta sin anotar: <b>${st.warm.map((s) => `${st.side ? `${nf(s.w / 2)}/lado` : nf(s.w)} × ${s.reps}`).join(' · ')}</b></span></p>` : ''}</div>${canUse ? `<button class="tgtuse" data-act="usetgt">Usar</button>` : ''}</div>`; })()}
+        return `<div class="tgt ${st.dir}"><div class="grow"><small>${ic('target', 13)} Objetivo${kd === 'cardio' ? '' : ` · serie ${st.n}`}</small><div class="tgtv"><b>${tgtTxt(st)}</b>${tgtChip(st, true)}</div><p>${esc(st.short)}</p>${st.why2 ? `<p class="tgtw2">${esc(st.why2)}</p>` : ''}${st.warm ? `<p class="tgtwu">${ic('flame', 13)}<span>Antes, calienta sin anotar: <b>${st.warm.map((s) => `${st.side ? `${nf(s.w / 2)}/lado` : nf(s.w)} × ${s.reps}`).join(' · ')}</b></span></p>` : ''}</div>${canUse ? `<button class="tgtuse" data-act="usetgt">Usar</button>` : ''}</div>`; })()}
       <div class="fields${kd === 'cardio' && !kmOpen ? ' one' : ''}">
         ${(() => {
           const W = (label, opt, first) => `<label class="fld${opt ? ' opt' : ''}"><span>${label}</span><input id="fw" class="num" type="text" inputmode="decimal" data-lim="4" data-dec="2" enterkeyhint="${first ? 'next' : 'done'}" autocomplete="off" placeholder="0" value="${esc(dr.w)}"></label>`;
@@ -4072,7 +4074,7 @@ const TOUR_STEPS = [
   { go: '/r/tour_pt', prep: tl, el: () => { const its = document.querySelectorAll('.planit'); return [its[its.length - 1], document.querySelector('.planadd')]; }, title: 'Cambios sobre la marcha', text: '"Agregar ejercicio" suma uno y "Editar" cambia el plan, también a mitad del entrenamiento.' },
   { go: '/r/tour_pt/x/' + TX, prep: tl, el: '.exhead', title: 'El ejercicio', text: 'El dibujo se mueve y muestra la repetición completa. Tócalo para verlo en grande: deslízalo hacia los lados para girar la figura y mirarla desde cualquier ángulo, o elige Frente, Lado o Espalda. Abajo, videos de la técnica en YouTube.' },
   { go: '/r/tour_pt/x/' + TX, prep: tl, el: '.notes', title: 'Última vez y mejor serie', text: 'Lo que hiciste la última vez y tu mejor serie histórica (según el 1RM estimado).' },
-  { go: '/r/tour_pt/x/' + TX, prep: tl, el: '.logger .tgt', title: 'Objetivo por serie', text: 'Sale de tu fuerza actual y de cómo vienes hoy: si ya cansaste ese músculo con otros ejercicios, baja; si vienes fuerte, sube. Con el músculo frío te dice cómo calentar (eso no se anota). "Usar" pone el peso.' },
+  { go: '/r/tour_pt/x/' + TX, prep: tl, el: '.logger .tgt', title: 'Objetivo por serie', text: 'Cada ejercicio tiene su rango (banca, 6 a 10): al llegar al tope en la mayoría de tus series, sube el peso y te dice con cuántas reps igualas tu fuerza; bajo el piso, baja. También mira cómo vienes hoy y cómo calentar. "Usar" pone el peso.' },
   { go: '/r/tour_pt/x/' + TX, prep: tl, el: () => [document.querySelector('.logger .fields'), document.querySelector('.logger .cta')], title: 'Anotar la serie', text: 'La meta de repeticiones aparece en gris. Anota lo que hiciste y toca "Guardar serie": vuelves al plan.' },
   { go: '/r/tour_pt/x/' + AX, prep: tl, el: () => [document.querySelector('.logger .fields'), document.querySelector('.siderow')], title: 'Dos mancuernas o poleas', text: 'Anota el peso de un lado y la app lo multiplica por dos.' },
   { go: '/r/tour_pt/x/' + TX, prep: tl, el: '.card', title: 'Tu progreso', text: 'Parte en lo que decide tu mejor serie: el 1RM estimado; con lastre, las reps equivalentes sin peso; en cardio, la distancia. También ves peso y reps. Toca o desliza para ver el detalle.' },
@@ -4090,7 +4092,7 @@ const TOUR_STEPS = [
   { go: '/', prep: () => { openCal('w'); if (new Set(S.logs.filter((l) => l.d >= iso(monday(today()))).map((l) => l.d)).size < 2) { heatW = 1; renderCal(); } }, el: () => [document.querySelector('#sheet .wknav'), document.querySelector('#sheet .heatfig')], title: 'Tu semana', text: 'En "Semana": qué días entrenaste y cuánto trabajó cada músculo (los que ayudan suman media serie). Las flechas te llevan a semanas anteriores.' },
   { go: '/', prep: () => renderDay(iso(new Date(Date.now() - 4 * 864e5))), el: () => [document.querySelector('.dtitle'), document.querySelector('.dstats')], title: 'Resumen de un día', text: 'Tiempo, series y kilos de ese día. Aquí también editas el horario, lo compartes o lo borras.' },
   { go: '/stats', prep: () => tourStats(90), el: () => [document.querySelector('#view .seg.wide'), document.querySelector('.stres')], title: 'Estadísticas', text: 'Elige el período y toca cualquier tarjeta: cada una abre su página con el detalle.' },
-  { go: '/stats', prep: () => tourStats(90), el: '.stres', title: 'Resumen', text: 'Tu resumen es un video: tus números, tu calendario, tu fuerza con el cuerpo pintado, lo que más subió y adónde va, lo que bajó y cómo recuperarlo, tus récords, tu mejor día, medallas, tu nota de 1,0 a 7,0 y un plan. Toca a los lados para avanzar o volver; puedes guardarlo o compartirlo.' },
+  { go: '/stats', prep: () => tourStats(90), el: '.stres', title: 'Resumen', text: 'Tu resumen es un video: tus números, tu calendario, tu fuerza, lo que más subió, tus récords, tus partes y músculos, tu mejor día, medallas, tu nota de 1,0 a 7,0, un plan y lo que te toca la próxima vez. Toca a los lados para avanzar o volver; al final se cierra solo.' },
   { go: '/stats/fuerza', prep: () => tourStats(90), el: () => [document.querySelector('.ppgrid') || document.querySelector('.sfseg'), document.querySelector('.sfseg')], title: 'Progreso de fuerza', text: 'Cuánto subió cada ejercicio desde cómo estabas al empezar el período hasta tus dos últimos días. Arriba, el promedio de cada parte del cuerpo: tócala para ver solo sus ejercicios. Abajo filtras los que suben, se mantienen o bajan.' },
   { go: '/stats/records', prep: () => tourStats(90), el: () => [document.querySelector('.prhero'), document.querySelector('.vit')], title: 'Récords', text: 'La mayor subida de cada parte del cuerpo y cada ejercicio con récord (uno por ejercicio, el último).' },
   { go: '/stats/constancia', prep: () => tourStats(90), el: () => [document.querySelector('#view .sgrid.three'), document.querySelector('.dgw') || document.querySelector('#view .sgrid.three')], title: 'Constancia', text: 'Tu racha, cuántos días entrenas por semana y un calendario con los días que fuiste: más color, más series.' },
@@ -4541,7 +4543,7 @@ function storyData(days) {
   D.unit = st.bk.unit;
   // fuerza
   const prog = st.prog, up = prog.filter((p) => pctCls(p.pct) === 'up'), dn = prog.filter((p) => pctCls(p.pct) === 'dn');
-  D.nUp = up.length; D.nDn = dn.length; D.nEq = prog.length - up.length - dn.length;
+  D.nUp = up.length; D.nDn = dn.length; D.nEq = prog.length - up.length - dn.length; D.nProg = prog.length;
   D.topUp = up.slice(0, 3); D.down = dn.slice().sort((a, b) => a.pct - b.pct).filter((p) => p.pct < -0.03).slice(0, 2);
   D.partTop = partProg(prog).top;
   {
@@ -4555,12 +4557,14 @@ function storyData(days) {
   const bg = topGroup(grp);
   D.bestPR = bg && bg.from ? { x: bg.x, name: X(bg.x).e.name, from: setTxt(bg.from), to: setTxt(bg.to), gain: pgTxt(bg), pct: gainTxt(bg.pg), n: bg.n } : null;
   D.recs = grp.filter((g) => X(g.x)).sort((a, b) => (b.e.d > a.e.d ? 1 : b.e.d < a.e.d ? -1 : b.pg - a.pg)).map((g) => ({ x: g.x, name: X(g.x).e.name, set: setTxt(g.e.s), d: g.e.d, n: g.n }));
+  /* récords por parte, sobre los mismos ejercicios de Fuerza: cada uno queda como récord (superó su mejor marca de siempre),
+     subió (mejor que al empezar, sin llegar a su récord) o igual/bajó. Así los números de las dos escenas calzan. */
   {
-    const ok = (x) => { const k = kindOf(x); return k === 'kg' || k === 'bw' || k === 'assist' || k === 'time'; };
-    const recX = new Set((days ? grp.map((g) => g.x) : prEvents().map((e) => e.x)).filter((x) => X(x))), by = {};
-    S.logs.forEach((l) => { if ((days && (l.d < st.since || l.d > st.until)) || !ok(l.x)) return; const f = X(l.x); if (!f) return; const o = by[f.p.id] || (by[f.p.id] = { pid: f.p.id, name: f.p.name, xs: new Set() }); o.xs.add(l.x); });
-    D.recParts = Object.values(by).map((o) => ({ pid: o.pid, name: o.name, tot: o.xs.size, rec: [...o.xs].filter((x) => recX.has(x)).length })).sort((a, b) => b.rec - a.rec || b.rec / b.tot - a.rec / a.tot || b.tot - a.tot);
-    D.recEx = recX.size; D.recTot = D.recParts.reduce((q, o) => q + o.tot, 0);
+    const prX = new Set((days ? grp.map((g) => g.x) : prEvents().map((e) => e.x)).filter((x) => X(x))), uni = new Map(), by = {};
+    prog.forEach((p) => uni.set(p.x, pctCls(p.pct) === 'up' ? 'up' : 'eq')); prX.forEach((x) => uni.set(x, 'rec'));
+    uni.forEach((v, x) => { const f = X(x); if (!f) return; const o = by[f.p.id] || (by[f.p.id] = { pid: f.p.id, name: f.p.name, rec: 0, up: 0, eq: 0 }); o[v]++; });
+    D.recParts = Object.values(by).map((o) => ({ ...o, tot: o.rec + o.up + o.eq })).sort((a, b) => b.rec - a.rec || b.rec / b.tot - a.rec / a.tot || b.tot - a.tot);
+    D.recN = D.recParts.reduce((q, o) => ({ rec: q.rec + o.rec, up: q.up + o.up, eq: q.eq + o.eq, tot: q.tot + o.tot }), { rec: 0, up: 0, eq: 0, tot: 0 });
   }
   if (!days) { // en Todo: tus marcas más pesadas (1RM estimado), una por ejercicio
     const bx = {}; S.logs.forEach((l) => { if (kindOf(l.x) !== 'kg' || !X(l.x) || !(l.reps > 0)) return; const v = rm1({ kg: l.kg, reps: Math.min(l.reps, 20) }); if (!bx[l.x] || v > bx[l.x].v) bx[l.x] = { v, l }; });
@@ -4572,6 +4576,8 @@ function storyData(days) {
   D.muscTop = ML[0] && ML[0].w > 0.05 ? ML[0] : null; D.muscLow = musLow(st, 6).slice(0, 2); D.dGap = deltGap(st);
   D.muscFew = enough ? ML.filter((m) => MUS_CORE.includes(m.k)).sort((a, b) => a.w - b.w)[0] : null; // el músculo grande con menos series
   D.regW = st.regW;
+  D.mus = ML.filter((m) => m.w > 0.05 || MUS_CORE.includes(m.k)).slice(0, 14);
+  { const lw = enough ? ML.filter((m) => MUS_CORE.includes(m.k) && m.w < 10).sort((a, b) => a.w - b.w)[0] : null; D.musRec = lw ? { ...lw, ex: musEx(lw.k) } : null; }
   // volumen y tiempo
   D.vol = st.vol; D.sets = st.sets; D.avgMin = st.avgMin; D.avgStart = st.avgStart;
   const wmax = Math.max(...st.wd); D.favDay = wmax ? DIAS_L[st.wd.indexOf(wmax)] : null;
@@ -4642,11 +4648,10 @@ function storyData(days) {
     const K0 = D.topUp[0];
     if (K0 && K0.vals.length >= 2) {
       const v = K0.vals, n = v.length, xs = K0.dates.map((d) => Math.round((pd(d) - pd(K0.dates[0])) / 864e5));
-      let sl = (v[n - 1] - v[n - 2]) / Math.max(1, xs[n - 1] - xs[n - 2]);
-      if (sl <= 0 && n >= 3) { // si el último tramo bajó, la tendencia de los últimos 3 puntos
-        const a = xs.slice(-3), b = v.slice(-3), ma = (a[0] + a[1] + a[2]) / 3, mb = (b[0] + b[1] + b[2]) / 3, den = a.reduce((q, x) => q + (x - ma) ** 2, 0);
-        sl = den ? a.reduce((q, x, i) => q + (x - ma) * (b[i] - mb), 0) / den : 0;
-      }
+      // la tendencia: la mediana de las pendientes entre tus últimos puntos (Theil–Sen), así un salto aislado no la dispara
+      const m = Math.min(n, 8), xa = xs.slice(-m), va = v.slice(-m), sls = [];
+      for (let i = 0; i < m; i++) for (let j = i + 1; j < m; j++) if (xa[j] > xa[i]) sls.push((va[j] - va[i]) / (xa[j] - xa[i]));
+      const sl = sls.length ? median(sls) : 0;
       let proj = null;
       if (sl > 0) {
         let h = Math.round(Math.min(28, Math.max(7, xs[n - 1] * 0.5)));
@@ -4714,7 +4719,11 @@ function storyData(days) {
     const cur = new Map(st.parts.map((q) => [q.id, q.n / st.weeks])), old = pv ? new Map(pv.parts.map((q) => [q.id, q.n / pv.weeks])) : null;
     const ids = [...new Set([...st.parts.map((q) => q.id), ...(pv ? pv.parts.map((q) => q.id) : [])])].filter((id) => id !== 'cardio' && P(id) && ((cur.get(id) || 0) > 0.05 || (old && (old.get(id) || 0) > 0.05)));
     ids.sort((a, b) => (ORD.indexOf(a) + 1 || 99) - (ORD.indexOf(b) + 1 || 99));
-    if (ids.length >= 3 && enough) D.radar = ids.slice(0, 9).map((id) => ({ id, name: P(id).name, w: cur.get(id) || 0, o: old ? old.get(id) || 0 : null }));
+    if (ids.length >= 3 && enough) {
+      D.radar = ids.slice(0, 9).map((id) => ({ id, name: P(id).name, w: cur.get(id) || 0, o: old ? old.get(id) || 0 : null }));
+      if (old) { const dd = D.radar.map((q) => ({ ...q, d: q.w - q.o })).sort((a, b) => b.d - a.d); D.partCmp = { hi: dd[0].d >= 0.3 ? dd[0] : null, lo: dd[dd.length - 1].d <= -0.3 ? dd[dd.length - 1] : null }; }
+      else { const s2 = D.radar.slice().sort((a, b) => b.w - a.w); D.partCmp = { top: s2[0], bot: s2[s2.length - 1] }; }
+    }
   }
   // ---- conclusiones: cruzar los datos como lo haría un entrenador (sin repetir lo que ya muestra otra escena) ----
   const ins = [], pwT = nf(st.perWeek, 1), nP = prog.length, stuck = prog.filter((p) => pctCls(p.pct) === 'eq');
@@ -4743,23 +4752,73 @@ function storyData(days) {
   }
   if (stuck.length >= 3 && enough) ins.push([3, 'info', `${stuck.length} ejercicios estancados`, `Como ${stuck[0].name}: cambia el rango de repeticiones o baja 10 % y vuelve a subir.`]);
   if (days && A && A.wTotal - A.wTrained === 0 && A.wTotal >= 4) ins.push([2, 'up', 'No fallaste ninguna semana', `Entrenaste las ${A.wTotal} semanas del período: la constancia es lo que más suma.`]);
+  // cruces más finos: cómo rindes según el descanso de cada parte y la hora (tu mejor serie de cada ejercicio frente a tus sesiones vecinas)
+  if (enough) {
+    const from = !days ? '0000' : iso(new Date(pd(st.until) - Math.max(days, 120) * 864e5)), RS = stResid(from, st.until), mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+    const pdays = {}; S.logs.forEach((l) => { const f = X(l.x); if (f && l.d <= st.until && kindOf(l.x) !== 'cardio') (pdays[f.p.id] || (pdays[f.p.id] = new Set())).add(l.d); });
+    const prevD = {}; Object.entries(pdays).forEach(([pid, set]) => { const a = [...set].sort(); prevD[pid] = new Map(a.map((d, i) => [d, i ? a[i - 1] : null])); });
+    const A1 = [], A2 = []; RS.forEach((q) => { const p0 = prevD[q.pid]?.get(q.d); if (!p0) return; const g = Math.round((pd(q.d) - pd(p0)) / 864e5); if (g <= 2) A1.push(q.r); else if (g <= 10) A2.push(q.r); });
+    if (A1.length >= 12 && A2.length >= 12) { const d = mean(A2) - mean(A1); if (d >= 0.015) ins.push([3, 'info', 'Rindes más con 3 días de descanso', `Cuando dejas 3 días o más entre sesiones de una misma parte, tu fuerza es ${nf(d * 100, 1)} % mayor que con 1 o 2.`]); else if (d <= -0.015) ins.push([3, 'up', 'Entrenar seguido te sienta bien', `Con 1 o 2 días entre sesiones de una misma parte rindes ${nf(-d * 100, 1)} % más que con 3 o más.`]); }
+    const hr = {}; S.logs.forEach((l) => { if (l.d >= from && l.d <= st.until && l.ts) { const h = new Date(l.ts).getHours(); if (hr[l.d] == null || h < hr[l.d]) hr[l.d] = h; } });
+    const M1 = [], M2 = []; RS.forEach((q) => { const h = hr[q.d]; if (h == null) return; if (h >= 5 && h < 12) M1.push(q.r); else if (h >= 17) M2.push(q.r); });
+    if (M1.length >= 15 && M2.length >= 15) { const d = mean(M2) - mean(M1); if (Math.abs(d) >= 0.02) ins.push([2, 'info', d > 0 ? 'Rindes más en la tarde' : 'Rindes más en la mañana', `Tu fuerza es ${nf(Math.abs(d) * 100, 1)} % mayor cuando entrenas ${d > 0 ? 'desde las 17 h' : 'antes del mediodía'}.`]); }
+  }
+  // lo que haces seguido, ¿sube más?
+  if (enough && prog.length >= 6) {
+    const fq = prog.map((p) => ({ pct: p.pct, f: (p.n - (p.pre ? 1 : 0)) / st.weeks })), hi = fq.filter((q) => q.f >= 0.75).map((q) => q.pct), lo = fq.filter((q) => q.f <= 0.4).map((q) => q.pct);
+    if (hi.length >= 3 && lo.length >= 3 && median(hi) - median(lo) >= 0.04) ins.push([3, 'up', 'Lo que haces seguido sube más', `Tus ejercicios de casi todas las semanas subieron ${pctTxt(median(hi))}; los que haces cada tanto, ${pctTxt(median(lo))}.`]);
+  }
+  // ¿en qué momento del entrenamiento llegan tus récords? (primera mitad contra segunda; el del medio no cuenta)
+  if (enough) {
+    const from = !days ? '0000' : iso(new Date(pd(st.until) - Math.max(days, 120) * 864e5)), evs = prEvents().filter((e) => e.d >= from && e.d <= st.until), byD = {};
+    S.logs.forEach((l) => { if (l.d >= from && l.d <= st.until && kindOf(l.x) !== 'cardio') (byD[l.d] || (byD[l.d] = [])).push(l); });
+    let a = 0, b = 0; const ord = {};
+    evs.forEach((e) => { const o = ord[e.d] || (ord[e.d] = [...new Set((byD[e.d] || []).slice().sort(byTs).map((l) => l.x))]); if (o.length < 3) return; const i = o.indexOf(e.x), mid = (o.length - 1) / 2; if (i < 0 || i === mid) return; if (i < mid) a++; else b++; });
+    if (a + b >= 10 && a / (a + b) >= 0.68) ins.push([3, 'info', 'Tus récords llegan al comienzo', `${a} de ${a + b} fueron en la primera mitad del entrenamiento: pon primero lo que más quieres subir.`]);
+    else if (a + b >= 10 && b / (a + b) >= 0.68) ins.push([2, 'info', 'Tus récords llegan al final', `${b} de ${a + b} fueron en la segunda mitad: llegas bien calentado a tus últimos ejercicios.`]);
+  }
   if (D.muscLow[0] && !D.radar) ins.push([4, 'warn', `${D.muscLow[0].name}: ${nf(D.muscLow[0].w, 1)} series por semana`, `Para que un músculo crezca suelen recomendarse 10 o más.${D.muscLow[1] ? ` También ${D.muscLow[1].name.toLowerCase()} (${nf(D.muscLow[1].w, 1)}).` : ''}`]);
   D.ins = ins.sort((a, b) => b[0] - a[0]).slice(0, 3).map((x) => x.slice(1));
+  // ---- la próxima vez: lo que te toca en tus ejercicios principales (el mismo motor que te guía en el gym) ----
+  {
+    const cnt = {}; S.logs.forEach((l) => { if (l.d >= st.since && l.d <= st.until && X(l.x) && ['kg', 'bw', 'assist'].includes(kindOf(l.x))) cnt[l.x] = (cnt[l.x] || 0) + 1; });
+    const cand = [], pr = { up: 0, reps: 1, down: 2, hold: 3, back: 4 };
+    Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 10).forEach(([x]) => {
+      const ls = S.logs.filter((l) => l.x === x), lastD = ls.reduce((m, l) => (l.d > m ? l.d : m), ''); if (daysAgo(lastD) > 28) return;
+      let T = null; try { T = exNext(x); } catch (e) {} if (!T || T.first || T.reps == null) return;
+      cand.push({ x, name: X(x).e.name, pid: X(x).p.id, T, sets: ls.filter((l) => l.d === lastD).sort(byTs), lastD, o: cand.length });
+    });
+    // primero lo que sube, sin repetir parte si se puede
+    const out = [], seen = new Set();
+    cand.slice().sort((a, b) => (pr[a.T.mode] ?? 5) - (pr[b.T.mode] ?? 5) || a.o - b.o).forEach((q) => { if (out.length < 4 && !seen.has(q.pid)) { out.push(q); seen.add(q.pid); } });
+    cand.forEach((q) => { if (out.length < 4 && !out.includes(q)) out.push(q); });
+    D.next = out.length >= 2 ? out.sort((a, b) => a.o - b.o) : null;
+  }
   // ---- plan para el próximo período: tres pasos concretos, el más útil primero ----
   const plan = [], add = (t, d) => { if (plan.length < 3 && !plan.some((p) => p[0] === t)) plan.push([t, d]); };
   if (st.perWeek < 2.5) add('Entrena 3 días por semana', `Hoy vas en ${pwT}: la constancia es lo que más suma.`);
   if (D.recov[0]) add(`Recupera ${D.recov[0].name}`, `Vuelve a ${setTxt(D.recov[0].s0, true)}: es una marca que ya hiciste.`);
+  if (D.musRec) { const R0 = D.musRec; let ex = R0.ex.map((q) => q.name.toLowerCase()); if (ex.join(' o ').length > 30) ex = ex.slice(0, 1); add(`Más series de ${R0.name.toLowerCase()}`, `${nf(R0.w, 1)} de 10 series por semana.${ex.length ? ` Suma ${ex.join(' o ')}: 2 o 3 series, 2 días a la semana.` : ''}`); }
   if (D.bal) add(`Más series de ${D.bal.less.toLowerCase()}`, `Suma 2 o 3 por semana para equilibrar con ${D.bal.more.toLowerCase()}.`);
-  if (D.muscLow[0]) add(`Más series de ${D.muscLow[0].name.toLowerCase()}`, `Apunta a 10 o más por semana (hoy ${nf(D.muscLow[0].w, 1)}).`);
   if (D.dGap) add(`Trabaja el hombro ${D.dGap.head}`, `Hoy ${nf(D.dGap.w, 1)} series por semana. Suma ${D.dGap.ex}: 2 o 3 series, dos veces por semana.`);
   if (D.freqLow) add(`${D.freqLow.name} 2 veces por semana`, 'Reparte sus series en dos días en vez de uno.');
-  { let near = null; try { near = nearPRs()[0]; } catch (e) {} if (near) add(`Rompe tu récord en ${near.name}`, `Estás muy cerca: prueba ${tgtTxt(near.t)}.`); }
+  if (!D.next) { let near = null; try { near = nearPRs()[0]; } catch (e) {} if (near) add(`Rompe tu récord en ${near.name}`, `Estás muy cerca: prueba ${tgtTxt(near.t)}.`); }
   if (pv && pv.perWeek - st.perWeek >= 0.3) add('Recupera tu ritmo', `Vuelve a los ${nf(pv.perWeek, 1)} días por semana.`);
   if (stuck.length) add(`Destraba ${stuck[0].name}`, 'Baja 10 % el peso, cuida la técnica y vuelve a subir de a poco.');
   if (D.rr && D.rr.p[0] < 0.1) add('Una serie pesada por ejercicio', 'En los básicos, haz una serie de 3 a 6 repeticiones.');
   if (plan.length < 2) add('Sigue sumando', 'Sube de a poco los pesos manteniendo la técnica.');
   D.plan = plan.map(([t, d]) => [t, cap(d)]);
   return D;
+}
+/* cómo rindes cada día: tu mejor serie de cada ejercicio frente a tus sesiones vecinas (±2) de ese mismo ejercicio */
+function stResid(since, until) {
+  const B = bodyKg(), byX = {}, out = [];
+  S.logs.forEach((l) => { const k = kindOf(l.x); if ((k === 'kg' || k === 'bw' || k === 'assist') && l.d <= until) (byX[l.x] || (byX[l.x] = [])).push(l); });
+  Object.entries(byX).forEach(([x, ls]) => {
+    const f = X(x); if (!f) return; const dd = byDay(ls); if (dd.length < 5) return; const k = kindOf(x), cap = dd.map((d) => Math.max(...d.sets.map((s) => capOf(k, s, B))));
+    dd.forEach((d, i) => { if (d.d < since) return; const nb = cap.slice(Math.max(0, i - 2), i).concat(cap.slice(i + 1, i + 3)); if (nb.length < 2) return; const r = cap[i] / median(nb) - 1; if (Math.abs(r) <= 0.25) out.push({ x, pid: f.p.id, d: d.d, r }); });
+  });
+  return out;
 }
 /* ---- dibujo ---- */
 const SE = { out: (p) => 1 - Math.pow(1 - p, 3), io: (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2), back: (p) => 1 + 2.2 * Math.pow(p - 1, 3) + 1.2 * Math.pow(p - 1, 2) };
@@ -4862,6 +4921,42 @@ function stCal(c, t, C, days, top = 610, H = 440) {
   stIn(c, t, 1.9, () => { stText(c, 'Menos', 60 + lw, ly + 8, { size: 20, w: 600, color: STC.mu }); COL.forEach((q, i) => { c.fillStyle = q; stRR(c, 60 + lw + 70 + i * 30, ly - 12, 22, 22, 5); c.fill(); }); stText(c, 'más series', 60 + lw + 70 + 4 * 30 + 4, ly + 8, { size: 20, w: 600, color: STC.mu }); });
   return ly;
 }
+/* 90 días: un calendario de verdad (cada fila es una semana, de lunes a domingo, con el número de cada día;
+   los meses se alternan en tono) y al lado, cuántos días entrenaste en cada mes */
+function stCalQ(c, t, C, top, H) {
+  const a = pd(C.a), b = pd(C.b), m0 = monday(C.a), nW = Math.floor((b - m0) / 864e5 / 7) + 1, WD = 'LMMJVSD';
+  const lvl = (n) => (!n ? 0 : n <= C.q1 ? 1 : n <= C.q2 ? 2 : 3), COL = ['#1f1d1b', '#5a4a1e', '#b0831c', STC.yl], ALT = '#2a2623';
+  const hd = 38, gap = 5, cs = Math.min(nW <= 8 ? 50 : 46, (H - hd - gap * (nW - 1)) / nW), x0 = 112, gw = 7 * cs + 6 * gap, dl = 1.2 / (nW + 7);
+  top += Math.max(0, (H - (hd + nW * (cs + gap) + 40)) / 2 - 30); const y0 = top + hd; // con pocas semanas, el calendario queda al centro
+  stIn(c, t, 0.5, () => WD.split('').forEach((L, k) => stText(c, L, x0 + k * (cs + gap) + cs / 2, top + 22, { size: 22, w: 700, color: k >= 5 ? '#7d7770' : STC.mu, align: 'center' })));
+  const months = [];
+  for (let r = 0; r < nW; r++) for (let k = 0; k < 7; k++) {
+    const d = new Date(m0); d.setDate(d.getDate() + r * 7 + k); if (d < a || d > b) continue;
+    const key = d.getFullYear() * 12 + d.getMonth(), ds = iso(d); let M = months[months.length - 1];
+    if (!M || M.key !== key) months.push((M = { key, m: d.getMonth(), r0: r, r1: r, n: 0, tot: 0 }));
+    M.r1 = r; M.tot++; if (C.sets[ds]) M.n++;
+    const lv = lvl(C.sets[ds]), x = x0 + k * (cs + gap), y = y0 + r * (cs + gap), p = SE.back(spr(t, 0.6 + (r + k) * dl, 0.45)); if (p <= 0) continue;
+    const sz = cs * Math.min(1.08, p), rr = Math.min(10, sz / 4), xx = x + (cs - sz) / 2, yy = y + (cs - sz) / 2;
+    c.fillStyle = lv ? COL[lv] : months.length % 2 ? COL[0] : ALT; stRR(c, xx, yy, sz, sz, rr); c.fill();
+    if (ds === C.b) { c.strokeStyle = STC.tx; c.lineWidth = 2.5; stRR(c, xx, yy, sz, sz, rr); c.stroke(); }
+    if (p > 0.85) stText(c, String(d.getDate()), x + cs / 2, y + cs / 2 + Math.min(20, cs * 0.44) * 0.36, { size: Math.min(20, cs * 0.44), w: d.getDate() === 1 ? 800 : 600, color: lv >= 2 ? '#1a1208' : lv ? STC.tx : '#77706a', align: 'center' });
+  }
+  // el mes a la izquierda (en la fila de su día 1) y sus días entrenados a la derecha
+  const px = x0 + gw + 34, rowY = (r) => y0 + r * (cs + gap);
+  months.forEach((M, i) => stIn(c, t, 1.3 + i * 0.15, () => {
+    stText(c, cap(MES3[M.m]), x0 - 14, rowY(M.r0) + cs / 2 + 8, { size: 22, w: 700, color: STC.mu, align: 'right' });
+  }));
+  const ys = months.map((M) => (rowY(M.r0) + rowY(M.r1) + cs) / 2); for (let i = 1; i < ys.length; i++) ys[i] = Math.max(ys[i], ys[i - 1] + 84);
+  months.forEach((M, i) => stIn(c, t, 1.5 + i * 0.18, () => {
+    const y = Math.min(top + H - 40, ys[i]);
+    stText(c, cap(MESES[M.m]), px, y - 14, { size: 22, w: 700, color: STC.mu, max: STW - 40 - px });
+    const f = stText(c, String(M.n), px, y + 34, { size: 46, w: 800, cond: true, color: M.n ? STC.yl : STC.mu }); c.font = `800 ${f}px ${ST_COND}`;
+    stText(c, `de ${M.tot} ${M.tot === 1 ? 'día' : 'días'}`, px + c.measureText(String(M.n)).width + 10, y + 32, { size: 22, w: 600, color: STC.mu, max: STW - 50 - px - c.measureText(String(M.n)).width });
+  }));
+  const ly = y0 + nW * (cs + gap) + 22;
+  stIn(c, t, 1.9, () => { stText(c, 'Menos', x0, ly + 8, { size: 20, w: 600, color: STC.mu }); COL.forEach((q, i) => { c.fillStyle = q; stRR(c, x0 + 70 + i * 30, ly - 12, 22, 22, 5); c.fill(); }); stText(c, 'más series', x0 + 70 + 4 * 30 + 4, ly + 8, { size: 20, w: 600, color: STC.mu }); });
+  return ly;
+}
 /* ---- escenas ---- */
 // íconos simples dibujados en el canvas
 function stGlyph(c, kind, x, y, r) {
@@ -4900,7 +4995,7 @@ function storyScenes(D, img) {
     if (D.bw && Math.abs(D.bw.cur - D.bw.first) >= 0.1) stIn(c, t, 2.4, () => stText(c, `Peso corporal: ${nf(D.bw.first)} → ${nf(D.bw.cur)} kg`, 60, 1190, { size: 30, w: 600, color: STC.mu, max: 600 }));
   } });
   // 3. tus números contra el período anterior
-  if (D.board && D.board.length) S_.push({ dur: 7, col: '#6aa8ff', at: [620, 300], draw(c, t) {
+  if (D.board && D.board.length) S_.push({ dur: 7, dense: 1, col: '#6aa8ff', at: [620, 300], draw(c, t) {
     stLabel(c, t, 'TUS NÚMEROS', '#8fbcff');
     stIn(c, t, 0.15, () => stText(c, 'Comparado con el período anterior', 60, 310, { size: 30, w: 600, color: STC.mu }));
     const n = D.board.length, rh = Math.min(108, Math.floor(830 / n)), y0 = 350;
@@ -4920,10 +5015,16 @@ function storyScenes(D, img) {
   // 4. constancia: días por semana y el calendario del período
   S_.push({ dur: 6, col: STC.yl, at: [200, 700], draw(c, t) {
     stLabel(c, t, 'CONSTANCIA', STC.yl);
-    stIn(c, t, 0.2, () => { const f = stText(c, nf(st.perWeek, 1), 60, 450, { size: 200, w: 800, cond: true }); c.font = `800 ${f}px ${ST_COND}`; const w = c.measureText(nf(st.perWeek, 1)).width; stText(c, nf(st.perWeek, 1) === '1' ? 'día' : 'días', 80 + w, 380, { size: 44, w: 600 }); stText(c, 'por semana', 80 + w, 430, { size: 44, w: 600 }); });
-    if (D.pv) stIn(c, t, 0.5, () => { const d = st.perWeek - D.pv.perWeek, upd = d >= 0.15, eqd = Math.abs(d) < 0.15, col = eqd ? STC.mu : upd ? STC.up : STC.dn; const s = eqd ? 'igual que el período anterior' : `${upd ? '+' : '−'}${nf(Math.abs(d), 1)} vs. el período anterior`; c.fillStyle = col + '22'; c.font = `700 30px ${ST_BAR}`; const w = c.measureText(s).width + 40; stRR(c, 60, 480, w, 54, 27); c.fill(); stText(c, s, 80, 517, { size: 30, w: 700, color: col }); });
+    const q = D.cal && D.days > 31, Y = q ? { n: 400, sz: 150, a: 342, b: 388, ws: 40, p: 420 } : { n: 450, sz: 200, a: 380, b: 430, ws: 44, p: 480 }; // 90 días: encabezado compacto, así el calendario se lee
+    stIn(c, t, 0.2, () => { const f = stText(c, nf(st.perWeek, 1), 60, Y.n, { size: Y.sz, w: 800, cond: true }); c.font = `800 ${f}px ${ST_COND}`; const w = c.measureText(nf(st.perWeek, 1)).width; stText(c, nf(st.perWeek, 1) === '1' ? 'día' : 'días', 80 + w, Y.a, { size: Y.ws, w: 600 }); stText(c, 'por semana', 80 + w, Y.b, { size: Y.ws, w: 600 }); });
+    if (D.pv) stIn(c, t, 0.5, () => { const d = st.perWeek - D.pv.perWeek, upd = d >= 0.15, eqd = Math.abs(d) < 0.15, col = eqd ? STC.mu : upd ? STC.up : STC.dn; const s = eqd ? 'igual que el período anterior' : `${upd ? '+' : '−'}${nf(Math.abs(d), 1)} vs. el período anterior`; c.fillStyle = col + '22'; c.font = `700 30px ${ST_BAR}`; const w = c.measureText(s).width + 40; stRR(c, 60, Y.p, w, 54, 27); c.fill(); stText(c, s, 80, Y.p + 37, { size: 30, w: 700, color: col }); });
     let yEnd = 1060;
-    if (D.cal) yEnd = stCal(c, t, D.cal, D.days, 590, D.days <= 31 ? 470 : 420) + 30;
+    if (q) {
+      const ly = stCalQ(c, t, D.cal, 494, 660), yr = Math.min(1246, ly + 62);
+      stIn(c, t, 2.4, () => { const s1 = st.cur >= 2 ? `${nf(st.cur, 0)} semanas de racha` : `Mejor racha: ${plural(st.best, 'semana', 'semanas')}`, f = stText(c, s1, 60, yr, { size: 40, w: 800, cond: true, max: 600 }); c.font = `800 ${f}px ${ST_COND}`; if (st.cur >= 2) stText(c, st.cur >= st.best ? '· tu mejor racha' : `· mejor: ${st.best}`, 72 + c.measureText(s1).width, yr - 2, { size: 26, w: 500, color: STC.mu, max: 600 - c.measureText(s1).width }); });
+      return;
+    }
+    if (D.cal) yEnd = stCal(c, t, D.cal, D.days, 590, 470) + 30;
     else {
       const bins = D.bins, n = bins.length, x0 = 60, x1 = STW - 60, top = 670, bot = 1010, gap = n > 10 ? 8 : 14, bw = (x1 - x0 - gap * (n - 1)) / n;
       const mx = Math.max(D.unit === 'semana' ? 7 : 1, ...bins.map((q) => q.v)), best = bins.reduce((bi, q, i) => (q.v > bins[bi].v ? i : bi), 0);
@@ -4955,7 +5056,7 @@ function storyScenes(D, img) {
       if (fm != null) { const s0 = pctTxt(fm); stText(c, s0, 60, 400, { size: 130, w: 800, cond: true, color: pctCls(fm) === 'dn' ? '#8fbcff' : '#FF7A55', max: 330 }); stText(c, all ? 'promedio desde que empezaste' : 'promedio del período', 64, 444, { size: 24, w: 600, color: STC.mu, max: 330 }); }
       else stWrap(c, 'Cómo cambió tu fuerza', 60, 360, { size: 60, w: 800, cond: true, max: 330, lh: 60, lines: 2 });
     });
-    stIn(c, t, 0.4, () => { [[D.nUp, 'suben', '#FF5A3D'], [D.nEq, 'igual', '#8b857d'], [D.nDn, 'bajan', ST_COLD[1]]].forEach(([v, l, col], i) => { const y = 322 + i * 48; c.fillStyle = col; c.beginPath(); c.arc(430, y - 9, 9, 0, 7); c.fill(); stText(c, `${v} ${l}`, 452, y, { size: 30, w: 700, max: 210 }); }); });
+    stIn(c, t, 0.4, () => { stText(c, `De tus ${D.nProg} ejercicios`, 420, 284, { size: 22, w: 600, color: STC.mu, max: 240 }); [[D.nUp, 'suben', '#FF5A3D'], [D.nEq, 'igual', '#8b857d'], [D.nDn, 'bajan', ST_COLD[1]]].forEach(([v, l, col], i) => { const y = 322 + i * 48; c.fillStyle = col; c.beginPath(); c.arc(430, y - 9, 9, 0, 7); c.fill(); stText(c, `${v} ${l}`, 452, y, { size: 30, w: 700, max: 210 }); }); });
     const hasFig = img.pbf && img.pbb, fy = 470, fh = hasFig ? 336 : 0, eqT = (g) => (pctCls(g.pct) === 'eq' ? 'sin cambio' : pctTxt(g.pct));
     if (hasFig) {
       const p = SE.out(spr(t, 0.5, 1)), w = (img.pbf.width / img.pbf.height) * fh;
@@ -5022,14 +5123,15 @@ function storyScenes(D, img) {
     // inicio
     stIn(c, t, 0.8, () => { const [x, y] = ptAt(0); c.fillStyle = STC.tx; c.beginPath(); c.arc(x, y, 9, 0, 7); c.fill(); if (kg) stPill(c, kgT(v[0]), x + 30, y - 40, { size: 22, color: STC.tx }); });
     // hoy
-    stIn(c, t, 2.5, (pp) => { const [x, y] = ptAt(ib); c.fillStyle = STC.up + '33'; c.beginPath(); c.arc(x, y, 12 + 10 * pp, 0, 7); c.fill(); c.fillStyle = STC.up; c.beginPath(); c.arc(x, y, 11, 0, 7); c.fill(); if (kg) stPill(c, kgT(v[ib]), x - (ib < n - 1 ? 20 : 0), y - 46, { size: 26, bg: STC.up, color: '#06210f' }); });
+    const hoyAt = () => { const [x, y] = ptAt(ib); c.font = `800 26px ${ST_BAR}`; const w = c.measureText(kgT(v[ib])).width + 26 * 1.1; return PJ ? [Math.max(24 + w / 2, x - w / 2 - 20), y - 34] : [x - (ib < n - 1 ? 20 : 0), y - 46]; };
+    stIn(c, t, 2.5, (pp) => { const [x, y] = ptAt(ib); c.fillStyle = STC.up + '33'; c.beginPath(); c.arc(x, y, 12 + 10 * pp, 0, 7); c.fill(); c.fillStyle = STC.up; c.beginPath(); c.arc(x, y, 11, 0, 7); c.fill(); if (kg) { const [hx, hy] = hoyAt(); stPill(c, kgT(v[ib]), hx, hy, { size: 26, bg: STC.up, color: '#06210f' }); } });
     // proyección: sigue la última línea
     if (PJ) {
       const q = SE.io(spr(t, 3.1, 1.2)), [xa, ya] = ptAt(n - 1), xb = X_(span + PJ.h), yb = Y_(PJ.v);
       if (q > 0) { c.save(); c.setLineDash([12, 12]); c.lineDashOffset = -t * 30; c.lineWidth = 6; c.lineCap = 'round'; c.strokeStyle = STC.yl; c.beginPath(); c.moveTo(xa, ya); c.lineTo(xa + (xb - xa) * q, ya + (yb - ya) * q); c.stroke(); c.restore(); }
       if (q >= 1) stIn(c, t, 4.3, () => { c.strokeStyle = STC.yl; c.lineWidth = 4; c.beginPath(); c.arc(xb, yb, 10, 0, 7); c.stroke(); if (kg) { // la etiqueta de la proyección no tapa la de hoy
         const box = (txt, x, y, sz) => { c.font = `800 ${sz}px ${ST_BAR}`; const w = c.measureText(txt).width + sz * 1.1, h = sz * 1.7, xx = Math.max(24, Math.min(STW - 24 - w, x - w / 2)); return [xx, y - h / 2, xx + w, y + h / 2]; };
-        const [gx0, gy0] = ptAt(ib), G = box(kgT(v[ib]), gx0 - (ib < n - 1 ? 20 : 0), gy0 - 46, 26), lab = `≈ ${kgT(PJ.v)}`;
+        const [gx0, gy0] = hoyAt(), G = box(kgT(v[ib]), gx0, gy0, 26), lab = `≈ ${kgT(PJ.v)}`;
         const cand = [[xb + 6, yb + 48], [xb + 6, yb - 46], [R - 62, yb + 48], [R - 62, yb - 46], [R - 62, yb + 96], [xb + 6, yb + 96], [R - 62, yb + 144]].filter(([, y]) => y > T + 10 && y < B - 16);
         const hit = (Q) => !(Q[2] < G[0] - 4 || Q[0] > G[2] + 4 || Q[3] < G[1] - 4 || Q[1] > G[3] + 4), pick = cand.find(([x, y]) => !hit(box(lab, x, y, 24))) || cand[0] || [xb + 6, yb + 48];
         stPill(c, lab, pick[0], pick[1], { size: 24, bg: '#2b2410', color: STC.yl, stroke: STC.yl + '88' });
@@ -5044,7 +5146,7 @@ function storyScenes(D, img) {
     });
     const hT = (h) => (h >= 14 ? `${Math.round(h / 7)} semanas` : plural(h, 'día', 'días'));
     if (PJ) stIn(c, t, 4.5, () => { stText(c, 'Si sigues esta línea', 60, 1160, { size: 26, w: 600, color: STC.mu }); stText(c, `${pctTxt(PJ.g)} en ${hT(PJ.h)}${kg ? ` · ≈ ${nf(PJ.v, 0)} kg de 1RM` : ''}`, 60, 1208, { size: 40, w: 800, cond: true, color: STC.yl, max: 600 }); });
-    else stIn(c, t, 4.0, () => stWrap(c, 'Tu último entrenamiento quedó un poco abajo: es normal. Lo importante es la línea completa.', 60, 1170, { size: 28, w: 600, color: STC.mu, max: 600, lh: 36, lines: 2 }));
+    else stIn(c, t, 4.0, () => stWrap(c, n >= 2 && v[n - 1] < v[n - 2] ? 'Tu último entrenamiento quedó un poco abajo: es normal. Lo importante es la línea completa.' : 'Estable en tus últimas sesiones: buen momento para subir el peso o sumar una rep.', 60, 1170, { size: 28, w: 600, color: STC.mu, max: 600, lh: 36, lines: 2 }));
   } });
   // 6b. a recuperar: lo que bajó de verdad, con la meta de volver a tu marca
   if (D.recov && D.recov.length) S_.push({ dur: 6.4, col: '#4f86b8', at: [200, 500], draw(c, t) {
@@ -5064,37 +5166,47 @@ function storyScenes(D, img) {
     const yb = 420 + D.recov.length * 236 + 40;
     if (yb < 1180) stIn(c, t, 1.6, () => stWrap(c, 'Recuperar una marca suele ser más rápido que lograrla la primera vez. Baja un poco el peso, cuida la técnica y vuelve a subir.', 60, yb + 10, { size: 27, w: 600, color: '#d8d2cb', max: 600, lh: 35, lines: 3 }));
   } });
-  // 7. récords: cuántos y en qué partes del cuerpo (cada ejercicio cuenta una vez, sobre los ejercicios que hiciste)
-  const RP = (D.recParts || []).filter((o) => o.tot), RH = all ? D.heavy || [] : [], nR = all ? D.nPRall : D.nPR;
-  if (nR || RH.length) S_.push({ dur: 6.4, col: STC.yl, at: [360, 420], draw(c, t) {
+  // 7. récords: cuántos ejercicios superaron su mejor marca de siempre y en qué partes (los mismos ejercicios de Fuerza)
+  const RP = (D.recParts || []).filter((o) => o.tot), RN = D.recN || { rec: 0, up: 0, eq: 0, tot: 0 }, RH = all ? D.heavy || [] : [], nR = RN.rec;
+  // una marca por ejercicio: estrella = récord, flecha = subió sin llegar a su récord, punto = igual o bajó
+  const mark = (c, kind, x, y, q = 1, sc = 1) => {
+    c.save(); c.translate(x, y); c.scale(q * sc, q * sc);
+    if (kind === 'rec') { c.fillStyle = STC.yl; c.shadowColor = STC.yl + '88'; c.shadowBlur = 10; c.beginPath(); for (let j = 0; j < 10; j++) { const a = -Math.PI / 2 + (j * Math.PI) / 5, r = j % 2 ? 6 : 13; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); c.fill(); }
+    else if (kind === 'up') { c.fillStyle = '#FF7A55'; c.beginPath(); c.moveTo(0, -10); c.lineTo(10, 7); c.lineTo(-10, 7); c.closePath(); c.fill(); }
+    else { c.fillStyle = '#5c5751'; c.beginPath(); c.arc(0, 0, 6, 0, 7); c.fill(); }
+    c.restore();
+  };
+  if (RP.length || RH.length) S_.push({ dur: 6.6, dense: 1, col: STC.yl, at: [360, 420], draw(c, t) {
     if (t > 0.6 && nR) stConfetti(c, t - 0.6, 40);
     stLabel(c, t, 'RÉCORDS', STC.yl);
     const p = SE.back(spr(t, 0.3, 0.9));
-    c.save(); c.translate(360, 400); c.rotate(t * 0.25); c.globalAlpha *= 0.14 * Math.min(1, p);
-    for (let i = 0; i < 12; i++) { c.rotate(Math.PI / 6); c.fillStyle = STC.yl; c.beginPath(); c.moveTo(0, 0); c.lineTo(-30, -300); c.lineTo(30, -300); c.closePath(); c.fill(); }
+    c.save(); c.translate(360, 390); c.rotate(t * 0.25); c.globalAlpha *= 0.14 * Math.min(1, p);
+    for (let i = 0; i < 12; i++) { c.rotate(Math.PI / 6); c.fillStyle = STC.yl; c.beginPath(); c.moveTo(0, 0); c.lineTo(-30, -280); c.lineTo(30, -280); c.closePath(); c.fill(); }
     c.restore();
-    c.save(); c.translate(360, 470); c.scale(Math.max(0.01, p), Math.max(0.01, p));
-    if (nR) stText(c, stNum(stCount(nR, t, 0.3)), 0, 0, { size: 220, w: 800, cond: true, align: 'center', color: STC.yl, max: 620 });
-    else stText(c, 'Tus primeras marcas', 0, -20, { size: 76, w: 800, cond: true, align: 'center', color: STC.yl, max: 600 });
+    c.save(); c.translate(360, 440); c.scale(Math.max(0.01, p), Math.max(0.01, p));
+    if (nR) stText(c, stNum(stCount(nR, t, 0.3)), 0, 0, { size: 190, w: 800, cond: true, align: 'center', color: STC.yl, max: 620 });
+    else stText(c, RN.tot ? 'Sin récords esta vez' : 'Tus primeras marcas', 0, -20, { size: 76, w: 800, cond: true, align: 'center', color: STC.yl, max: 600 });
     c.restore();
-    stIn(c, t, 0.9, () => stText(c, !nR ? 'el punto de partida para tus récords' : all ? (nR === 1 ? 'récord batido' : 'récords batidos') : nR === 1 ? 'ejercicio con récord' : 'ejercicios con récord', 360, 532, { size: 40, w: 600, align: 'center', max: 600 }));
-    if (nR && RP.length) {
-      // por parte: una estrella por ejercicio que hiciste; dorada si le batiste el récord
-      const L = RP.slice(0, 8), rh = Math.min(66, 520 / L.length), y0 = 612;
-      stIn(c, t, 1.2, () => { stText(c, 'Ejercicios con récord, por parte del cuerpo', 60, y0, { size: 26, w: 700, color: STC.tx, max: 600 }); stText(c, `${D.recEx} de los ${D.recTot} ejercicios que hiciste${all ? '' : ' en el período'}`, 60, y0 + 32, { size: 22, w: 600, color: STC.mu, max: 600 }); });
+    stIn(c, t, 0.9, () => {
+      stText(c, nR ? (nR === 1 ? 'ejercicio con récord' : 'ejercicios con récord') : !RN.tot ? 'el punto de partida para tus récords' : RN.up ? `pero ${RN.up === 1 ? 'un ejercicio subió' : `${RN.up} ejercicios subieron`}: el récord viene` : 'sigue sumando: el récord llega', 360, 500, { size: nR ? 40 : 32, w: 600, align: 'center', max: 600 });
+      if (nR) stText(c, `superaron su mejor marca de siempre${all && D.nPRall > nR ? ` · ${nf(D.nPRall, 0)} récords en total` : ''}`, 360, 540, { size: 24, w: 600, align: 'center', color: STC.mu, max: 600 });
+    });
+    if (RP.length) {
+      const L = RP.slice(0, 8), y0 = 600, rh = Math.min(62, 440 / L.length);
+      stIn(c, t, 1.2, () => stText(c, `De tus ${RN.tot} ejercicios${all ? '' : ' del período'}, por parte del cuerpo`, 60, y0, { size: 26, w: 700, color: STC.tx, max: 600 }));
       L.forEach((o, i) => stIn(c, t, 1.4 + i * 0.12, () => {
-        const y = y0 + 50 + i * rh, ic = img['pi_' + o.pid], cy = y + rh / 2;
+        const y = y0 + 18 + i * rh, ic = img['pi_' + o.pid], cy = y + rh / 2;
         if (ic) { const h0 = rh - 12, w0 = (ic.width / ic.height) * h0; c.drawImage(ic, 92 - w0 / 2, cy - h0 / 2, w0, h0); }
         stText(c, o.name, 124, cy + 9, { size: 26, w: 700, max: 150, color: o.rec ? STC.tx : STC.mu });
-        const nS = Math.min(o.tot, 9), sx = 290, sg = Math.min(34, 290 / Math.max(1, nS));
-        for (let k = 0; k < nS; k++) { const on = k < o.rec, q = SE.back(spr(t, 1.6 + i * 0.12 + k * 0.06, 0.4)); if (q <= 0) continue; c.save(); c.translate(sx + k * sg + sg / 2, cy); c.scale(q, q);
-          if (on) { c.fillStyle = STC.yl; c.shadowColor = STC.yl + '88'; c.shadowBlur = 10; } else { c.strokeStyle = '#4a4440'; c.lineWidth = 2; }
-          c.beginPath(); for (let j = 0; j < 10; j++) { const a = -Math.PI / 2 + (j * Math.PI) / 5, rr = j % 2 ? 6 : 13; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } c.closePath(); on ? c.fill() : c.stroke(); c.restore(); }
-        if (o.tot > nS) stText(c, `+${o.tot - nS}`, sx + nS * sg + 4, cy + 8, { size: 20, w: 700, color: STC.mu });
+        const ks = [...Array(o.rec).fill('rec'), ...Array(o.up).fill('up'), ...Array(o.eq).fill('eq')], nS = Math.min(ks.length, 9), sx = 290, sg = Math.min(34, 290 / Math.max(1, nS));
+        for (let k = 0; k < nS; k++) { const q = SE.back(spr(t, 1.6 + i * 0.12 + k * 0.05, 0.4)); if (q > 0) mark(c, ks[k], sx + k * sg + sg / 2, cy, q); }
+        if (ks.length > nS) stText(c, `+${ks.length - nS}`, sx + nS * sg + 4, cy + 8, { size: 20, w: 700, color: STC.mu });
         stText(c, `${o.rec}/${o.tot}`, 660, cy + 10, { size: 30, w: 800, cond: true, align: 'right', color: o.rec ? STC.yl : STC.mu });
       }));
-      const yl = y0 + 50 + L.length * rh + 34;
-      if (yl < 1250) stIn(c, t, 2.4, () => { const star = (x, on) => { c.beginPath(); for (let j = 0; j < 10; j++) { const a = -Math.PI / 2 + (j * Math.PI) / 5, rr = j % 2 ? 4.5 : 10; c.lineTo(x + Math.cos(a) * rr, yl - 7 + Math.sin(a) * rr); } c.closePath(); if (on) { c.fillStyle = STC.yl; c.fill(); } else { c.strokeStyle = '#6a625c'; c.lineWidth = 1.8; c.stroke(); } }; star(72, true); stText(c, 'con récord', 90, yl, { size: 21, w: 600, color: STC.mu }); star(230, false); stText(c, `sin récord${all ? '' : ' en el período'} (cada estrella es un ejercicio)`, 248, yl, { size: 21, w: 600, color: STC.mu, max: 420 }); });
+      // leyenda con los totales: suman los mismos ejercicios de Fuerza
+      const lg = [['rec', `${RN.rec} con récord`, ''], ['up', `${RN.up} ${RN.up === 1 ? 'subió' : 'subieron'}`, 'sin llegar a su récord'], ['eq', `${RN.eq} igual o ${RN.eq === 1 ? 'bajó' : 'bajaron'}`, '']].filter((q) => +q[1].split(' ')[0] > 0); if (lg.length === 1) lg.length = 0; // con una sola clase, la leyenda sobra
+      let yl = y0 + 18 + L.length * rh + 40;
+      if (yl + (lg.length - 1) * 38 < 1256) stIn(c, t, 2.5, () => lg.forEach(([k, a, b], i) => { const y = yl + i * 38; mark(c, k, 74, y - 8, 1, 0.9); const f = stText(c, a, 98, y, { size: 24, w: 800, color: k === 'rec' ? STC.yl : k === 'up' ? '#FF9A7A' : STC.mu }); c.font = `800 ${f}px ${ST_BAR}`; if (b) stText(c, b, 108 + c.measureText(a).width, y, { size: 22, w: 500, color: STC.mu, max: 552 - c.measureText(a).width }); }));
     } else if (RH.length) {
       stIn(c, t, 1.3, () => stText(c, 'Lo más pesado que levantaste', 60, 610, { size: 26, w: 600, color: STC.mu, max: 600 }));
       RH.forEach((r, i) => stIn(c, t, 1.5 + i * 0.22, () => {
@@ -5105,27 +5217,19 @@ function storyScenes(D, img) {
       }));
     }
   } });
-  // 8. músculos: dónde pusiste tus series (radar contra el período anterior)
-  if (D.muscTop) S_.push({ dur: 6.4, col: '#FF3B30', at: [360, 560], draw(c, t) {
-    stLabel(c, t, 'MÚSCULOS', '#FF5A3D');
+  // 8. partes del cuerpo: dónde pusiste tus series (radar contra el período anterior). Aquí no se juzga: eso es por músculo.
+  if (D.radar) S_.push({ dur: 6.4, col: '#FF3B30', at: [360, 560], draw(c, t) {
+    stLabel(c, t, 'PARTES DEL CUERPO', '#FF5A3D');
     const RD = D.radar;
-    if (!RD) { // sin datos para el radar: el mapa del cuerpo
-      const p = SE.out(spr(t, 0.3, 0.9));
-      if (img.bodyF && img.bodyB) { c.save(); c.globalAlpha *= p; const h = 520, w = (img.bodyF.width / img.bodyF.height) * h, y = 290 + (1 - p) * 40; c.drawImage(img.bodyF, 360 - w - 20, y, w, h); c.drawImage(img.bodyB, 380, y, w, h); c.restore(); }
-      stIn(c, t, 1.2, () => { stText(c, 'El músculo que más trabajaste', 60, 900, { size: 28, w: 600, color: STC.mu }); stText(c, D.muscTop.name, 60, 960, { size: 60, w: 800, cond: true, max: 600 }); stText(c, `${nf(D.muscTop.w, 1)} series por semana`, 62, 1000, { size: 30, w: 600, color: '#FF8A6A' }); });
-      return;
-    }
     stIn(c, t, 0.15, () => stText(c, 'Dónde pusiste tus series', 60, 330, { size: 60, w: 800, cond: true, max: 600 }));
     stIn(c, t, 0.25, () => stText(c, 'Series por semana de cada parte del cuerpo', 60, 374, { size: 26, w: 500, color: STC.mu, max: 600 }));
     const n = RD.length, cx = 360, cy = 664, R = 178, mxv = Math.max(10, ...RD.map((q) => Math.max(q.w, q.o || 0))) * 1.08, ang = (i) => -Math.PI / 2 + (i * Math.PI * 2) / n;
     const pt = (i, val, k = 1) => [cx + Math.cos(ang(i)) * R * (val / mxv) * k, cy + Math.sin(ang(i)) * R * (val / mxv) * k];
     const p0 = SE.out(spr(t, 0.3, 0.7));
-    // red y anillos
     c.save(); c.globalAlpha *= p0; c.strokeStyle = '#2a2725'; c.lineWidth = 2;
     [0.25, 0.5, 0.75, 1].forEach((f) => { c.beginPath(); for (let i = 0; i <= n; i++) { const x = cx + Math.cos(ang(i % n)) * R * f, y = cy + Math.sin(ang(i % n)) * R * f; i ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); });
     for (let i = 0; i < n; i++) { c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(ang(i)) * R, cy + Math.sin(ang(i)) * R); c.stroke(); }
     c.restore();
-    // el período anterior (punteado) y este (relleno)
     if (RD[0].o != null) stIn(c, t, 0.6, () => { c.save(); c.setLineDash([10, 10]); c.strokeStyle = '#8a847e'; c.lineWidth = 3; c.beginPath(); RD.forEach((q, i) => { const [x, y] = pt(i, q.o); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.closePath(); c.stroke(); c.restore(); });
     const k = SE.back(spr(t, 0.9, 1.1));
     if (k > 0) {
@@ -5135,19 +5239,51 @@ function storyScenes(D, img) {
     }
     RD.forEach((q, i) => stIn(c, t, 0.5 + i * 0.08, () => {
       const co = Math.cos(ang(i)), si = Math.sin(ang(i)), x = cx + co * (R + 34), y = cy + si * (R + 34) + (si > 0.3 ? 22 : si < -0.3 ? -10 : 8), al = co > 0.25 ? 'left' : co < -0.25 ? 'right' : 'center';
-      const mw = al === 'left' ? STW - 16 - x : al === 'right' ? x - 16 : 200, low = false; // por parte no se juzga: lo que falta se mira por músculo
-      stText(c, q.name, x, y, { size: 24, w: 700, align: al, max: mw, color: low ? STC.dn : STC.tx });
-      stText(c, nf(q.w, 1), x, y + 30, { size: 26, w: 800, cond: true, align: al, color: low ? STC.dn : '#FF8A6A' });
+      const mw = al === 'left' ? STW - 16 - x : al === 'right' ? x - 16 : 200;
+      stText(c, q.name, x, y, { size: 24, w: 700, align: al, max: mw });
+      stText(c, nf(q.w, 1), x, y + 30, { size: 26, w: 800, cond: true, align: al, color: '#FF8A6A' });
     }));
     stIn(c, t, 1.6, () => { let x = 60; c.fillStyle = '#FF5A3D'; stRR(c, x, 962, 30, 12, 6); c.fill(); stText(c, 'Este período', x + 42, 976, { size: 22, w: 600, color: STC.mu }); x += 210;
-      if (RD[0].o != null) { c.save(); c.setLineDash([8, 6]); c.strokeStyle = '#8a847e'; c.lineWidth = 3; c.beginPath(); c.moveTo(x, 968); c.lineTo(x + 30, 968); c.stroke(); c.restore(); stText(c, 'Anterior', x + 42, 976, { size: 22, w: 600, color: STC.mu }); x += 150; } });
-    // por músculo: el que más trabajaste y el músculo grande con menos series (la recomendación es por músculo, no por parte)
-    const mt = D.muscTop, mf = D.muscFew, okF = mf && mf.w >= 10;
-    [[mt, 'Músculo más trabajado', '#FF8A6A', mt ? `${nf(mt.w, 1)} series/sem` : ''], [mf, okF ? 'Todos sobre 10 series' : 'El que más le falta', okF ? STC.up : mf && mf.w < 4 ? STC.dn : STC.yl, mf ? (okF ? `el más bajo: ${nf(mf.w, 1)}/sem` : `${nf(mf.w, 1)} de 10 series/sem`) : '']].forEach(([q, l, col, sub], i) => q && stIn(c, t, 2.0 + i * 0.2, () => {
-      const x = 60 + i * 310; c.fillStyle = STC.card; stRR(c, x, 1014, 290, 146, 26); c.fill();
-      stText(c, l, x + 24, 1052, { size: 22, w: 600, color: STC.mu, max: 250 }); stText(c, q.name, x + 24, 1101, { size: 44, w: 800, cond: true, max: 250 }); stText(c, sub, x + 24, 1138, { size: 24, w: 700, color: col, max: 250 });
+      if (RD[0].o != null) { c.save(); c.setLineDash([8, 6]); c.strokeStyle = '#8a847e'; c.lineWidth = 3; c.beginPath(); c.moveTo(x, 968); c.lineTo(x + 30, 968); c.stroke(); c.restore(); stText(c, 'Anterior', x + 42, 976, { size: 22, w: 600, color: STC.mu }); } });
+    // contra el período anterior: la parte que más creció y la que más cayó (o, sin anterior, la que más y la que menos)
+    const PC = D.partCmp || {}, cards = PC.top ? [[PC.top, 'La que más entrenas', '#FF8A6A', `${nf(PC.top.w, 1)} series/sem`], [PC.bot, 'La que menos', STC.mu, `${nf(PC.bot.w, 1)} series/sem`]]
+      : [[PC.hi, 'La que más subió', STC.up, PC.hi ? `+${nf(PC.hi.d, 1)} series/sem` : ''], [PC.lo, 'La que más bajó', STC.dn, PC.lo ? `−${nf(-PC.lo.d, 1)} series/sem` : '']].filter((q) => q[0]);
+    if (!cards.length) stIn(c, t, 2.0, () => { c.fillStyle = STC.card; stRR(c, 60, 1014, 600, 110, 26); c.fill(); stText(c, 'Repartiste tus series igual que antes', 88, 1080, { size: 30, w: 700, max: 540 }); });
+    cards.forEach(([q, l, col, sub], i) => stIn(c, t, 2.0 + i * 0.2, () => {
+      const w = cards.length === 1 ? 600 : 290, x = 60 + i * 310; c.fillStyle = STC.card; stRR(c, x, 1014, w, 136, 26); c.fill();
+      stText(c, l, x + 24, 1052, { size: 22, w: 600, color: STC.mu, max: w - 40 }); stText(c, q.name, x + 24, 1098, { size: 42, w: 800, cond: true, max: w - 40 }); stText(c, sub, x + 24, 1132, { size: 24, w: 700, color: col, max: w - 40 });
     }));
-    if (D.bal) stIn(c, t, 2.6, () => stText(c, cap(balTxt(D.bal)), 60, 1212, { size: 30, w: 800, cond: true, color: STC.yl, max: 600 }));
+    stIn(c, t, 2.6, () => stWrap(c, 'Piernas siempre suma más: tiene cinco músculos. Lo que te falta se mira por músculo.', 60, 1196, { size: 24, w: 600, color: STC.mu, max: 600, lh: 31, lines: 2 }));
+  } });
+  // 8b. músculos: series por semana de cada músculo, con la franja de 10 a 20 que suele recomendarse para crecer
+  if (D.muscTop && D.mus && D.mus.length) S_.push({ dur: 6.6, dense: 1, col: '#7BE08A', at: [560, 640], draw(c, t) {
+    stLabel(c, t, 'MÚSCULOS', '#7BE08A');
+    stIn(c, t, 0.15, () => stText(c, 'Series por músculo', 60, 330, { size: 60, w: 800, cond: true, max: 600 }));
+    stIn(c, t, 0.25, () => stWrap(c, 'Por semana. La franja verde, de 10 a 20, es lo que suele recomendarse para crecer.', 60, 372, { size: 24, w: 500, color: STC.mu, max: 600, lh: 31, lines: 2 }));
+    const L = D.mus, top = 436, rh = Math.min(46, 580 / L.length), xa = 230, xb = 590, msc = Math.max(24, ...L.map((m) => m.w * 1.08)), X_ = (v) => xa + ((xb - xa) * Math.min(v, msc)) / msc;
+    const zp = SE.out(spr(t, 0.4, 0.6));
+    if (zp > 0) { c.save(); c.globalAlpha *= zp; c.fillStyle = '#7BE08A14'; c.fillRect(X_(10), top - 6, X_(20) - X_(10), L.length * rh + 4); c.fillStyle = '#7BE08A88'; c.fillRect(X_(10) - 1, top - 6, 2, L.length * rh + 4); c.fillRect(X_(20) - 1, top - 6, 2, L.length * rh + 4);
+      stText(c, '10', X_(10), top + L.length * rh + 24, { size: 20, w: 700, color: '#7BE08A', align: 'center' }); stText(c, '20', X_(20), top + L.length * rh + 24, { size: 20, w: 700, color: '#7BE08A', align: 'center' }); c.restore(); }
+    L.forEach((m, i) => {
+      const y = top + i * rh, cy = y + rh / 2 - 2, pp = SE.out(spr(t, 0.6 + i * 0.06, 0.8)), core = MUS_CORE.includes(m.k);
+      const col = m.w >= 10 && m.w <= 20 ? '#7BE08A' : m.w > 20 ? STC.yl : core ? STC.ac : '#8c4a24';
+      if (pp <= 0) return;
+      c.save(); c.globalAlpha *= Math.min(1, pp * 2);
+      stText(c, m.name, 60, cy + 8, { size: 24, w: 700, max: 160, color: core && m.w < 10 ? STC.tx : '#d8d2cb' });
+      c.fillStyle = '#1f1d1b'; stRR(c, xa, cy - 8, xb - xa, 16, 8); c.fill();
+      if (m.w > 0.05) { c.fillStyle = col; stRR(c, xa, cy - 8, Math.max(16, (X_(m.w) - xa) * pp), 16, 8); c.fill(); }
+      stText(c, nf(m.w, 1), 660, cy + 10, { size: 28, w: 800, cond: true, align: 'right', color: col === '#8c4a24' ? STC.mu : col });
+      c.restore();
+    });
+    // el veredicto: el músculo grande que más lejos está de 10, o todos bien
+    const yv = top + L.length * rh + 54, R0 = D.musRec, dg = D.dGap;
+    if (yv < 1190) stIn(c, t, 2.0, () => {
+      c.fillStyle = STC.card; stRR(c, 60, yv, 600, Math.min(128, 1262 - yv), 24); c.fill();
+      if (R0) { stText(c, 'Le falta', 86, yv + 40, { size: 22, w: 600, color: STC.mu }); stText(c, `${R0.name}: ${nf(R0.w, 1)} de 10 series`, 86, yv + 84, { size: 38, w: 800, cond: true, color: R0.w < 5 ? STC.dn : STC.yl, max: 548 }); }
+      else stText(c, 'Tus músculos grandes están sobre 10 series', 86, yv + 72, { size: 32, w: 800, cond: true, color: STC.up, max: 548 });
+      if (dg && yv + 116 < 1262) stText(c, `Hombro ${dg.head}: ${nf(dg.w, 1)} series por semana`, 86, yv + 114, { size: 22, w: 600, color: STC.mu, max: 548 });
+      else if (D.bal && yv + 116 < 1262) stText(c, cap(balTxt(D.bal)), 86, yv + 114, { size: 22, w: 600, color: STC.mu, max: 548 });
+    });
   } });
   // 9. cómo entrenas: toneladas y rangos de repeticiones (dona)
   if (D.vol > 0 && (D.rr || !all)) S_.push({ dur: 6.4, col: STC.ac, at: [160, 400], draw(c, t) {
@@ -5193,7 +5329,7 @@ function storyScenes(D, img) {
     }));
     const [br, bc] = W_.best;
     stIn(c, t, 2.0, () => { stText(c, 'Tu momento', 60, 1000, { size: 26, w: 600, color: STC.mu }); stText(c, `${cap(DIAS_L[bc])} ${SLx[br]}`, 60, 1052, { size: 52, w: 800, cond: true, color: STC.ac, max: 600 }); });
-    const tiles = [[D.rest != null ? (D.rest === 0 ? 'Seguido' : plural(D.rest, 'día', 'días')) : D.avgMin ? fmtDur(D.avgMin) : '—', D.rest != null ? (D.rest === 0 ? 'casi sin descanso' : 'de descanso típico') : 'por día'], [D.avgStart != null ? `${pad(Math.floor(D.avgStart / 60))}:${pad(Math.round(D.avgStart % 60) % 60)}` : '—', 'hora habitual'], [D.favDay ? cap(D.favDay) : '—', 'día favorito']];
+    const tiles = [[D.rest != null ? plural(D.rest, 'día', 'días') : D.avgMin ? fmtDur(D.avgMin) : '—', D.rest != null ? 'de descanso típico' : 'por día'], [D.avgStart != null ? `${pad(Math.floor(D.avgStart / 60))}:${pad(Math.round(D.avgStart % 60) % 60)}` : '—', 'hora habitual'], [D.favDay ? cap(D.favDay) : '—', 'día favorito']];
     tiles.forEach(([v, l], i) => stIn(c, t, 2.5 + i * 0.15, () => { const x = 60 + i * 207, y = 1086; c.fillStyle = STC.card; stRR(c, x, y, 186, 140, 24); c.fill(); stText(c, v, x + 22, y + 72, { size: 46, w: 800, cond: true, max: 150 }); stText(c, l, x + 22, y + 112, { size: 22, w: 600, color: STC.mu, max: 150 }); }));
   } });
   // 9c. tu mejor día: un ticket con tu entrenamiento más grande
@@ -5248,7 +5384,7 @@ function storyScenes(D, img) {
     if (bst) stIn(c, t, 1.9, () => { c.fillStyle = STC.card; stRR(c, 60, 1080, 600, 130, 26); c.fill(); stText(c, 'Tu mejor marca', 88, 1122, { size: 22, w: 600, color: STC.mu }); stText(c, `${X(bst.x)?.e.name || ''}`, 88, 1166, { size: 30, w: 700, max: 330 }); stText(c, bst.km > 0 ? `${nf(bst.km, 1)} km · ${fmtMin(bst.reps / 60)}` : fmtMin(bst.reps / 60), 636, 1166, { size: 34, w: 800, cond: true, color: RD, align: 'right', max: 230 }); stText(c, stFD(bst.d), 636, 1122, { size: 22, w: 600, color: STC.mu, align: 'right' }); });
   } });
   // 10. medallas de la temporada (mes, trimestre, año o carrera): cómo vas en cada categoría, adónde llegas a tu ritmo y tu vitrina
-  if (D.md && D.md.S.rows.length) S_.push({ dur: 7.4, col: STC.yl, at: [600, 380], draw(c, t) {
+  if (D.md && D.md.S.rows.length) S_.push({ dur: 7.4, dense: 1, col: STC.yl, at: [600, 380], draw(c, t) {
     const S0 = D.md.S, K = D.md.K, rows = S0.rows.slice(0, 8), V = (D.md.vit || []).filter((v) => img['mv_' + v.r.id]);
     if (t > 0.4 && S0.n) stConfetti(c, t - 0.4, 24);
     stLabel(c, t, 'MEDALLAS', STC.yl);
@@ -5280,11 +5416,11 @@ function storyScenes(D, img) {
     });
   } });
   // 11. conclusiones: lo que dicen tus datos
-  if (D.ins && D.ins.length) S_.push({ dur: 7.6, col: '#6aa8ff', at: [180, 820], draw(c, t) {
+  if (D.ins && D.ins.length) S_.push({ dur: 7.6, dense: 1, col: '#6aa8ff', at: [180, 820], draw(c, t) {
     stLabel(c, t, 'CONCLUSIONES', '#8fbcff');
     stIn(c, t, 0.15, () => stText(c, 'Lo que dicen tus datos', 60, 340, { size: 62, w: 800, cond: true, max: 600 }));
     D.ins.forEach(([k, h, d], i) => stIn(c, t, 0.5 + i * 0.45, () => {
-      const y = 390 + i * 262; c.fillStyle = STC.card; stRR(c, 60, y, 600, 240, 28); c.fill();
+      const y = 390 + (3 - D.ins.length) * 90 + i * 262; // con menos conclusiones, quedan más al centro c.fillStyle = STC.card; stRR(c, 60, y, 600, 240, 28); c.fill();
       stGlyph(c, k, 112, y + 64, 32);
       const n1 = stWrap(c, h, 168, y + 70, { size: 38, w: 800, cond: true, max: 462, lh: 42, lines: 2 });
       stWrap(c, d, 168, y + 70 + Math.min(2, n1) * 42 + 8, { size: 26, w: 500, color: '#cfc9c2', max: 462, lh: 33, lines: n1 > 1 ? 3 : 4 });
@@ -5310,17 +5446,44 @@ function storyScenes(D, img) {
     stIn(c, t, 2.6, () => stWrap(c, worst.n < 5.5 && worst !== best ? `Lo que más te sube la nota: ${best.name.toLowerCase()}. Lo que más te la baja: ${worst.name.toLowerCase()}.` : `Lo que más te sube la nota: ${best.name.toLowerCase()}. Sin puntos débiles claros.`, 60, 1150, { size: 28, w: 700, max: 600, lh: 36, lines: 3 }));
   } });
   // 13. el plan
-  if (D.plan && D.plan.length) S_.push({ dur: 7.4, col: STC.ac, at: [200, 300], draw(c, t) {
+  if (D.plan && D.plan.length) S_.push({ dur: 7.4, dense: 1, col: STC.ac, at: [200, 300], draw(c, t) {
     stLabel(c, t, 'TU PLAN', STC.ac);
     stIn(c, t, 0.15, () => stText(c, all ? 'Para lo que viene' : 'Para el próximo período', 60, 340, { size: 62, w: 800, cond: true, max: 600 }));
+    const PH = D.plan.length <= 2 ? 300 : 240;
     D.plan.forEach(([h, d], i) => stIn(c, t, 0.5 + i * 0.45, () => {
-      const y = 390 + i * 262, hot = i === 0;
-      c.fillStyle = hot ? '#1d130d' : STC.card; stRR(c, 60, y, 600, 240, 28); c.fill();
-      if (hot) { c.strokeStyle = STC.ac; c.lineWidth = 4; stRR(c, 60, y, 600, 240, 28); c.stroke(); }
+      const y = 390 + i * (PH + 22), hot = i === 0;
+      c.fillStyle = hot ? '#1d130d' : STC.card; stRR(c, 60, y, 600, PH, 28); c.fill();
+      if (hot) { c.strokeStyle = STC.ac; c.lineWidth = 4; stRR(c, 60, y, 600, PH, 28); c.stroke(); }
       c.fillStyle = hot ? STC.ac : '#2a2622'; c.beginPath(); c.arc(112, y + 64, 32, 0, 7); c.fill();
       stText(c, String(i + 1), 112, y + 79, { size: 40, w: 800, cond: true, align: 'center', color: hot ? '#000' : STC.tx });
       const n1 = stWrap(c, h, 168, y + 74, { size: 44, w: 800, cond: true, max: 462, lh: 46, lines: 2 });
-      stWrap(c, d, 168, y + 74 + Math.min(2, n1) * 46 + 4, { size: 26, w: 500, color: '#d8d2cb', max: 462, lh: 33, lines: n1 > 1 ? 2 : 3 });
+      stWrap(c, d, 168, y + 74 + Math.min(2, n1) * 46 + 4, { size: 26, w: 500, color: '#d8d2cb', max: 462, lh: 33, lines: Math.floor((PH - 36 - 124 - (Math.min(2, n1) - 1) * 46) / 33) + 1 });
+    }));
+  } });
+  // 13b. la próxima vez: lo que te toca en tus ejercicios principales, con la regla de cada uno
+  const lastSets = (q) => {
+    const k = kindOf(q.x), sd = sideOn(X(q.x).e), u = S.settings.unit, dv = (kg) => (u === 'lb' ? kg / LB : kg), ss = q.sets.slice(-5), same = ss.every((s) => s.kg === ss[0].kg);
+    if (k === 'bw') return same ? `${ss.map((s) => s.reps).join(' · ')} reps${ss[0].kg > 0 ? ` + ${nf(dv(ss[0].kg))} ${u}` : ''}` : ss.map((s) => `${s.reps}${s.kg > 0 ? ` +${nf(dv(s.kg))}` : ''}`).join(' · ');
+    const w = (kg) => (k === 'assist' ? `ayuda ${nf(dv(kg))}` : `${nf(sd ? dv(kg) / 2 : dv(kg), 2)}`);
+    return same ? `${w(ss[0].kg)} ${u}${sd ? ' por lado' : ''} × ${ss.map((s) => s.reps).join(' · ')}` : ss.map((s) => `${w(s.kg)}×${s.reps}`).join(' · ');
+  };
+  if (D.next) S_.push({ dur: 7, dense: 1, col: STC.up, at: [560, 380], draw(c, t) {
+    stLabel(c, t, 'LA PRÓXIMA VEZ', STC.up);
+    stIn(c, t, 0.15, () => stText(c, 'Lo que te toca', 60, 330, { size: 62, w: 800, cond: true, max: 600 }));
+    stIn(c, t, 0.25, () => stText(c, 'En tus ejercicios principales, según la regla de cada uno', 60, 372, { size: 24, w: 500, color: STC.mu, max: 600 }));
+    const N = D.next.length, gp = 12, ch = Math.min(236, (862 - (N - 1) * gp) / N), e = (ch - 206) / 4;
+    D.next.forEach((q, i) => stIn(c, t, 0.5 + i * 0.35, () => {
+      const y = 396 + i * (ch + gp), T = q.T, ic = img['x' + q.x], col = T.dir === 'up' ? STC.up : T.dir === 'down' ? '#8fbcff' : STC.tx, tt = tgtTxt(T);
+      c.fillStyle = STC.card; stRR(c, 60, y, 600, ch, 26); c.fill();
+      if (T.dir === 'up') { c.fillStyle = STC.up; stRR(c, 60, y, 8, ch, 4); c.fill(); }
+      if (ic) { c.save(); stRR(c, 84, y + 20 + e, 70, 70, 16); c.clip(); c.drawImage(ic, 84, y + 20 + e, 70, 70); c.restore(); }
+      stText(c, q.name, 172, y + 48 + e, { size: 27, w: 700, max: 466 });
+      stText(c, `Última vez: ${lastSets(q)}`, 172, y + 80 + e, { size: 21, w: 600, color: STC.mu, max: 466 });
+      const f = stText(c, tt, 84, y + 136 + 2 * e, { size: 42, w: 800, cond: true, color: col, max: 380 }); c.font = `800 ${f}px ${ST_COND}`;
+      const tw = c.measureText(tt).width;
+      if (T.delta && T.delta !== 'mismo peso') { c.font = `700 21px ${ST_BAR}`; const dw = Math.min(600 - 52 - tw - 20, c.measureText(T.delta).width + 26); if (dw > 60) { c.fillStyle = col + '22'; stRR(c, 84 + tw + 14, y + 106 + 2 * e, dw, 38, 19); c.fill(); stText(c, T.delta, 84 + tw + 14 + dw / 2, y + 132 + 2 * e, { size: 21, w: 700, color: col, align: 'center', max: dw - 14 }); } }
+      stText(c, T.short, 84, y + 168 + 3 * e, { size: 21, w: 700, color: '#d8d2cb', max: 552 });
+      if (T.why2) stText(c, T.why2, 84, y + 194 + 3.6 * e, { size: 19, w: 500, color: STC.mu, max: 552 });
     }));
   } });
   // 14. cierre
@@ -5330,6 +5493,8 @@ function storyScenes(D, img) {
     stIn(c, t, 0.5, () => stText(c, D.grade && D.grade.n < 4.5 ? 'A darle con todo' : '¡Sigue así!', 360, 760, { size: 96, w: 800, cond: true, align: 'center' }));
     stIn(c, t, 0.8, () => stText(c, `${D.label} · GymRat`, 360, 820, { size: 30, w: 500, color: STC.mu, align: 'center', max: 600 }));
   } });
+  // más tiempo para leer: un poco más en cada escena y más en las que tienen más texto
+  S_.forEach((q, i) => { if (i === 0) q.dur += 1; else if (i < S_.length - 1) q.dur += q.dense ? 2.2 : 1.5; });
   return S_;
 }
 function storyFrame(c, scenes, D, img, T) {
@@ -5347,7 +5512,7 @@ async function storyImages(D) {
   const img = {};
   try { await Promise.all(['800 100px "Barlow Condensed"', '700 40px Barlow', '600 30px Barlow', '500 30px Barlow'].map((f) => document.fonts.load(f))); } catch (e) {}
   const jobs = [svgImg(xsvg(logo(220))).then((i) => { img.logo = i; })];
-  const ex = new Set([...D.topUp.map((q) => q.x), D.bestPR?.x, D.curve?.x, ...(D.recov || []).map((q) => q.x), ...(D.recs || []).slice(0, 6).map((r) => r.x), ...(D.heavy || []).map((r) => r.x)].filter(Boolean));
+  const ex = new Set([...D.topUp.map((q) => q.x), D.bestPR?.x, D.curve?.x, ...(D.recov || []).map((q) => q.x), ...(D.recs || []).slice(0, 6).map((r) => r.x), ...(D.heavy || []).map((r) => r.x), ...(D.next || []).map((q) => q.x)].filter(Boolean));
   ex.forEach((x) => { const f = X(x); if (f) jobs.push(svgImg(xsvg(exIcon(f.e.pose || 'gen', f.e.tool || 'n', figRegs(f.e, f.p.id), 300, f.e.mode))).then((i) => { img['x' + x] = i; })); });
   const lvl = (n) => (n <= 0.05 ? 0 : n < 3 ? 1 : n < 6 ? 2 : n < 10 ? 3 : 4), fillFn = (k) => (k === 'heart' ? null : HEAT[lvl(D.regW[k] || 0)]);
   jobs.push(svgImg(xsvg(figSvg('f', new Set(), TH.dk, 560, fillFn))).then((i) => { img.bodyF = i; }));
@@ -5384,7 +5549,8 @@ async function openStory(days) {
     if (!STORY.paused && !STORY.rec) STORY.T = Math.min(total - 0.001, STORY.T + dt);
     const { i, t } = storyFrame(c, scenes, D, img, STORY.T);
     bars.forEach((b, k) => { b.style.width = (k < i ? 100 : k > i ? 0 : Math.min(100, (t / scenes[i].dur) * 100)) + '%'; });
-    if (STORY.T >= total - 0.002) STORY.paused = true;
+    // al terminar, se cierra solo (salvo que estés guardando el video o lo tengas apretado)
+    if (STORY.T >= total - 0.002) { STORY.paused = true; if (!STORY.rec && !STORY.saved && !hold) { STORY.endAt = STORY.endAt || now; if (now - STORY.endAt > 1000) { closeStory(); return; } } } else STORY.endAt = 0;
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
@@ -5415,7 +5581,7 @@ async function storySave() {
   const c = cv.getContext('2d'), stream = cv.captureStream(30), chunks = [];
   let mr;
   try { mr = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 5e6 }); } catch (e) { toast('No se pudo grabar el video'); return; }
-  S0.rec = true; S0.mr = mr;
+  S0.rec = true; S0.mr = mr; S0.saved = true;
   const btn = S0.ov.querySelector('[data-act=stsave]'), lab = btn?.innerHTML;
   mr.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
   const done = new Promise((res) => { mr.onstop = res; });
@@ -5662,6 +5828,15 @@ function deltGap(st) {
   if (st.days < 6) return null; const H = deltHeads(st), tot = H.a + H.l + H.p; if (tot < 4) return null;
   const c = [['lateral', H.l, 'elevaciones laterales'], ['posterior', H.p, 'face pull o pájaros']].filter((q) => q[1] < 3).sort((a, b) => a[1] - b[1])[0];
   return c ? { head: c[0], w: c[1], ex: c[2], a: H.a } : null;
+}
+/* ejercicios para sumar series a un músculo: uno compuesto y uno de aislamiento, primero los que ya haces */
+function musEx(k) {
+  const cnt = {}; S.logs.forEach((l) => { cnt[l.x] = (cnt[l.x] || 0) + 1; });
+  const out = [];
+  S.parts.forEach((p) => { if (p.id === 'cardio') return; p.ex.forEach((e) => { if (e.mode === 'cardio' || e.mode === 'time' || e.mode === 'assist') return; if (regsForMuscle(e.m, p.id).has(k)) out.push({ x: e.id, name: e.name, c: cnt[e.id] || 0, C: fnOf(e, p.id) === 'C' }); }); });
+  out.sort((a, b) => b.c - a.c);
+  const a = out.find((o) => o.C), b = out.find((o) => !o.C);
+  return [a, b].filter(Boolean).sort((x, y) => y.c - x.c);
 }
 function balData(st) {
   const G = { chest: ['chest'], back: ['lats', 'traps'], quads: ['quads'], hams: ['hams'], bi: ['bi'], tri: ['tri'], up: ['chest', 'lats', 'traps', 'delt', 'bi', 'tri', 'fore'], low: ['quads', 'hams', 'glutes', 'calves'] }, n = {};
@@ -6402,21 +6577,37 @@ function setRange(hist, k, fn) {
   const q = Math.round(wmedian(ns, RECW));
   return [Math.max(1, q - (q >= 4 ? 1 : 0)), Math.min(6, q + 1)];
 }
-/* tu rango de repeticiones en este ejercicio, aprendido de cómo progresas:
-   el tope son las reps a las que sueles llegar antes de subir de peso, y el piso las que logras al subir.
-   Sin subidas en tu historial, se arma alrededor de tus reps habituales. */
-function repRange(hist, fn, k) {
-  const inv = k === 'assist';
-  const wOf = (d) => (inv ? -Math.min(...d.sets.map((s) => s.kg)) : Math.max(...d.sets.map((s) => s.kg)));
-  const rOf = (d) => { const w = inv ? Math.min(...d.sets.map((s) => s.kg)) : Math.max(...d.sets.map((s) => s.kg)); return Math.max(0, ...d.sets.filter((s) => s.kg === w).map((s) => s.reps)); };
-  let lo = fn === 'C' ? 6 : 10, hi = fn === 'C' ? 10 : 15;
-  const tops = [], bots = [];
-  for (let i = 1; i < hist.length; i++) if (wOf(hist[i]) > wOf(hist[i - 1]) + 1e-9) { tops.push(rOf(hist[i - 1])); bots.push(rOf(hist[i])); }
-  if (tops.length) { hi = Math.round(wmedian(tops.reverse(), RECW)); lo = Math.round(wmedian(bots.reverse(), RECW)); }
-  else if (hist.length) { const m = Math.round(median(hist.map(rOf))); if (m < lo - 1 || m > hi) { lo = m - 1; hi = lo + (fn === 'C' ? 3 : 4); } }
-  lo = Math.max(k === 'bw' ? 3 : 4, Math.min(lo, 25));
-  hi = Math.max(lo + 2, Math.min(hi, 30));
-  return [lo, hi];
+/* ---------- reglas de repeticiones por ejercicio ----------
+   Cada tipo de ejercicio trabaja en un rango claro. Cuando llegas al tope en la mayoría de tus series, sube el peso;
+   si quedas bajo el piso, baja. Así se ve siempre por qué te toca lo que te toca.
+   · Básicos pesados con barra (peso muerto y variantes): 5–8
+   · Básicos con barra (banca, sentadilla, press militar, remo con barra, hip thrust…): 6–10
+   · Otros compuestos (mancuernas, máquinas, poleas): 8–12
+   · Aislamiento (curl, extensiones, aperturas…): 10–15
+   · Músculos chicos (laterales, posteriores, pantorrillas, antebrazos, abductores) y core con peso: 12–20
+   · Peso corporal: según el ejercicio (dominadas 5–12, fondos 6–12, flexiones 8–20…); al tope, lastre
+   · Asistidas: 6–12; al tope, menos ayuda
+   Si en un básico entrenas pesado de forma constante (5 o menos en casi todas tus sesiones), se respeta: 3–6. */
+const HEAVY_LOW = new Set(['deadlift', 'dlfloor', 'rackpull', 'sumodl']);
+const HEAVY = new Set(['bench', 'benchsmith', 'incline', 'inclinesmith', 'decline', 'benchclose', 'squat', 'frontsquat', 'squatsmith', 'rdl', 'sldl', 'goodmorning', 'ohpress', 'ohsmith', 'bentrow', 'pendlay', 'tbar', 'tbarsup', 'hipthrust', 'landmine']);
+const SMALL = new Set(['lateral', 'latcable', 'latmach', 'reardelt', 'facepull', 'revpeck', 'revcross', 'yraise', 'calf', 'calfseat', 'calfhack', 'calfpress', 'wrist', 'wristback', 'wristrev', 'wristrot', 'roller', 'abduct', 'adduct', 'hipabd', 'frontraise', 'shrugup']);
+const BW_RULE = { pullup: [5, 12], chinup: [5, 12], dip: [6, 12], dipbench: [10, 20], pushup: [8, 20], pushinc: [10, 25], pushdec: [8, 20], pushdia: [8, 20], invrow: [8, 15], nordic: [3, 8], hyper: [10, 20], bridge: [12, 20] };
+function exRule(e, pid, k, hist = []) {
+  const top = (d) => { const w = k === 'assist' ? Math.min(...d.sets.map((s) => s.kg)) : Math.max(...d.sets.map((s) => s.kg)); return Math.max(0, ...d.sets.filter((s) => s.kg === w).map((s) => s.reps)); };
+  if (k === 'assist') return { lo: 6, hi: 12, tag: 'Asistido' };
+  if (k === 'bw') { const r = BW_RULE[e.pose] || (pid === 'abdominales' ? [12, 25] : [8, 20]); return { lo: r[0], hi: r[1], tag: pid === 'abdominales' ? 'Core' : 'Peso corporal' }; }
+  const bar = e.tool === 'b', fn = fnOf(e, pid);
+  let o = bar && HEAVY_LOW.has(e.pose) ? { lo: 5, hi: 8, tag: 'Básico pesado' } : bar && HEAVY.has(e.pose) ? { lo: 6, hi: 10, tag: 'Básico' }
+    : fn === 'C' ? { lo: 8, hi: 12, tag: 'Compuesto' } : pid === 'abdominales' ? { lo: 12, hi: 20, tag: 'Core' } : SMALL.has(e.pose) ? { lo: 12, hi: 20, tag: 'Músculo chico' } : { lo: 10, hi: 15, tag: 'Aislamiento' };
+  if (o.tag.startsWith('Básico')) { const r6 = hist.slice(-6); if (r6.length >= 4 && r6.filter((d) => top(d) <= 5).length >= Math.max(4, r6.length - 1)) o = { lo: 3, hi: 6, tag: 'Fuerza' }; }
+  return o;
+}
+/* los pesos que ya usaste en este ejercicio (los de tu gym). En mancuernas, los de todas tus mancuernas. */
+function ladderOf(xid, e, k, u) {
+  const out = new Set(), side = sideOn(e), dv = (kg) => (u === 'lb' ? kg / LB : kg), q = (v) => Math.round(v * 4) / 4;
+  if (k === 'kg' && e.tool === 'd') S.logs.forEach((l) => { const f = X(l.x); if (!f || f.e.tool !== 'd' || kindOf(l.x) !== 'kg' || !(l.kg > 0)) return; out.add(q(dv(l.kg) / (sideOn(f.e) ? 2 : 1)) * (side ? 2 : 1)); });
+  else S.logs.forEach((l) => { if (l.x === xid && l.kg > 0) out.add(q(dv(l.kg))); });
+  return [...out].sort((a, b) => a - b);
 }
 /* ---------- motor de recomendación ----------
    Cómo decide cada objetivo (peso, reps, tiempo, lastre o ayuda):
@@ -6426,9 +6617,10 @@ function repRange(hist, fn, k) {
       demostraste en tus últimas 3.
    3. Ajustes del día: días sin hacerlo (desentrenamiento gradual), si entrenaste esa parte ayer y cómo te va hoy.
    4. Cansancio entre series aprendido de ti: las reps que sueles perder de una serie a la siguiente con el mismo peso.
-   5. Peso de trabajo: el de tu serie más pesada de la vez anterior (no la primera, que pudo ser de prueba).
-      Sube cuando te sobran reps para tu rango y baja si no llegarías al piso.
-   El objetivo de reps es lo que el modelo cree que logras, más una para progresar. */
+   5. Peso de trabajo: el de tu serie más pesada de la vez anterior. La decisión sigue la regla de cada ejercicio
+      (ver exRule): si llegaste al tope del rango en la mayoría de tus series de trabajo, sube tu salto habitual
+      (o el peso siguiente que ya usaste en tu gym) y apunta a las reps que igualan o superan tu fuerza de esa vez;
+      si quedaste bajo el piso, baja lo justo; si no, mismo peso y una rep más. */
 const MOD_REPS = 20; // sobre 20 reps, Epley exagera: se topa ahí para estimar
 const effKg = (k, kg, B) => (k === 'bw' ? B + kg : k === 'assist' ? Math.max(1, B - kg) : kg);
 const capOf = (k, s, B) => effKg(k, s.kg, B) * (1 + Math.min(s.reps, MOD_REPS) / 30);
@@ -6458,17 +6650,19 @@ function exModel(hist, k, B) {
   const ramp = k === 'kg' && r4.length >= 3 && rs.length >= 3 ? { ratio: Math.max(0.4, Math.min(0.92, median(rs.map((s) => s.eff[0] / s.top)))), reps: Math.round(median(rs.map((s) => s.sets[0].reps))) } : null;
   return { ses, last: ses[ses.length - 1], C, F, ramp, trend: L ? T / L : 0 };
 }
-function exTarget0(xid) {
+/* lo que te toca la próxima vez (para el video): con lo de hoy incluido y sin el cansancio de hoy */
+const exNext = (xid) => exTarget0(xid, true);
+function exTarget0(xid, next = false) {
   const f = X(xid); if (!f) return null;
   const { e, p } = f, k = kindOf(xid), u = S.settings.unit, fn = fnOf(e, p.id);
-  const hist = byDay(S.logs.filter((l) => l.x === xid && l.d < today()));
-  if (!hist.length) return { first: true, k, u, side: sideOn(e), srange: setRange([], k, fn), why: {
-    kg: `Primera vez: un peso con el que llegues a ${fn === 'C' ? '8–10' : '12–15'} reps con buena técnica.`,
+  const hist = byDay(S.logs.filter((l) => l.x === xid && (next || l.d < today())));
+  if (!hist.length) { const R0 = exRule(e, p.id, k); return { first: true, k, u, side: sideOn(e), srange: setRange([], k, fn), why: {
+    kg: `Primera vez: un peso con el que llegues a ${R0.lo}–${R0.hi} reps con buena técnica.`,
     bw: 'Primera vez: las reps que puedas con buena técnica.',
     time: 'Primera vez: aguanta lo que puedas con buena postura.',
     assist: 'Primera vez: una ayuda con la que llegues a 8–12 reps.',
-    cardio: 'Primera vez: anota el tiempo y, si puedes, la distancia.' }[k] };
-  const last = hist[hist.length - 1], ago = daysAgo(last.d), rest = restDays(p.id), pn = p.name.toLowerCase();
+    cardio: 'Primera vez: anota el tiempo y, si puedes, la distancia.' }[k] }; }
+  const last = hist[hist.length - 1], ago = next ? 0 : daysAgo(last.d), rest = next ? 99 : restDays(p.id), pn = p.name.toLowerCase();
   const disp = (kg) => (u === 'lb' ? kg / LB : kg), kgOf = (w) => (u === 'lb' ? w * LB : w);
   const base = { k, u, side: sideOn(e), srange: setRange(hist, k, fn), last: topSet(last.sets), ago };
   base.sets = base.srange[0];
@@ -6498,69 +6692,86 @@ function exTarget0(xid) {
     const add = Tp < 60 ? 5 : 10, sec = Tp + add;
     return { ...o, mode: 'up', w: disp(Wx), sec, add, dir: 'up', delta: `+${sec - Ls.T} s`, short: sec - Ls.T > add ? 'Puedes más que la vez anterior' : `${add} segundos más que la vez anterior` };
   }
-  // peso, peso corporal (con lastre) y asistidas
-  let [lo, hi] = repRange(hist, fn, k);
-  const B = bodyKg(), M = exModel(hist, k, B), Ls = M.last, Wd = disp(Ls.topKg), Rl = Ls.topReps;
-  if (k === 'kg' && Ls.topKg <= 0) return { ...base, lo, hi, mode: 'reps', w: 0, reps: Rl + 1, dir: 'eq', delta: '+1 rep', short: 'Una repetición más' };
+  // peso, peso corporal (con lastre) y asistidas: progresión doble con la regla de cada ejercicio
+  const RU = exRule(e, p.id, k, hist); let lo = RU.lo, hi = RU.hi;
+  const B = bodyKg(), M = exModel(hist, k, B), Ls = M.last, inv = k === 'assist', side = base.side;
+  /* peso de trabajo: el que más repetiste entre tus series fuertes (una serie pesada suelta o una de aproximación no lo cambian); si empatan, el más pesado */
+  const Wk = (() => { const cw = {}; last.sets.forEach((s) => { if (effKg(k, s.kg, B) >= Ls.top * 0.85 - 1e-9) cw[s.kg] = (cw[s.kg] || 0) + 1; }); return Object.entries(cw).map(([w, n]) => [Number(w), n]).sort((a, b) => b[1] - a[1] || effKg(k, b[0], B) - effKg(k, a[0], B))[0][0]; })();
+  const Wd = disp(Wk), work = last.sets.filter((s) => Math.abs(s.kg - Wk) < 1e-9), Rs = work.map((s) => s.reps), n = Rs.length, best = Math.max(...Rs);
+  const need = n <= 2 ? n : Math.ceil(n * 0.6), hits = Rs.filter((r) => r >= hi).length, Rl = best;
+  if (k === 'kg' && Wk <= 0) return { ...base, lo, hi, rule: RU, mode: 'reps', w: 0, reps: Rl + 1, dir: 'eq', delta: '+1 rep', short: 'Una repetición más' };
   let inc, step;
   if (k === 'kg') {
-    const inc0 = incOf(e, p.id, Wd, u) * (base.side ? 2 : 1);
-    step = u === 'lb' ? 5 : e.tool === 'd' ? (base.side ? 2 : 1) : incOf(e, p.id, Wd, u);
+    const inc0 = incOf(e, p.id, Wd, u) * (side ? 2 : 1);
+    step = u === 'lb' ? 5 : e.tool === 'd' ? (side ? 2 : 1) : incOf(e, p.id, Wd, u);
     /* tu salto habitual en este ejercicio (calza con los pesos de tu gym) */
     const jc = {}; for (let i = 1; i < hist.length; i++) { const dj = Math.round((disp(maxW(hist[i])) - disp(maxW(hist[i - 1]))) * 100) / 100; if (dj > 0 && dj <= inc0 * 4) jc[dj] = (jc[dj] || 0) + 1; }
     const jm = Object.entries(jc).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0];
     inc = jm && jm[1] >= 2 ? Number(jm[0]) : inc0;
-  } else { inc = k === 'assist' ? (u === 'lb' ? 10 : 5) : (u === 'lb' ? 5 : 2.5); step = inc; }
-  const cap = k === 'bw' ? (fn === 'C' ? 15 : 25) : 99;
-  if (k === 'bw') { hi = Math.min(hi, cap); lo = Math.min(lo, hi - 2); }
+    // en máquinas y poleas, el paso de la pila sale de los pesos que ya usaste (si no hay un salto habitual claro)
+    if (!(jm && jm[1] >= 2) && (e.tool === 'm' || e.tool === 'c')) { const us = ladderOf(xid, e, k, u), df = us.slice(1).map((v, i) => Math.round((v - us[i]) * 100) / 100).filter((d) => d >= 0.5 && d <= inc0 * 2); if (df.length) inc = Math.min(...df); }
+  } else { inc = inv ? (u === 'lb' ? 10 : 5) : (u === 'lb' ? 5 : 2.5); step = inc; }
+  const rw = (w) => Math.max(0, Math.abs(roundTo(Wd, step) - Wd) < 1e-6 ? roundTo(w, step) : Math.round(w * 100) / 100), used = k === 'kg' && e.tool !== 'b' ? ladderOf(xid, e, k, u) : inv ? ladderOf(xid, e, k, u) : [];
+  /* el peso siguiente: tu salto habitual; en mancuernas y máquinas, el peso disponible más cercano que ya usaste */
+  const upKg = (w) => { const t = rw(w + inc); if (!used.length || used.includes(t)) return t; const c = used.find((v) => v > w + 1e-9 && v <= w + inc * 2.5 + 1e-9); return c != null ? c : t; };
+  const dnKg = (w) => { const t = Math.max(0, rw(w - inc)); if (!used.length || used.includes(t)) return t; const c = [...used].reverse().find((v) => v < w - 1e-9 && v >= w - inc * 2.5 - 1e-9); return c != null ? c : t; };
+  const heavier = (w) => (inv ? dnKg(w) : upKg(w)), lighter = (w) => (inv ? upKg(w) : dnKg(w)), can = (w) => w >= -1e-9 && (!inv || w >= 0);
+  const cap = k === 'bw' ? hi : 99;
   /* si cuando subes de peso las reps se te caen bajo el rango, se sube con más calma */
   let ups = 0, fails = 0;
-  if (k === 'kg') for (let i = 1; i < hist.length; i++) { const w1 = maxW(hist[i - 1]), w2 = maxW(hist[i]); if (w2 > w1) { ups++; if (repsAtW(hist[i], w2) < lo) fails++; } }
-  const careful = ups >= 2 && fails / ups >= 0.5;
-  const prevS = M.ses.length >= 2 ? M.ses[M.ses.length - 2] : null, prevR = prevS && Math.abs(prevS.topKg - Ls.topKg) < 1e-9 ? prevS.topReps : 0;
+  if (k === 'kg') for (let i = 1; i < hist.length; i++) { const w1 = maxW(hist[i - 1]), w2 = maxW(hist[i]); if (w2 > w1) { ups++; if (repsAtW(hist[i], w2) < lo - 1) fails++; } }
+  const careful = ups >= 3 && fails / ups >= 0.6;
   const caps = hist.map((d) => Math.max(...d.sets.map((s) => capOf(k, s, B))));
   const stall = k === 'kg' && hist.length >= 6 && Math.max(...caps.slice(-4)) <= Math.max(...caps.slice(0, -4)) * 1.005;
   const noLoad = k === 'bw' && hist.slice(-3).length === 3 && hist.slice(-3).every((d) => maxW(d) === 0 && repsAtW(d, 0) >= cap);
-  /* capacidad de hoy: desentrenamiento por días sin hacerlo y descanso de la parte */
+  /* tu fuerza de hoy: la de tu mejor serie de trabajo de la vez anterior, con desentrenamiento si pasó tiempo */
   const detr = ago <= 10 ? 1 : ago <= 28 ? 1 - (ago - 10) * 0.003 : Math.max(0.8, 0.946 - (ago - 28) * 0.002);
-  const C = M.C * detr * (tired ? 0.97 : 1), push = ago <= 14 && !tired ? 1 : 0;
-  const pred = (w) => repsFor(C, effKg(k, kgOf(w), B));
-  const heavier = (w) => (k === 'assist' ? w - inc : w + inc), lighter = (w) => (k === 'assist' ? w + inc : w - inc);
-  const rw = (w) => Math.max(0, roundTo(w, step)), can = (w) => w >= -1e-9;
-  const side = base.side, wTxt = (w) => `${nf(side ? w / 2 : w)} ${u}${side ? ' por lado' : ''}`;
-  const R0 = pred(Wd), rr = (r) => Math.max(1, Math.round(r));
-  let mode = 'reps', w = Wd, reps, dir = 'eq', short;
+  const eff = (w) => effKg(k, kgOf(w), B), Cl = eff(Wd) * (1 + Math.min(best, MOD_REPS) / 30);
+  const C = (ago > 28 ? Math.max(Cl, M.C) : Cl) * detr * (tired ? 0.97 : 1), push = ago <= 14 && !tired ? 1 : 0;
+  const pred = (w) => repsFor(C, eff(w)), rr = (r) => Math.max(1, Math.round(r));
+  const amt = (a, b) => `${nf(Math.abs(a - b) / (side ? 2 : 1), 2)} ${u}${side ? ' por lado' : ''}`, wTxt = (w) => `${nf(side ? w / 2 : w, 2)} ${u}${side ? ' por lado' : ''}`;
+  const incTxt = `${nf(inc / (side ? 2 : 1), 2)} ${u}${side ? ' por lado' : ''}`, allTxt = n === 1 ? 'tu serie' : need === n ? 'todas' : 'la mayoría';
+  const lastTxt = k === 'bw' ? `tus ${best}${Wd > 0 ? ` reps + ${nf(Wd)} ${u}` : ' sin lastre'}` : inv ? `tus ${best} con ${nf(Wd)} ${u} de ayuda` : `tu ${nf(side ? Wd / 2 : Wd, 2)} × ${best}`;
+  const over = Math.min(...Rs) > hi, hitTxt = over ? `Pasaste de ${hi} en todas` : hits === n && n > 1 ? `Hiciste ${hi} en todas` : n === 1 ? `Llegaste a ${hi}` : `Llegaste a ${hi} en ${hits} de ${n}`;
+  const atW = (w) => Math.max(0, ...hist.slice(-6).map((d) => repsAtW(d, kgOf(w)))); // lo que ya hiciste con ese peso hace poco
+  const ruleTxt = inv ? `Con ${hi} en ${allTxt}, baja ${nf(inc)} ${u} de ayuda` : k === 'bw' && Wd === 0 ? `Con ${hi} en ${allTxt}, súmale lastre` : `Con ${hi} en ${allTxt}, sube ${incTxt}`;
+  let mode = 'reps', w = Wd, reps, dir = 'eq', short, why2 = ruleTxt;
   if (ago > 28) {
-    mode = 'back'; let s = 0; while (s < 4 && pred(w) < lo && can(lighter(w))) { w = rw(lighter(w)); s++; }
-    reps = Math.min(hi, rr(pred(w))); dir = s ? 'down' : 'eq'; short = `Vuelves tras ${ago} días: ${s ? (k === 'assist' ? 'más ayuda' : 'más liviano') : 'con calma'}`;
-  } else if (stall) {
-    mode = 'down'; w = rw(Wd * 0.9); reps = hi; dir = w < Wd ? 'down' : 'eq'; short = 'Estancado: −10 % para destrabar';
+    mode = 'back'; let s = 0; while (s < 4 && pred(w) < lo && can(lighter(w)) && lighter(w) !== w) { w = lighter(w); s++; }
+    reps = Math.max(1, Math.min(hi, Math.floor(pred(w)))); dir = s ? 'down' : 'eq'; short = `Vuelves tras ${ago} días: ${s ? (inv ? 'más ayuda' : 'más liviano') : 'con calma'}`; why2 = `Tu rango: ${lo}–${hi} reps`;
   } else if (ago > 14 || tired) {
-    mode = 'hold'; reps = Math.max(1, Math.min(hi, Rl, rr(pred(Wd)))); short = tired || `${ago} días sin hacerlo: repite el peso`;
-  } else if (R0 >= hi) {
-    if (noLoad && Wd === 0) { reps = rr(R0) + 1; short = 'Una más (o súmale lastre)'; }
-    else if (careful && prevR < hi) { mode = 'hold'; reps = hi; short = 'Consolida este peso una vez más'; }
-    else {
-      let s = 0; while (s < 3 && pred(w) >= hi && can(heavier(w)) && pred(rw(heavier(w))) >= lo - (s ? 0 : 1)) { w = rw(heavier(w)); s++; }
-      if (s) {
-        mode = 'up'; dir = 'up'; reps = Math.max(lo, Math.min(hi, rr(pred(w))));
-        const dTxt = `${nf(Math.abs(w - Wd) / (side ? 2 : 1))} ${u}${side ? ' por lado' : ''}`;
-        short = k === 'bw' && Wd === 0 ? `Pasas de ${cap}: súmale lastre` : k === 'assist' ? 'Te sobra: menos ayuda' : Rl >= hi ? `Llegaste a ${Rl}: sube ${dTxt}` : `Tienes para más: sube ${dTxt}`;
-      } else { reps = Math.min(hi, rr(R0)); short = 'Consolida este peso'; }
+    mode = 'hold'; reps = Math.max(1, Math.min(hi, best)); short = tired || `${ago} días sin hacerlo: repite el peso`;
+  } else if (hits >= need && !noLoad && !(careful && Rs.some((r) => r < hi))) {
+    /* llegaste al tope: sube y apunta a las reps que igualan o superan tu fuerza de hoy */
+    let w2 = heavier(Wd), r2 = Math.max(Math.ceil(pred(w2) - 1e-6), Math.min(hi, atW(w2))), s = 1;
+    while (s < 3 && r2 > hi && can(heavier(w2)) && heavier(w2) !== w2) { const w3 = heavier(w2), r3 = Math.max(Math.ceil(pred(w3) - 1e-6), Math.min(hi, atW(w3))); if (r3 < lo) break; w2 = w3; r2 = r3; s++; }
+    if (!can(w2) || w2 === Wd) { reps = Math.min(30, best + 1); short = inv ? 'Ya sin ayuda: una rep más' : 'Una rep más'; }
+    else if (r2 < lo - 1 && best < hi + 2) { // el siguiente peso es un salto muy grande para tu rango: primero más reps
+      reps = Math.min(hi + 2, best + 1); short = `${inv ? 'Misma ayuda' : 'Mismo peso'}: ${reps} reps`; why2 = `Subir a ${wTxt(w2)} es un salto grande: primero llega a ${hi + 2}`;
+    } else {
+      mode = 'up'; dir = 'up'; w = w2; reps = Math.max(1, Math.min(hi, r2));
+      const eqT = Math.abs(eff(w2) * (1 + reps / 30) - Cl) < Cl * 0.004 ? 'igualas' : 'superas';
+      short = k === 'bw' && Wd === 0 ? `${hitTxt}: súmale ${nf(w2)} ${u} de lastre` : inv ? `${hitTxt}: baja la ayuda a ${nf(w2)} ${u}` : `${hitTxt}: sube ${amt(w2, Wd)}`;
+      why2 = r2 < lo ? `Salto grande: si llegas a ${reps}, vas bien` : `Con ${reps} reps ${eqT} ${lastTxt}`;
     }
-  } else if (R0 < lo - 1) {
-    mode = 'down'; let s = 0; while (s < 3 && pred(w) < lo && can(lighter(w))) { w = rw(lighter(w)); s++; }
-    reps = Math.min(hi, rr(pred(w))); dir = s ? 'down' : 'eq';
-    short = s ? (k === 'assist' ? 'Muy pesado para tu rango: más ayuda' : 'Muy pesado para tu rango: baja un poco') : `Apunta a ${reps}`;
+  } else if (noLoad && hits >= need) {
+    reps = Math.min(40, best + 1); short = 'Una más (o súmale lastre)'; why2 = `Tu rango: ${lo}–${hi} reps`;
+  } else if (stall && best >= lo) {
+    mode = 'down'; { const tg = Wd * 0.9, c0 = used.filter((v) => v <= Wd * 0.95 + 1e-9 && v >= Wd * 0.8 - 1e-9).sort((a, b) => Math.abs(a - tg) - Math.abs(b - tg))[0]; w = c0 != null ? c0 : rw(tg); } reps = Math.max(lo, Math.min(hi, Math.floor(pred(w)) - 1)); /* un paso atrás de verdad: no al máximo */ dir = w < Wd ? 'down' : 'eq'; short = 'Estancado: −10 % para destrabar'; why2 = 'Luego vuelve a subir de a poco';
+  } else if (best < lo - 1 || (best < lo && Rs.filter((r) => r < lo).length >= need)) {
+    /* quedaste bajo tu rango: baja lo justo para volver a él */
+    let s = 0; while (s < 3 && pred(w) < lo && can(lighter(w)) && lighter(w) !== w) { w = lighter(w); s++; }
+    reps = s ? Math.max(1, Math.min(hi, Math.floor(pred(w)))) : Math.min(hi, best + push); dir = s ? 'down' : 'eq'; mode = s ? 'down' : 'reps';
+    short = s ? (inv ? `Quedaste bajo ${lo}: sube la ayuda` : `Quedaste bajo ${lo} reps: baja ${amt(w, Wd)}`) : reps > best ? 'Una rep más' : `Apunta a ${reps}`; why2 = `Tu rango: ${lo}–${hi} reps`;
   } else {
-    reps = Math.min(hi, rr(R0) + push);
-    short = Ls.ramp && !M.ramp && k === 'kg' ? `La vez pasada subiste a ${wTxt(Wd)}: parte con ese peso`
-      : reps > Rl ? (reps - Rl === 1 ? 'Una repetición más que la vez anterior' : `Te da para ${reps - Rl} reps más que la vez anterior`)
-      : reps === Rl ? 'Iguala tu mejor serie anterior' : `Apunta a ${reps}`;
+    /* en tu rango: mismo peso, una rep más hasta llegar al tope en la mayoría */
+    reps = best >= hi ? hi : Math.min(hi, best + push); // ya llegaste al tope en alguna: la meta es el tope en todas
+    const mp = inv ? 'Misma ayuda' : k === 'bw' && Wd === 0 ? 'Sin lastre' : 'Mismo peso';
+    short = best >= hi ? `${mp}: apunta a ${hi} en todas` : reps > best ? `${mp}: una rep más` : 'Iguala la vez anterior';
   }
   const dW = Math.abs(w - Wd) > 1e-9;
-  const delta = dW ? (k === 'assist' ? `${w < Wd ? '−' : '+'}${nf(Math.abs(w - Wd))} ${u} de ayuda` : `${w > Wd ? '+' : '−'}${nf(Math.abs(w - Wd) / (side ? 2 : 1))} ${u}${side ? ' por lado' : ''}`) : reps > Rl ? `+${reps - Rl} rep` : 'mismo peso';
-  return { ...base, lo, hi, inc, step, Wtop: Ls.topKg, mode, w, reps, dir, short, delta, stall: stall && mode === 'down',
+  const delta = dW ? (inv ? `${w < Wd ? '−' : '+'}${nf(Math.abs(w - Wd))} ${u} de ayuda` : `${w > Wd ? '+' : '−'}${amt(w, Wd)}`) : reps > Rl ? `+${reps - Rl} rep` : 'mismo peso';
+  return { ...base, lo, hi, inc, step, rule: RU, incTxt, Wtop: Ls.topKg, mode, w, reps, dir, short, why2, delta, stall: stall && mode === 'down',
     model: { C, C0: M.C, F: M.F, ramp: M.ramp, push, B, work: Ls.work, noLoad } };
 }
 
@@ -6695,13 +6906,13 @@ function setTarget(xid) {
   const ef = (w) => effKg(k, kgOf(w), B), refOf = (i) => ws[i - 1] || ws[ws.length - 1];
   const heavier = (w) => (k === 'assist' ? w - T.inc : w + T.inc), lighter = (w) => (k === 'assist' ? w + T.inc : w - T.inc);
   const rw = (w) => Math.max(0, roundTo(w, T.step || 2.5)), can = (w) => w >= -1e-9;
-  const wTxt = (w) => `${nf(T.side ? w / 2 : w)} ${u}${T.side ? ' por lado' : ''}`;
+  const wTxt = (w) => `${nf(T.side ? w / 2 : w, 2)} ${u}${T.side ? ' por lado' : ''}`;
   // contexto de la sesión: carga previa frente a tu orden habitual y cómo vienes hoy
   const sf = sesFat(xid), form = dayForm(xid), C1 = mo.C * sf.f * (1 + 0.5 * form), adj = C1 / mo.C - 1;
   if (!prev) {
     if (mo.ramp) { const w = rw(W * mo.ramp.ratio); if (w < W - 1e-9) { const r1 = last.sets[0]; return fin({ k, u, side: T.side, w, reps: mo.ramp.reps, dir: 'eq', short: `Como sueles: parte liviano y luego ${wTxt(W)}`, wRef: disp(r1.kg), rRef: r1.reps }); } }
     const r1 = refOf(1), warm = k === 'kg' && T.mode !== 'back' ? warmUp(xid, kgOf(W), T.side, u) : null;
-    if (Math.abs(adj) < 0.015 || T.mode === 'back' || T.stall) return fin({ k, u, side: T.side, w: W, reps: T.reps, dir: T.dir, short: T.short, wRef: disp(r1.kg), rRef: r1.reps, warm });
+    if (Math.abs(adj) < 0.015 || T.mode === 'back' || T.stall) return fin({ k, u, side: T.side, w: W, reps: T.reps, dir: T.dir, short: T.short, why2: T.why2, wRef: disp(r1.kg), rRef: r1.reps, warm });
     // con el contexto de hoy el objetivo cambia: se recalcula con la capacidad ajustada
     const pr1 = (w) => repsFor(C1, ef(w));
     let w = W, r = pr1(w), why = adj < 0 ? 'pre' : 'fresh';
@@ -6724,7 +6935,7 @@ function setTarget(xid) {
     if (e < ef(W) * 0.92 && dif < 1.5) return; // serie de aproximación: no se exige al máximo
     if (dif >= 1.5) { C += 0.8 * (imp - C); strong = true; weak = false; }
     else if (dif <= -1.5) { C += 0.6 * (imp - C); weak = true; strong = false; }
-    else { C += 0.3 * (imp - C); weak = false; }
+    else { C += 0.3 * (imp - C); weak = false; strong = false; }
   });
   const push = mo.push && !weak ? 1 : 0;
   const pw = disp(prev.kg), pe = effs[effs.length - 1], maxE = Math.max(...effs);
@@ -6734,19 +6945,19 @@ function setTarget(xid) {
   else w = pw;
   const pred = (x) => repsFor(C, ef(x)) - F * iwOf(td.length, ef(x));
   let r = pred(w);
-  if (Math.round(r) + push > T.hi && !(mo.noLoad && w === 0)) { const w2 = rw(heavier(w)); if (can(w2) && pred(w2) >= T.lo) { w = w2; r = pred(w2); why = 'easy'; } }
-  else if (r < T.lo - 1) { let s = 0; while (s < 3 && r < T.lo - 1 && can(lighter(w))) { w = rw(lighter(w)); r = pred(w); s++; } if (s) why = 'hard'; }
-  const reps = Math.min(T.hi + 2, Math.max(1, Math.round(r) + (why === 'easy' || why === 'hard' ? 0 : push)));
+  if (strong && Math.round(r) + push > T.hi && !(mo.noLoad && w === 0)) { const w2 = rw(heavier(w)); if (can(w2) && pred(w2) >= T.lo) { w = w2; r = pred(w2); why = 'easy'; } }
+  else if (weak && r < T.lo - 1) { let s = 0; while (s < 3 && r < T.lo - 1 && can(lighter(w))) { w = rw(lighter(w)); r = pred(w); s++; } if (s) why = 'hard'; }
+  const reps = Math.min(Math.abs(w - W) < 1e-9 ? Math.max(T.hi, T.reps || 0) : T.hi + 2, Math.max(1, Math.round(r) + (why === 'easy' || why === 'hard' ? 0 : push)));
   const ref = refOf(iwOf(td.length, ef(w)) + 1), sameRef = ref && Math.abs(disp(ref.kg) - w) < 1e-9;
   let short, dir = 'eq';
   if (why === 'easy') { short = k === 'assist' ? 'La anterior te quedó fácil: menos ayuda' : 'La anterior te quedó fácil: sube'; dir = 'up'; }
   else if (why === 'hard') { short = k === 'assist' ? 'La anterior costó: más ayuda' : 'La anterior costó: baja un poco'; dir = 'down'; }
   else if (why === 'drop') short = 'Mantén el peso que bajaste';
   else if (why === 'work') { short = `Ahora tu peso de trabajo: ${wTxt(W)}`; dir = 'up'; }
-  else if (sameRef && reps > ref.reps) short = `${strong ? 'Vas fuerte: s' : 'S'}upera ${last.sets.indexOf(ref) + 1 === n ? `tu serie ${n} anterior` : 'esa serie de la vez anterior'} (${setTxt(ref, k === 'kg')})`;
+  else if (sameRef && reps > ref.reps) short = `${strong ? 'Vas fuerte: s' : 'S'}upera ${last.sets.indexOf(ref) + 1 === n ? `tu serie ${n} anterior` : 'esa serie de la vez anterior'} (${T.side && k === 'kg' ? `${nf(disp(ref.kg) / 2, 2)} por lado × ${ref.reps}` : setTxt(ref, k === 'kg')})`;
   else if (weak) short = `Hoy cuesta más: apunta a ${reps}`;
   else if (sameRef && reps === ref.reps) short = last.sets.indexOf(ref) + 1 === n ? `Iguala tu serie ${n} anterior` : 'Iguala esa serie de la vez anterior';
-  else short = `Mismo peso: apunta a ${reps}`;
+  else short = `${k === 'assist' ? 'Misma ayuda' : k === 'bw' && w === 0 ? 'Sin lastre' : 'Mismo peso'}: apunta a ${reps}`;
   return fin({ k, u, side: T.side, w, reps, dir, short, wRef: ref ? disp(ref.kg) : undefined, rRef: ref?.reps });
 }
 function tgtTxt(t) {
@@ -6755,7 +6966,7 @@ function tgtTxt(t) {
   if (t.k === 'time') return fmtT(t.sec) + (t.w > 0 ? ` + ${nf(t.w)} ${t.u}` : '');
   if (t.k === 'bw') return `${t.reps} reps${t.w > 0 ? ` + ${nf(t.w)} ${t.u}` : ''}`;
   if (t.k === 'assist') return `${t.reps} reps, ayuda ${nf(t.w)} ${t.u}`;
-  return `${t.side ? `${nf(t.w / 2)} ${t.u} por lado` : `${nf(t.w)} ${t.u}`} × ${t.reps}`;
+  return `${t.side ? `${nf(t.w / 2, 2)} ${t.u} por lado` : `${nf(t.w)} ${t.u}`} × ${t.reps}`;
 }
 const tgtChip = (t, all) => (t && t.delta && (all || t.delta !== 'mismo peso') ? `<em class="tdl ${t.dir}">${t.dir === 'up' ? ic('up', 12) : t.dir === 'down' ? ic('down', 12) : ''}${t.delta}</em>` : '');
 
@@ -7050,6 +7261,7 @@ function exSheet(x, o = {}) {
     ${ytLink(e.name)}
     <div class="xfacts">${facts.map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>
     ${F.t ? `<p class="xtgt">${ic('target', 15)}<span>Hoy te toca</span><b>${tgtTxt(F.t)}</b>${tgtChip(F.t)}</p>` : ''}
+    ${(() => { const R0 = exRule(e, p.id, kindOf(x)); return ['kg', 'bw', 'assist'].includes(kindOf(x)) ? `<p class="xrule"><b>Tu regla · ${R0.tag.toLowerCase()}:</b> ${R0.lo}–${R0.hi} reps. ${kindOf(x) === 'assist' ? `Al llegar a ${R0.hi} en la mayoría de tus series, menos ayuda` : kindOf(x) === 'bw' ? `Al llegar a ${R0.hi} en la mayoría de tus series, súmale lastre` : `Al llegar a ${R0.hi} en la mayoría de tus series, sube ${F.t && F.t.incTxt ? F.t.incTxt : 'el peso'}`}; bajo ${R0.lo}, baja.</p>` : ''; })()}
     ${btns}</div>`;
 }
 function cmpSheet(cur, x) {
