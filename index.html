@@ -4075,7 +4075,7 @@ const TOUR_STEPS = [
   { go: '/r/tour_pt', prep: tl, el: () => { const its = document.querySelectorAll('.planit'); return [its[its.length - 1], document.querySelector('.planadd')]; }, title: 'Cambios sobre la marcha', text: '"Agregar ejercicio" suma uno y "Editar" cambia el plan, también a mitad del entrenamiento.' },
   { go: '/r/tour_pt/x/' + TX, prep: tl, el: '.exhead', title: 'El ejercicio', text: 'El dibujo se mueve y muestra la repetición completa. Tócalo para verlo en grande: deslízalo hacia los lados para girar la figura y mirarla desde cualquier ángulo, o elige Frente, Lado o Espalda. Abajo, videos de la técnica en YouTube.' },
   { go: '/r/tour_pt/x/' + TX, prep: tl, el: '.notes', title: 'Última vez y mejor serie', text: 'Lo que hiciste la última vez y tu mejor serie histórica (según el 1RM estimado).' },
-  { go: '/r/tour_pt/x/' + TX, prep: tl, el: '.logger .tgt', title: 'Objetivo por serie', text: 'Sale de tu mejor serie de la última vez y del rango del ejercicio (banca, 6 a 10): al llegar al máximo, sube el peso con las reps que igualan tu fuerza; bajo el mínimo, baja. También mira cómo vienes hoy y cómo calentar. "Usar" pone el peso.' },
+  { go: '/r/tour_pt/x/' + TX, prep: tl, el: '.logger .tgt', title: 'Objetivo por serie', text: 'Busca superar tu mejor serie de la última vez, dentro del rango del ejercicio (banca, 6 a 10): al llegar al máximo sube el peso; bajo el mínimo, baja. Las siguientes series siguen pidiéndolo si estás cerca, igualan tu mejor serie de hoy si ya te superaste y aflojan si hoy cuesta.' },
   { go: '/r/tour_pt/x/' + TX, prep: tl, el: () => [document.querySelector('.logger .fields'), document.querySelector('.logger .cta')], title: 'Anotar la serie', text: 'La meta de repeticiones aparece en gris. Anota lo que hiciste y toca "Guardar serie": vuelves al plan.' },
   { go: '/r/tour_pt/x/' + AX, prep: tl, el: () => [document.querySelector('.logger .fields'), document.querySelector('.siderow')], title: 'Dos mancuernas o poleas', text: 'Anota el peso de un lado y la app lo multiplica por dos.' },
   { go: '/r/tour_pt/x/' + TX, prep: tl, el: '.card', title: 'Tu progreso', text: 'Parte en lo que decide tu mejor serie: el 1RM estimado; con lastre, las reps equivalentes sin peso; en cardio, la distancia. También ves peso y reps. Toca o desliza para ver el detalle.' },
@@ -6680,7 +6680,7 @@ function exTarget0(xid, next = false) {
     time: `Primera vez: aguanta lo que puedas con buena postura (tu rango: ${lo}–${hi} s).`,
     assist: `Primera vez: una ayuda con la que llegues a ${lo}–${hi} reps.`,
     cardio: `Primera vez: anota el tiempo y, si puedes, la distancia (tu rango: ${lo}–${hi} min).` }[k] };
-  const last = hist[hist.length - 1], ago = next ? 0 : daysAgo(last.d), rest = next ? 99 : restDays(p.id), pn = p.name.toLowerCase();
+  const last = hist[hist.length - 1], agoX = next ? 0 : daysAgo(last.d), agoM = next || k === 'cardio' ? null : musAgo(xid), ago = agoM != null ? Math.min(agoX, agoM) : agoX, rest = next ? 99 : restDays(p.id), pn = p.name.toLowerCase();
   const disp = (kg) => (u === 'lb' ? kg / LB : kg), kgOf = (w) => (u === 'lb' ? w * LB : w);
   const base = { k, u, side: sideOn(e), srange: setRange(hist, k, fn), last: topSet(last.sets), ago, rule: RU, lo, hi };
   base.sets = base.srange[0];
@@ -6691,7 +6691,7 @@ function exTarget0(xid, next = false) {
   /* cardio: minutos. Hasta tu mínimo, dos minutos más; hasta tu máximo, uno más; en el máximo, más distancia en el mismo tiempo */
   if (k === 'cardio') {
     const Lo = lo * 60, Hi = hi * 60, T = Math.max(...last.sets.map((s) => s.reps)), bx = last.sets.reduce((m, s) => (cxVal(s) > cxVal(m) ? s : m), last.sets[0]), km = Math.max(0, ...last.sets.map((s) => s.km || 0)), cx = cxVal(bx) > 0 ? cxTxt(bx) : '';
-    if (ago > 14) return { ...base, mode: 'hold', sec: T, km, dir: 'eq', delta: '', short: `${ago} días sin hacerlo: iguala tu última vez`, why2: `Tu rango: ${lo}–${hi} min` };
+    if (ago > 35) return { ...base, mode: 'hold', sec: T, km, dir: 'eq', delta: '', short: `${ago} días sin hacerlo: iguala tu última vez`, why2: `Tu rango: ${lo}–${hi} min` };
     if (T >= Hi) return { ...base, mode: 'hold', sec: T, km, dir: 'eq', delta: '', short: cx ? `Mismo tiempo, más de ${cx}` : 'Mismo tiempo, un poco más intenso', why2: `Ya llegas a tu máximo (${hi} min): ahora, más ${cx ? cx.replace(/^[\d.,]+ /, '') : 'intensidad'}` };
     const add = T < Lo ? Math.min(120, Lo - T) : Math.min(60, Hi - T), sec = T + add;
     return { ...base, mode: 'up', sec, km, dir: 'up', delta: add >= 60 ? `+${Math.round(add / 60)} min` : `+${Math.round(add)} s`, short: `${add >= 120 ? 'Dos minutos' : add >= 60 ? 'Un minuto' : `${Math.round(add)} s`} más que la vez anterior${cx ? ` y más de ${cx}` : ''}`, why2: `Tu rango: ${lo}–${hi} min` };
@@ -6707,8 +6707,8 @@ function exTarget0(xid, next = false) {
     const secAt = (kw) => 60 * Math.pow(hc(Ref) / (hp.held && kw > 0 ? kw : B + kw), 1 / hp.k); // los segundos que igualan tu aguante con ese peso
     const noLoad = hist.slice(-3).length === 3 && hist.slice(-3).every((d) => maxW(d) === 0 && repsAtW(d, 0) >= hi);
     const wT = (kw) => `${nf(disp(kw))} ${u}`, o = { ...base, model: { Tp: Tr, ft } };
-    if (ago > 28) return { ...o, mode: 'back', w: disp(Wx), sec: r5(Tr * 0.85), dir: 'down', delta: '−15 %', short: `Vuelves tras ${ago} días: más suave`, why2: `Tu rango: ${lo}–${hi} s` };
-    if (ago > 14 || tired) return { ...o, mode: 'hold', dir: 'eq', w: disp(Wx), sec: Tr, delta: '', short: tired || `${ago} días sin hacerlo: iguala` };
+    if (ago > 35) return { ...o, mode: 'back', w: disp(Wx), sec: r5(Tr * 0.85), dir: 'down', delta: '−15 %', short: `Vuelves tras ${ago} días: más suave`, why2: `Tu rango: ${lo}–${hi} s` };
+    if (tired) return { ...o, mode: 'hold', dir: 'eq', w: disp(Wx), sec: Tr, delta: '', short: tired || `${ago} días sin hacerlo: iguala` };
     if (Tr >= hi && !noLoad) { let kw = Wx === 0 ? first : Wx + load, n = 0; while (n < 4 && c5(secAt(kw)) > hi) { kw += load; n++; } const sec = c5(secAt(kw)); return { ...o, mode: 'load', w: disp(kw), sec, dir: 'up', delta: `+${wT(kw - Wx)}`, short: `${Tr > hi ? 'Pasaste de' : 'Llegaste a'} ${hi} s: súmale ${wT(kw - Wx)}`, why2: `Con ${sec} s ${sec - secAt(kw) < 1 ? 'igualas' : 'superas'} tus ${Tr} s${Wx ? ` con ${wT(Wx)}` : ''}` }; }
     if (Tr >= hi) return { ...o, mode: 'up', w: 0, sec: Tr + 5, dir: 'up', delta: '+5 s', short: 'Cinco segundos más (o súmale peso)', why2: `Tu rango: ${lo}–${hi} s` };
     if (Tr < lo && Wx > 0) { const kw = Math.max(0, Wx - load), sec = Math.max(5, c5(secAt(kw))); return { ...o, mode: 'down', w: disp(kw), sec, dir: 'down', delta: `−${wT(Wx - kw)}`, short: `Quedaste bajo ${lo} s: baja ${wT(Wx - kw)}`, why2: `Con ${sec} s ${sec - secAt(kw) < 1 ? 'igualas' : 'superas'} tus ${Tr} s con ${wT(Wx)}` }; }
@@ -6719,7 +6719,10 @@ function exTarget0(xid, next = false) {
   const M = exModel(hist, k, B), inv = k === 'assist', side = base.side;
   const e1 = (s) => effKg(k, s.kg, B) * (1 + Math.min(s.reps, MOD_REPS) / 30);
   const bestOf = (d) => d.sets.reduce((m, s) => (!m || e1(s) > e1(m) + 1e-9 || (Math.abs(e1(s) - e1(m)) < 1e-9 && s.reps > m.reps) ? s : m), null);
-  const Ref = bestOf(last), Wd = disp(Ref.kg), best = Ref.reps, Cl = e1(Ref), Rl = best;
+  const Ref = bestOf(last), Wd = disp(Ref.kg), best = Ref.reps, Rl = best;
+  // si hace un tiempo que no lo haces pero sí otros del mismo músculo, se suma la mitad de lo que subieron (hasta 8 %)
+  const tr = agoX >= 10 && !next ? simTrend(xid, last.d) : null, tg = tr ? Math.max(0, Math.min(0.08, tr.g * 0.5)) : 0;
+  const Cl = e1(Ref) * (1 + tg), trTxt = tg >= 0.005 ? `Sumamos lo que subiste en ${tr.mus ? tr.mus.toLowerCase() : 'ese músculo'} con otros ejercicios (+${nf(tg * 100, 1)} %)` : '';
   if (k === 'kg' && Ref.kg <= 0) return { ...base, mode: 'reps', w: 0, reps: Rl + 1, dir: 'eq', delta: '+1 rep', short: 'Una repetición más' };
   // lo reciente: si la vez pasada fue un día flojo, tus sesiones anteriores sostienen el objetivo
   const Crec = Math.max(Cl, ...hist.slice(-3).map((d) => 0.97 * e1(bestOf(d))));
@@ -6745,9 +6748,11 @@ function exTarget0(xid, next = false) {
   const stall = k === 'kg' && !RU.custom && hist.length >= 6 && Math.max(...caps.slice(-4)) <= Math.max(...caps.slice(0, -4)) * 1.005;
   const noLoad = k === 'bw' && hist.slice(-3).length === 3 && hist.slice(-3).every((d) => maxW(d) === 0 && repsAtW(d, 0) >= hi);
   /* tu fuerza de hoy: la de tu mejor serie reciente, con desentrenamiento si pasó tiempo */
-  const detr = ago <= 10 ? 1 : ago <= 28 ? 1 - (ago - 10) * 0.003 : Math.max(0.8, 0.946 - (ago - 28) * 0.002);
-  const eff = (w) => effKg(k, kgOf(w), B), C = (ago > 28 ? Math.max(Crec, M.C) : Crec) * detr * (tired ? 0.97 : 1), push = ago <= 14 && !tired ? 1 : 0;
-  const pred = (w) => repsFor(C, eff(w)), predL = (w) => repsFor(Cl, eff(w)), ceilR = (r) => Math.max(1, Math.ceil(r - 1e-6));
+  // la fuerza se mantiene unas semanas sin entrenar: hasta 5 semanas no se descuenta nada (pasadas 3, se iguala en vez de sumar)
+  const detr = ago <= 35 ? 1 : Math.max(0.85, 0.97 - (ago - 35) * 0.002);
+  const eff = (w) => effKg(k, kgOf(w), B), C = (ago > 35 ? Math.max(Crec, M.C) : Crec) * detr * (tired ? 0.97 : 1), push = ago <= 21 && !tired ? 1 : 0;
+  const pred = (w) => repsFor(C, eff(w)), predL = (w) => repsFor(Cl, eff(w)), ceilR = (r) => Math.max(1, Math.floor(r + 1e-6) + 1); // reps que SUPERAN esa fuerza
+  const bE = trTxt ? Math.max(best, Math.floor(predL(Wd) + 1e-6)) : best; // tu mejor serie, con lo que subiste en ejercicios parecidos
   const amt = (a, b) => `${nf(Math.abs(a - b) / (side ? 2 : 1), 2)} ${u}${side ? ' por lado' : ''}`, wTxt = (w) => `${nf(side ? w / 2 : w, 2)} ${u}${side ? ' por lado' : ''}`;
   const incTxt = `${nf(inc / (side ? 2 : 1), 2)} ${u}${side ? ' por lado' : ''}`;
   const lastTxt = k === 'bw' ? `tus ${best}${Wd > 0 ? ` reps + ${nf(Wd)} ${u}` : ' sin lastre'}` : inv ? `tus ${best} con ${nf(Wd)} ${u} de ayuda` : `tu ${nf(side ? Wd / 2 : Wd, 2)} × ${best}`;
@@ -6756,46 +6761,49 @@ function exTarget0(xid, next = false) {
   const mp = inv ? 'Misma ayuda' : k === 'bw' && Wd === 0 ? 'Sin lastre' : 'Mismo peso';
   const ruleTxt = inv ? `Al llegar a ${hi}, baja ${nf(inc)} ${u} de ayuda` : k === 'bw' && Wd === 0 ? `Al llegar a ${hi}, súmale lastre` : `Al llegar a ${hi}, sube ${incTxt}`;
   let mode = 'reps', w = Wd, reps, dir = 'eq', short, why2 = ruleTxt;
-  if (ago > 28) {
+  if (ago > 35) {
     mode = 'back'; let s = 0; while (s < 4 && pred(w) < lo && can(lighter(w)) && lighter(w) !== w) { w = lighter(w); s++; }
     reps = Math.max(1, Math.min(hi, Math.floor(pred(w)))); dir = s ? 'down' : 'eq'; short = `Vuelves tras ${ago} días: ${s ? (inv ? 'más ayuda' : 'más liviano') : 'con calma'}`; why2 = `Tu rango: ${lo}–${hi} reps`;
-  } else if (ago > 14 || tired) {
-    mode = 'hold'; reps = Math.max(1, Math.min(hi, best)); short = tired || `${ago} días sin hacerlo: repite el peso`;
-  } else if (best >= hi && !noLoad) {
+  } else if (tired) {
+    mode = 'hold'; reps = Math.max(1, Math.min(hi, bE)); short = tired;
+  } else if (bE >= hi && !noLoad) {
     /* llegaste al máximo: sube y apunta a las reps que igualan o superan esa serie */
     let w2 = heavier(Wd), r2 = Math.max(ceilR(predL(w2)), Math.min(hi, atW(w2))), s = 1;
     while (s < 3 && r2 > hi && can(heavier(w2)) && heavier(w2) !== w2) { const w3 = heavier(w2), r3 = Math.max(ceilR(predL(w3)), Math.min(hi, atW(w3))); if (r3 < lo) break; w2 = w3; r2 = r3; s++; }
-    if (!can(w2) || w2 === Wd) { reps = Math.min(100, best + 1); short = inv ? 'Ya sin ayuda: una rep más' : 'Una rep más'; }
-    else if (r2 < lo - 1 && best < hi + 2) { // el siguiente peso es un salto muy grande para tu rango: primero más reps
-      reps = Math.min(hi + 2, best + 1); short = `${mp}: ${reps} reps`; why2 = `Subir a ${wTxt(w2)} es un salto grande: primero llega a ${hi + 2}`;
+    if (!can(w2) || w2 === Wd) { reps = Math.min(100, bE + 1); short = inv ? 'Ya sin ayuda: una rep más' : 'Una rep más'; }
+    else if (r2 < lo - 1 && bE < hi + 2) { // el siguiente peso es un salto muy grande para tu rango: primero más reps
+      reps = Math.min(hi + 2, bE + 1); short = `${mp}: ${reps} reps`; why2 = `Subir a ${wTxt(w2)} es un salto grande: primero llega a ${hi + 2}`;
     } else {
       mode = 'up'; dir = 'up'; w = w2; reps = Math.max(1, Math.min(hi, r2));
-      const hit = best > hi ? `Pasaste de ${hi}` : `Llegaste a ${hi}`;
+      const hit = best > hi ? `Pasaste de ${hi}` : best >= hi ? `Llegaste a ${hi}` : `Ya tienes para ${hi}`;
       short = k === 'bw' && Wd === 0 ? `${hit}: súmale ${nf(w2)} ${u} de lastre` : inv ? `${hit}: baja la ayuda a ${nf(w2)} ${u}` : `${hit}: sube ${amt(w2, Wd)}`;
-      why2 = r2 < lo ? `Salto grande: si llegas a ${reps}, vas bien` : `Con ${reps} reps ${eqT(w2, reps)} ${lastTxt}`;
+      why2 = trTxt || (r2 < lo ? `Salto grande: si llegas a ${reps}, vas bien` : `Con ${reps} reps superas ${lastTxt}`);
     }
-  } else if (noLoad && best >= hi) {
-    reps = Math.min(100, best + 1); short = 'Una más (o súmale lastre)'; why2 = `Tu rango: ${lo}–${hi} reps`;
-  } else if (stall && best >= lo) {
+  } else if (noLoad && bE >= hi) {
+    reps = Math.min(100, bE + 1); short = 'Una más (o súmale lastre)'; why2 = `Tu rango: ${lo}–${hi} reps`;
+  } else if (stall && bE >= lo && !trTxt) {
     mode = 'down'; { const tg = Wd * 0.9, c0 = used.filter((v) => v <= Wd * 0.95 + 1e-9 && v >= Wd * 0.8 - 1e-9).sort((a, b) => Math.abs(a - tg) - Math.abs(b - tg))[0]; w = c0 != null ? c0 : rw(tg); }
     reps = Math.max(lo, Math.min(hi, Math.floor(pred(w)) - 1)); dir = w < Wd ? 'down' : 'eq'; short = 'Estancado: −10 % para destrabar'; why2 = 'Luego vuelve a subir de a poco';
-  } else if (best < lo && Math.floor(pred(Wd)) >= lo) {
+  } else if (bE < lo && Math.floor(pred(Wd)) >= lo) {
     /* bajo el mínimo, pero tus sesiones anteriores dicen que fue un día flojo: mismo peso */
     reps = lo; short = `La vez pasada costó: apunta a ${lo}`; why2 = `Tu rango: ${lo}–${hi} reps`;
-  } else if (best < lo) {
+  } else if (bE < lo) {
     /* bajo el mínimo: baja lo que sueles bajar y apunta a las reps que igualan o superan esa serie */
     let s = 0; while (s < 3 && ceilR(predL(w)) < lo && can(lighter(w)) && lighter(w) !== w) { w = lighter(w); s++; }
-    if (s) { mode = 'down'; dir = 'down'; reps = Math.max(1, Math.min(hi, ceilR(predL(w)))); short = inv ? `Quedaste bajo ${lo}: sube la ayuda a ${nf(w)} ${u}` : `Quedaste bajo ${lo} reps: baja ${amt(w, Wd)}`; why2 = `Con ${reps} reps ${eqT(w, reps)} ${lastTxt}`; }
-    else { reps = Math.min(hi, best + push); short = reps > best ? 'Una rep más' : `Apunta a ${reps}`; why2 = `Tu rango: ${lo}–${hi} reps`; }
+    if (s) { mode = 'down'; dir = 'down'; reps = Math.max(1, Math.min(hi, ceilR(predL(w)))); short = inv ? `Quedaste bajo ${lo}: sube la ayuda a ${nf(w)} ${u}` : `Quedaste bajo ${lo} reps: baja ${amt(w, Wd)}`; why2 = `Con ${reps} reps superas ${lastTxt}`; }
+    else { reps = Math.min(hi, bE + push); short = reps > best ? 'Una rep más' : `Apunta a ${reps}`; why2 = `Tu rango: ${lo}–${hi} reps`; }
   } else {
     /* en tu rango: mismo peso y una rep más (si la vez pasada fue un día flojo, lo que ya hacías) */
-    reps = Math.min(hi, Math.max(best + push, Math.floor(pred(Wd))));
-    short = reps > best ? (reps - best === 1 ? `${mp}: una rep más` : `${mp}: ${reps} reps, como antes`) : 'Iguala la vez anterior';
+    reps = Math.min(hi, Math.max(bE + push, Math.floor(pred(Wd))));
+    short = trTxt && reps > best ? `${mp}: apunta a ${reps}` : reps > best ? (reps - best === 1 ? `${mp}: una rep más` : `${mp}: ${reps} reps, como antes`) : ago > 21 ? `Hace ${ago} días: iguala la vez anterior` : 'Iguala la vez anterior';
+    if (trTxt) why2 = trTxt;
   }
   const dW = Math.abs(w - Wd) > 1e-9;
   const delta = dW ? (inv ? `${w < Wd ? '−' : '+'}${nf(Math.abs(w - Wd))} ${u} de ayuda` : `${w > Wd ? '+' : '−'}${amt(w, Wd)}`) : reps > Rl ? `+${reps - Rl} rep` : 'mismo peso';
   return { ...base, inc, step, incTxt, Wtop: M.last.topKg, mode, w, reps, dir, short, why2, delta, stall: stall && mode === 'down',
-    model: { C, C0: M.C, F: M.F, ramp: M.ramp, push, B, work: M.last.work, noLoad } };
+    model: { C, C0: M.C, F: M.F, ramp: M.ramp, push, B, work: M.last.work, noLoad, Ref: { kg: Ref.kg, reps: Ref.reps },
+      // la marca de hoy: superar tu mejor serie; si vuelves de una pausa o te toca descargar, cumplir el objetivo de hoy
+      G: mode === 'back' || (stall && mode === 'down') ? eff(w) * (1 + Math.min(reps, MOD_REPS) / 30) * 0.999 : Cl, refTxt: mode === 'back' || (stall && mode === 'down') ? 'tu objetivo de hoy' : lastTxt } };
 }
 
 /* ---------- contexto de la sesión: lo que ya hiciste hoy y cómo vienes ----------
@@ -6814,6 +6822,27 @@ function exProf(x) {
   const c = sxc().prof; if (c.has(x)) return c.get(x);
   const f = X(x), o = f ? { prim: new Set([...regsForMuscle(f.e.m, f.p.id)].filter((k) => k !== 'heart')), sec: secRegs(f.e, f.p.id), pid: f.p.id } : { prim: new Set(), sec: new Set(), pid: '' };
   c.set(x, o); return o;
+}
+/* días desde que entrenaste el músculo principal de x con cualquier ejercicio (si haces otros parecidos, no hay "vuelta") */
+function musAgo(x, next = false) {
+  const c = sxc(), key = next ? 'regN' : 'regL';
+  if (!c[key]) { c[key] = new Map(); const t = today(); S.logs.forEach((l) => { if ((!next && l.d >= t) || kindOf(l.x) === 'cardio') return; exProf(l.x).prim.forEach((r) => { if (!c[key].has(r) || l.d > c[key].get(r)) c[key].set(r, l.d); }); }); }
+  let d = ''; exProf(x).prim.forEach((r) => { const v = c[key].get(r); if (v && v > d) d = v; });
+  return d ? daysAgo(d) : null;
+}
+/* cuánto subieron tus otros ejercicios del mismo músculo desde la última vez que hiciste x (la fuerza se traspasa en parte) */
+function simTrend(x, since) {
+  const a = exProf(x).prim, B = bodyKg(), byX = {}, t = today(), lim = iso(new Date(pd(since).getTime() - 45 * 864e5));
+  if (!a.size) return null;
+  S.logs.forEach((l) => { const k = kindOf(l.x); if (l.x === x || l.d >= t || l.d < lim || !(k === 'kg' || k === 'bw' || k === 'assist')) return; if ([...exProf(l.x).prim].some((r) => a.has(r))) (byX[l.x] || (byX[l.x] = [])).push(l); });
+  let sw = 0, sg = 0, n = 0;
+  Object.entries(byX).forEach(([y, ls]) => {
+    const k = kindOf(y), dd = byDay(ls), cap = (d) => Math.max(...d.sets.map((s) => capOf(k, s, B)));
+    const pre = dd.filter((d) => d.d <= since).pop(), post = dd.filter((d) => d.d > since); if (!pre || !post.length) return;
+    const g = Math.max(...post.slice(-2).map(cap)) / cap(pre) - 1, wgt = Math.min(4, post.length); if (!isFinite(g)) return;
+    sg += g * wgt; sw += wgt; n++;
+  });
+  return n ? { g: sg / sw, n, mus: [...a].map((r) => MUSC[r]?.[0]).filter(Boolean)[0] || '' } : null;
 }
 /* cuánto cansa a x una serie de y */
 function loadOn(x, y) {
@@ -6934,14 +6963,16 @@ function setTarget(xid) {
   const sf = sesFat(xid), form = dayForm(xid), C1 = mo.C * sf.f * (1 + 0.5 * form), adj = C1 / mo.C - 1;
   if (!prev) {
     if (mo.ramp) { const w = rw(W * mo.ramp.ratio); if (w < W - 1e-9) { const r1 = last.sets[0]; return fin({ k, u, side: T.side, w, reps: mo.ramp.reps, dir: 'eq', short: `Como sueles: parte liviano y luego ${wTxt(W)}`, wRef: disp(r1.kg), rRef: r1.reps }); } }
-    const r1 = refOf(1), warm = k === 'kg' && T.mode !== 'back' ? warmUp(xid, kgOf(W), T.side, u) : null;
-    if (Math.abs(adj) < 0.015 || T.mode === 'back' || T.stall) return fin({ k, u, side: T.side, w: W, reps: T.reps, dir: T.dir, short: T.short, why2: T.why2, wRef: disp(r1.kg), rRef: r1.reps, warm });
-    // con el contexto de hoy el objetivo cambia: se recalcula con la capacidad ajustada
-    const pr1 = (w) => repsFor(C1, ef(w));
+    const r1 = mo.Ref || refOf(1), warm = k === 'kg' && T.mode !== 'back' ? warmUp(xid, kgOf(W), T.side, u) : null;
+    const asT = () => fin({ k, u, side: T.side, w: W, reps: T.reps, dir: T.dir, short: T.short, why2: T.why2, wRef: disp(r1.kg), rRef: r1.reps, warm });
+    if (Math.abs(adj) < 0.015 || T.mode === 'back' || T.stall || (T.mode === 'hold' && adj > 0)) return asT();
+    /* con el contexto de hoy el objetivo se corre desde lo que te tocaba: más si vienes fresco o fuerte, menos si ya cansaste el músculo */
+    const C2 = ef(W) * (1 + Math.min(T.reps, MOD_REPS) / 30) * (1 + adj), pr1 = (w) => repsFor(C2, ef(w));
     let w = W, r = pr1(w), why = adj < 0 ? 'pre' : 'fresh';
-    if (r < T.lo - 1) { let s = 0; while (s < 3 && r < T.lo - 1 && can(lighter(w))) { w = rw(lighter(w)); r = pr1(w); s++; } }
-    else if (Math.round(r) + mo.push > T.hi && !mo.noLoad) { const w2 = rw(heavier(w)); if (can(w2) && pr1(w2) >= T.lo) { w = w2; r = pr1(w2); } }
-    const reps = Math.max(1, Math.min(T.hi + 2, Math.round(r) + (adj > 0 ? mo.push : 0)));
+    if (adj < 0 && r < T.lo - 1) { let s = 0; while (s < 3 && r < T.lo - 1 && can(lighter(w))) { w = rw(lighter(w)); r = pr1(w); s++; } }
+    else if (adj > 0 && Math.round(r) > Math.max(T.hi, T.reps) && !mo.noLoad) { const w2 = rw(heavier(w)); if (can(w2) && pr1(w2) >= T.lo) { w = w2; r = pr1(w2); } }
+    let reps = Math.max(1, Math.min(Math.abs(w - W) < 1e-9 ? Math.max(T.hi, T.reps) : T.hi + 2, Math.round(r)));
+    if (Math.abs(w - W) < 1e-9) { reps = adj > 0 ? Math.max(T.reps, reps) : Math.min(T.reps, reps); if (reps === T.reps) return asT(); }
     const pz = P(X(xid)?.p.id)?.name.toLowerCase() || 'esto';
     const short = sf.now - sf.typ >= 2 && adj < 0 ? `Con lo que ya hiciste hoy que cansa ${pz}: apunta a ${reps}`
       : sf.typ - sf.now >= 2 && adj > 0 ? `Llegas más fresco que de costumbre: apunta a ${reps}`
@@ -6960,28 +6991,47 @@ function setTarget(xid) {
     else if (dif <= -1.5) { C += 0.6 * (imp - C); weak = true; strong = false; }
     else { C += 0.3 * (imp - C); weak = false; strong = false; }
   });
-  const push = mo.push && !weak ? 1 : 0;
+  // cuánto bajas entre series: lo de hoy se mezcla con lo que sueles bajar (aprende del día)
+  const dr = []; for (let i = 1; i < td.length; i++) if (Math.abs(td[i].kg - td[i - 1].kg) < 1e-9) dr.push(td[i - 1].reps - td[i].reps);
+  const Fd = Math.max(0, Math.min(6, (F * 2 + dr.reduce((a, v) => a + v, 0)) / (2 + dr.length)));
   const pw = disp(prev.kg), pe = effs[effs.length - 1], maxE = Math.max(...effs);
   let w, why = '';
   if (pe < maxE - 1e-9) { w = pw; why = 'drop'; }
   else if (ef(W) > pe * 1.03 && !mo.noLoad) { w = W; why = 'work'; }
   else w = pw;
-  const pred = (x) => repsFor(C, ef(x)) - F * iwOf(td.length, ef(x));
-  let r = pred(w);
-  if (strong && Math.round(r) + push > T.hi && !(mo.noLoad && w === 0)) { const w2 = rw(heavier(w)); if (can(w2) && pred(w2) >= T.lo) { w = w2; r = pred(w2); why = 'easy'; } }
-  else if (weak && r < T.lo - 1) { let s = 0; while (s < 3 && r < T.lo - 1 && can(lighter(w))) { w = rw(lighter(w)); r = pred(w); s++; } if (s) why = 'hard'; }
-  const reps = Math.min(Math.abs(w - W) < 1e-9 ? Math.max(T.hi, T.reps || 0) : T.hi + 2, Math.max(1, Math.round(r) + (why === 'easy' || why === 'hard' ? 0 : push)));
-  const ref = refOf(iwOf(td.length, ef(w)) + 1), sameRef = ref && Math.abs(disp(ref.kg) - w) < 1e-9;
-  let short, dir = 'eq';
-  if (why === 'easy') { short = k === 'assist' ? 'La anterior te quedó fácil: menos ayuda' : 'La anterior te quedó fácil: sube'; dir = 'up'; }
-  else if (why === 'hard') { short = k === 'assist' ? 'La anterior costó: más ayuda' : 'La anterior costó: baja un poco'; dir = 'down'; }
-  else if (why === 'drop') short = 'Mantén el peso que bajaste';
-  else if (why === 'work') { short = `Ahora tu peso de trabajo: ${wTxt(W)}`; dir = 'up'; }
-  else if (sameRef && reps > ref.reps) short = `${strong ? 'Vas fuerte: s' : 'S'}upera ${last.sets.indexOf(ref) + 1 === n ? `tu serie ${n} anterior` : 'esa serie de la vez anterior'} (${T.side && k === 'kg' ? `${nf(disp(ref.kg) / 2, 2)} por lado × ${ref.reps}` : setTxt(ref, k === 'kg')})`;
-  else if (weak) short = `Hoy cuesta más: apunta a ${reps}`;
-  else if (sameRef && reps === ref.reps) short = last.sets.indexOf(ref) + 1 === n ? `Iguala tu serie ${n} anterior` : 'Iguala esa serie de la vez anterior';
-  else short = `${k === 'assist' ? 'Misma ayuda' : k === 'bw' && w === 0 ? 'Sin lastre' : 'Mismo peso'}: apunta a ${reps}`;
-  return fin({ k, u, side: T.side, w, reps, dir, short, wRef: ref ? disp(ref.kg) : undefined, rRef: ref?.reps });
+  const pred = (x) => repsFor(C, ef(x)) - Fd * iwOf(td.length, ef(x));
+  if (strong && pred(w) > T.hi + 0.5 && !(mo.noLoad && w === 0)) { const w2 = rw(heavier(w)); if (can(w2) && pred(w2) >= T.lo) { w = w2; why = 'easy'; } }
+  else if (weak && pred(w) < T.lo - 1) { let s = 0; while (s < 3 && pred(w) < T.lo - 1 && can(lighter(w))) { w = rw(lighter(w)); s++; } if (s) why = 'hard'; }
+  /* la meta: superar tu mejor serie de la vez anterior (G). Si hoy ya la superaste, iguala tu mejor serie de hoy
+     (o un poco menos si sueles bajar); si estás cerca, sigue pidiéndola; si hoy cuesta, apunta a tu mejor serie del día */
+  const G = mo.G || C1, wk = td.filter((s, i) => effs[i] >= ef(W) * 0.92 - 1e-9), e1 = (s) => effKg(k, s.kg, B) * (1 + Math.min(s.reps, MOD_REPS) / 30);
+  const bt = (wk.length ? wk : td).reduce((m, s) => (!m || e1(s) > e1(m) ? s : m), null), Dd = e1(bt);
+  const beat = (E, x) => Math.max(1, Math.floor(30 * (E / ef(x) - 1) + 1e-6) + 1); // reps que superan esa fuerza con el peso x
+  const r = pred(w), rr = Math.max(1, Math.round(r)), same = Math.abs(disp(bt.kg) - w) < 1e-9;
+  const btT = `${k === 'bw' ? `${bt.reps}${bt.kg > 0 ? ` + ${nf(disp(bt.kg))} ${u}` : ' reps'}` : k === 'assist' ? `${bt.reps} con ${nf(disp(bt.kg))} ${u} de ayuda` : `${nf(T.side ? disp(bt.kg) / 2 : disp(bt.kg), 2)} × ${bt.reps}`}`;
+  let reps, short, dir = 'eq';
+  const need = beat(G, w), pSame = Math.abs(disp(prev.kg) - w) < 1e-9 && effs[effs.length - 1] >= ef(W) * 0.92 - 1e-9;
+  if (Dd > G * 1.0005) {
+    // ya la superaste: iguala tu mejor serie de hoy; si sueles bajar entre series, un poco menos (lo que bajas por cada serie desde esa)
+    const top = same ? bt.reps : Math.max(1, Math.round(repsFor(Dd, ef(w)))), low = Math.max(1, top - Math.round(Fd));
+    reps = weak ? Math.min(top, Math.max(rr, pSame ? prev.reps : 1)) : Math.min(top, Math.max(low, rr), pSame ? prev.reps + 1 : 100); // nunca más de una sobre lo que acabas de hacer
+    const yt = mo.refTxt === 'tu objetivo de hoy' ? 'Cumpliste' : 'Ya te superaste';
+    short = reps >= top ? `${yt}: iguala tu ${btT}` : weak ? `${yt}; ahora cuesta: apunta a ${reps}` : reps === low ? `${yt}: ${reps} está bien (sueles bajar ${nf(Math.max(1, Fd), 0)} por serie)` : `${yt}: apunta a ${reps}`;
+  } else if (r + 1.5 >= need || (pSame && prev.reps >= need - 1)) {
+    // estás cerca: sigue pidiendo superar tu mejor serie de la vez anterior
+    reps = need; dir = 'up';
+    short = `${strong ? 'Vas fuerte' : 'Estás cerca'}: apunta a ${reps} y superas ${mo.refTxt || 'tu marca'}`;
+  } else {
+    // hoy cuesta: afloja, pero apunta a tu mejor serie del día si está a tu alcance
+    const dayT = beat(Dd, w); reps = Math.min(dayT, rr + 1);
+    short = reps >= dayT ? `Hoy cuesta: apunta a ${reps}, tu mejor serie del día` : `Hoy cuesta: apunta a ${reps}`;
+  }
+  reps = Math.min(100, Math.max(1, Math.min(reps, Math.max(T.hi + 3, rr + 2))));
+  if (why === 'easy') { short = `${k === 'assist' ? 'Te sobró: menos ayuda' : 'Te sobró: sube'}, apunta a ${reps}`; dir = 'up'; }
+  else if (why === 'hard') { short = `${k === 'assist' ? 'Costó: más ayuda' : 'Costó: baja un poco'}, apunta a ${reps}`; dir = 'down'; }
+  else if (why === 'work') { short = `Ahora tu peso de trabajo: ${wTxt(W)} × ${reps}`; dir = 'up'; }
+  const R0 = mo.Ref || bt;
+  return fin({ k, u, side: T.side, w, reps, dir, short, wRef: disp(R0.kg), rRef: R0.reps });
 }
 function tgtTxt(t) {
   if (!t || (t.first && t.w === undefined)) return '';
