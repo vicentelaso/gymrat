@@ -6895,8 +6895,16 @@ function dayForm(x) {
 function sesFat(x) {
   const hist = byDay(S.logs.filter((l) => l.x === x && l.d < today())).slice(-6).reverse();
   const ws = hist.map((_, j) => RECW[j] ?? 0.2), typ = hist.length ? hist.reduce((a, d, j) => a + preOf(x, d.d) * ws[j], 0) / ws.reduce((a, v) => a + v, 0) : 0;
-  const now = preOf(x, today());
+  // si aún no lo empiezas, se suma lo que falta de los ejercicios que van antes en tu plan de hoy: lo normal es hacerlos antes
+  const now = preOf(x, today()) + (logsOn(today()).some((l) => l.x === x) ? 0 : planAhead(x));
   return { now, typ, f: Math.max(0.88, Math.min(1.06, 1 + fatBeta() * (now - typ))) };
+}
+/* carga que todavía te falta antes de x según el orden de tu plan de hoy (series planeadas que aún no haces) */
+function planAhead(x) {
+  const pl = Object.values(S.plans || {}).find((q) => q && q.d === today() && q.items?.some((it) => it.x === x)); if (!pl) return 0;
+  const ls = logsOn(today()); let s = 0;
+  for (const it of pl.items) { if (it.x === x) break; const T = exTarget(it.x), plan = T && T.srange ? T.srange[0] : 3, done = ls.filter((l) => l.x === it.x).length; s += loadOn(x, it.x) * Math.max(0, plan - done); }
+  return s;
 }
 /* calentamiento sugerido (no se anota): si el músculo aún no trabaja hoy */
 function warmUp(x, Wkg, side, u) {
@@ -7209,7 +7217,7 @@ function vRoutine(r) {
   const items = plan.items.filter((it) => X(it.x)).map((it) => it.x);
   const extra = [...new Set(td.map((l) => l.x))].filter((x) => !items.includes(x) && X(x));
   const all = items.concat(extra);
-  const tg = {}; all.forEach((x) => { tg[x] = exTarget(x); });
+  const tg = {}; all.forEach((x) => { tg[x] = ws === 'live' ? setTarget(x) : exTarget(x); }); // en curso: lo mismo que verás al abrir el ejercicio
   const ses = S.sessions?.[today() + '|' + r.id];
   const status = ws === 'live' ? `<div class="wbar live"><i class="dot"></i><b>En curso</b><span id="wclock">${elapsed(plan.st)}</span><span class="grow"></span><span>${plural(td.length, 'serie', 'series')}</span></div>`
     : ws === 'done' ? `<div class="wbar done">${ic('check', 18)}<b>Terminado</b><span>${ses?.end ? elapsed(ses.start + Date.now() - ses.end) : ''}</span><span class="grow"></span><button class="txtbtn sm" data-act="summary" data-r="${r.id}">Resumen</button></div>` : '';
